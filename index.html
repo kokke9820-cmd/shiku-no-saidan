@@ -1250,6 +1250,7 @@ const SFX=(()=>{
   // 画面の状態から「いま鳴らす音」を決める（render() の最後に毎回呼ばれる）
   let seen=new Set(),lastOv=null,lastDev=null;
   const tick=(UI,G,app)=>{
+    if(UI)duck(UI.devour&&!UI.devour.done||UI.ov&&['manifest','fin','end'].includes(UI.ov.t)?.3:1);
     if(!on||!UI)return;
     const ov=UI.ov;
     if(ov&&ov!==lastOv){
@@ -1275,6 +1276,78 @@ const SFX=(()=>{
     if(want.steal)play('steal',.15);if(want.up)play('up',.2);if(want.dn)play('dn',.2);
     if(want.die)play('die',.35)};
 
+
+  // ── BGM：陰惨な祝祭・破滅的な狂気・悪神の降臨・邪悪な儀式（その場で演奏する、終わりのないループ） ──
+  // 7/8拍子（2+2+3）、♪=192（1小節 約2.2秒）。16小節（約35秒）で一巡し、くり返すたびに少しずつ狂っていく。
+  // 調は D のフリギア・ドミナント（D E♭ F♯ G A B♭ C）：祭りの踊りの節回しを、不吉な音階で歪ませる。
+  //   1〜4小節「儀式」  ：低いうなり（D と A）、枠太鼓、遠くの詠唱、弔いの鐘
+  //   5〜8小節「祝祭」  ：葦笛のような声が、踊りの節を吹く
+  //   9〜12小節「狂気」 ：節が1オクターブ上がり、増4度（悪魔の音程）の狂った影が付きまとう。太鼓が乱れ打つ
+  //   13〜16小節「降臨」：節が消え、銅鑼と不協和の合唱がふくらみ、地鳴りと速まる鼓動で頭に戻る
+  let bgmOn=false;try{bgmOn=localStorage.getItem('shiku.bgm')==='1'}catch(e){}
+  let bvol=60;try{const v=parseInt(localStorage.getItem('shiku.bgmvol'),10);if(v>=0&&v<=100)bvol=v}catch(e){}
+  let mbus=null,duckG=null,timer=null,nextBar=0,bar=0,lap=0,duckTo=1;
+  const E8=60/192,BAR=E8*7,D2=73.42,SC=[0,1,4,5,7,8,10];
+  const hz=(semi,base=D2)=>base*Math.pow(2,semi/12);
+  const bgmGain=()=>Math.pow(bvol/100,1.6)*.55;
+  const mbusEnsure=()=>{if(mbus)return mbus;duckTo=1;duckG=ctx.createGain();duckG.gain.value=1;mbus=ctx.createGain();mbus.gain.value=bgmGain();
+    mbus.connect(duckG);duckG.connect(out._in);const w=ctx.createGain();w.gain.value=.7;duckG.connect(w);w.connect(wet);return mbus};
+  // 葦笛のような、かすれた声（2つの音を少しずらして重ね、ゆれを付ける）
+  const reed=(t,f,{dur=.4,vol=.07,bend,shadow,dest})=>{
+    const g=ctx.createGain(),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(2400,f*2.6);bp.Q.value=1.1;
+    const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.035);g.gain.setValueAtTime(vol,t+Math.max(.04,dur-.08));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.25);
+    const lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=5.2+Math.random();lg.gain.value=f*(shadow?.02:.009);lfo.connect(lg);lfo.start(t);lfo.stop(t+dur+.3);
+    [['sawtooth',0],['square',-8]].forEach(([ty,ct])=>{const o=ctx.createOscillator();o.type=ty;o.frequency.setValueAtTime(f,t);o.detune.value=ct+(shadow||0);
+      if(bend)o.frequency.exponentialRampToValueAtTime(f*bend,t+dur+.2);lg.connect(o.frequency);o.connect(bp);o.start(t);o.stop(t+dur+.3)});
+    bp.connect(lp);lp.connect(g);g.connect(dest)};
+  // 祭りの踊りの節（4小節。[何番目の♪, 音階の何番目, 長さ(♪)]。音階の番号は SC、10以上は1オクターブ上）
+  const MEL=[
+    [[0,4,2],[2,5,1],[3,4,1],[4,2,1],[5,3,1],[6,2,1]],
+    [[0,1,2],[2,0,2],[4,1,1],[5,2,2]],
+    [[0,4,1],[1,5,1],[2,6,2],[4,5,1],[5,4,1],[6,3,1]],
+    [[0,2,2],[2,1,2],[4,0,3]]];
+  const deg=d=>SC[d%7]+12*Math.floor(d/7);
+  const kick=(t,v,f=62)=>drum(t,{f,vol:v,dest:mbus});
+  const playBar=(t,b)=>{
+    const sec=b>>2,inSec=b&3,mad=Math.min(1,lap*.25),d=mbus;
+    // 低いうなり（4小節ごとに張り直す）
+    if(inSec===0){pad(t,sec===3?[36.71,38.89,55]:[36.71,55],{dur:BAR*4+1.5,vol:sec===3?.13:.09,att:sec===0?2.5:1.2,dest:d,dark:1})}
+    // 枠太鼓（2+2+3）
+    if(sec<3||inSec<3){kick(t,.26);kick(t+E8*2,.15,70);kick(t+E8*4,.2,66);
+      if(sec>=1){kick(t+E8*5,.07,90);kick(t+E8*6,.09,84)}
+      if(sec===2){for(let i=0;i<7;i++)if(Math.random()<.35+mad*.3)kick(t+E8*i+E8/2,.05+Math.random()*.05,96+Math.random()*30)}}
+    // 降臨の最後の小節：速まる鼓動で頭へ戻る
+    if(b===15){heartbeat(t,{dur:BAR,from:.42,to:.16,dest:d})}
+    // 弔いの鐘（2小節ごと）
+    if(inSec===0||(inSec===2&&sec!==1))bell(t,sec===3?65.4:73.42,{dur:4,vol:.1,dest:d});
+    // 儀式：遠くの詠唱（D と E♭ を行き来する）
+    if(sec===0){const n=[0,1,0,-2][inSec];pad(t+E8,[hz(n+12,D2)],{dur:BAR*.9,vol:.05,att:.5,dest:d})}
+    // 祝祭・狂気：踊りの節
+    if(sec===1||sec===2){const up=sec===2?12:0;
+      MEL[inSec].forEach(([i,dg,len])=>{const f=hz(deg(dg)+24+up),tt=t+i*E8,dur=len*E8*.92,last=inSec===3&&i===4;
+        reed(tt,f,{dur,vol:sec===2?.05:.065,bend:last&&sec===2?.5:undefined,dest:d});
+        if(sec===2)reed(tt+.012,f*Math.SQRT2,{dur,vol:.026+mad*.015,shadow:20+mad*30,bend:last?.42:undefined,dest:d});
+        if(sec===1&&lap>0&&Math.random()<.25*mad)reed(tt+E8*.5,f*1.5,{dur:E8*.4,vol:.02,dest:d})})}
+    // 狂気：笑い声のような下がる滑り
+    if(sec===2&&inSec===3){for(let i=0;i<3+lap;i++)tone(t+E8*(1+i*1.3),{f:hz(19+i),f2:hz(7+i),dur:E8*1.1,vol:.03,type:'triangle',dest:d})}
+    // 降臨：銅鑼・不協和の合唱・地鳴り
+    if(b===12){gong(t,55,{dur:9,vol:.22,dest:d});thud(t,{f:34,vol:.45,dur:2.2,dest:d})}
+    if(sec===3&&inSec<3)pad(t+E8,[hz(12),hz(13),hz(18)],{dur:BAR*1.2,vol:.06+inSec*.02,att:BAR*.8,dest:d});
+    if(b===14)rumble(t,{dur:BAR*2,vol:.16,dest:d})};
+  const sched=()=>{if(!ctx||!mbus)return;const now=ctx.currentTime;if(nextBar<now)nextBar=now+.1;
+    while(nextBar<now+1.2){try{playBar(nextBar,bar)}catch(e){console.warn('BGM',bar,e)}nextBar+=BAR;bar=(bar+1)%16;if(bar===0)lap++}};
+  const bgmStart=()=>{if(!bgmOn||timer)return;if(!ensure())return;if(ctx.state==='suspended')ctx.resume();mbusEnsure();
+    mbus.gain.cancelScheduledValues(ctx.currentTime);mbus.gain.setValueAtTime(.0001,ctx.currentTime);mbus.gain.exponentialRampToValueAtTime(bgmGain()||.0001,ctx.currentTime+2.5);
+    bar=0;lap=0;nextBar=ctx.currentTime+.15;sched();timer=setInterval(sched,250)};
+  const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;if(mbus){const t=ctx.currentTime;mbus.gain.cancelScheduledValues(t);mbus.gain.setTargetAtTime(.0001,t,.4);
+    // 鳴り残りが消えたら、次に始めるときのために新しい通り道にする
+    const old=mbus,od=duckG;setTimeout(()=>{try{old.disconnect();od.disconnect()}catch(e){}},3000);mbus=null;duckG=null}};
+  // 大きな場面（顕現・喰らわれる・決着）の間は、BGM を小さくして効果音を立てる
+  const duck=v=>{if(duckTo===v||!duckG)return;duckTo=v;duckG.gain.setTargetAtTime(v,ctx.currentTime,v<1?.5:2)};
+  const setBgm=v=>{bgmOn=!!v;try{localStorage.setItem('shiku.bgm',bgmOn?'1':'0')}catch(e){}if(bgmOn)bgmStart();else bgmStop()};
+  const setBvol=v=>{bvol=Math.max(0,Math.min(100,Math.round(+v)||0));try{localStorage.setItem('shiku.bgmvol',bvol)}catch(e){}
+    if(mbus&&timer)mbus.gain.setTargetAtTime(bgmGain()||.0001,ctx.currentTime,.05)};
   const label=()=>'音：'+(on?'入':'切');
   const set=v=>{on=!!v;try{localStorage.setItem('shiku.sound',on?'1':'0')}catch(e){}
     document.querySelectorAll('[data-a="snd"]').forEach(b=>{b.textContent=label();b.setAttribute('aria-pressed',on)});
@@ -1289,10 +1362,13 @@ const SFX=(()=>{
   // 札を選んだときの小さな音
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a="sel"]');if(b&&!b.disabled)play('tick')},true);
   // 音が「入」のときは、画面に触れた時点で音の準備をする（iPad の Safari 対策）
-  document.addEventListener('pointerdown',()=>{if(on&&ensure()&&ctx.state==='suspended')ctx.resume()},true);
+  document.addEventListener('pointerdown',()=>{if((on||bgmOn)&&ensure()&&ctx.state==='suspended')ctx.resume();if(bgmOn&&!timer)bgmStart()},true);
   // 画面を隠したら音を止め、戻ったら再開する
-  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
-  return{play,tick,label,get on(){return on},set,get vol(){return vol},setVol};
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on||bgmOn)ctx.resume()});
+  // BGM の入/切（data-a="bgm" data-v="1|0"）と音量のつまみ
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="bgm"]');if(b){e.stopPropagation();setBgm(b.dataset.v!=null?b.dataset.v==='1':!bgmOn);if(typeof render==='function')render()}},true);
+  document.addEventListener('input',e=>{if(e.target.id==='bgmvol'){setBvol(e.target.value);const o=document.getElementById('bgmvolv');if(o)o.textContent=bvol}});
+  return{play,tick,label,get on(){return on},set,get vol(){return vol},setVol,get bgm(){return bgmOn},setBgm,get bvol(){return bvol},setBvol,get bgmPlaying(){return !!timer}};
 })();
 </script>
 <script id="game">
@@ -2477,7 +2553,8 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
   <section class="sbox"><h3>音</h3>
    <div class="optr"><div><b>効果音</b><div class="m">札を出す・判定・顕現などの音。最初は「切」</div></div><div class="tabs">${tab(SFX.on,'snd','1','入')}${tab(!SFX.on,'snd','0','切')}</div></div>
    <div class="optr"><div><b>音量</b><div class="m">つまみを離すと確かめの音が鳴る</div></div><div class="volr"><input type="range" id="sndvol" min="0" max="100" step="5" value="${SFX.vol}" aria-label="音量" ${SFX.on?'':'disabled'}><output id="sndvolv">${SFX.vol}</output></div></div>
-   <div class="optr"><div><b>BGM</b><div class="m">まだない（作ったらここで入/切・音量を変える）</div></div></div></section>
+   <div class="optr"><div><b>BGM</b><div class="m">陰惨な祝祭の曲（約35秒でくり返す）。効果音とは別に入/切できる。最初は「切」</div></div><div class="tabs">${tab(SFX.bgm,'bgm','1','入')}${tab(!SFX.bgm,'bgm','0','切')}</div></div>
+   <div class="optr"><div><b>BGM の音量</b><div class="m">効果音の「音量」もかかる</div></div><div class="volr"><input type="range" id="bgmvol" min="0" max="100" step="5" value="${SFX.bvol}" aria-label="BGM の音量" ${SFX.bgm?'':'disabled'}><output id="bgmvolv">${SFX.bvol}</output></div></div></section>
   <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>tab(UI.lvl===v,'lvl',v,l)).join('')}</div></section>
   <section class="sbox"><h3>カードの絵</h3><div class="optr"><div><b>仮の絵</b><div class="m">絵がまだないカードに、生・老・病・死それぞれの仮の絵を出す</div></div><div class="tabs">${tab(OPT.tmpart,'opt',1,'表示する',' data-k="tmpart"')}${tab(!OPT.tmpart,'opt',0,'隠す',' data-k="tmpart"')}</div></div></section>
   <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央に「今のまま判定すると」どちらが何点上回るか、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'表示する',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'隠す',` data-k="${k}"`)}</div></div>`).join('')}</section>
