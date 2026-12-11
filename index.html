@@ -626,6 +626,34 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .tmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .tmenu .btn{min-height:46px;padding:0 6px;font-size:15px;white-space:nowrap}
 @media(max-width:380px){.tmenu .btn{font-size:13px}}
+/* ===== 場面の強化（判定・顕現・決着） ===== */
+/* 宣告の文字：弾まずに、上から重く押される（以前は大きく出て少し縮みすぎて戻る、わずかに弾む動きだった）。
+   同じ名前の @keyframes は後に書いたほうが効くので、ここで pop を上書きする */
+@keyframes pop{0%{transform:translateY(-26px) scale(1.35);opacity:0;filter:blur(6px);animation-timing-function:cubic-bezier(.15,.8,.25,1)}55%{opacity:1;filter:none}100%{transform:none;opacity:1;filter:none}}
+/* 判定：宣告の瞬間に盤がわずかに沈み、文字の下に線が左右へ引かれる */
+.pan-verdict{animation:vin .35s both,vthump .45s 1.02s}
+@keyframes vthump{35%{transform:translateY(4px)}}
+.vdw::after{content:'';display:block;height:2px;width:62%;margin:8px auto 0;background:linear-gradient(90deg,transparent,currentColor,transparent);transform:scaleX(0);animation:vline .8s 1.15s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes vline{to{transform:scaleX(1)}}
+.w-tie .vdw::after{display:none}
+/* 顕現：画面の四隅がゆっくり脈打つように暗くなる（繰り返しの光はここ1か所） */
+.ov-manifest::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,transparent 38%,#000000d0 95%);animation:mbreath 3.6s ease-in-out infinite alternate}
+@keyframes mbreath{from{opacity:.45}to{opacity:1}}
+.pan-manifest{z-index:1}
+/* 決着（勝ち）：目の後ろで金の光の筋がゆっくり回る */
+.pan-fin:has(.fn-p){position:relative;overflow:hidden;isolation:isolate}
+.pan-fin:has(.fn-p)::before{content:'';position:absolute;left:50%;top:26%;width:900px;height:900px;margin:-450px 0 0 -450px;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,#f6d98a1c 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 42%);mask:radial-gradient(circle,#000 6%,transparent 42%);
+  animation:frays 70s linear infinite,fadeu 1.2s 1.2s both}
+@keyframes frays{to{transform:rotate(360deg)}}
+/* 場面の空気の粒（sceneFx / motes） */
+#sfl{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.mts{position:absolute;inset:0}
+.mts i{position:absolute;bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 calc(var(--s) * 2) var(--c);opacity:0;animation:mtup var(--d) var(--dl) cubic-bezier(.3,.6,.4,1) both}
+.mts.dn i{top:-12px;bottom:auto;border-radius:2px;animation-name:mtdn;animation-timing-function:cubic-bezier(.5,0,.8,.6)}
+@keyframes mtup{0%{opacity:0;transform:translate(0,0)}15%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),-70vh)}}
+@keyframes mtdn{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),75vh) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){#sfl{display:none}}
 /* 「動きを減らす」設定の人向けの合図（rmMark）：動かない色の枠と印 */
 .rmk{position:absolute;border:2px solid var(--c);border-radius:10px;box-shadow:0 0 16px var(--c),inset 0 0 14px color-mix(in srgb,var(--c) 45%,transparent);display:grid;place-items:center;opacity:0}
 .rmk.big{border-width:3px;box-shadow:0 0 28px var(--c),inset 0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
@@ -2304,6 +2332,27 @@ function burst(r,o){const l=FXL(),cx=r.left+r.width/2,cy=r.top+r.height/2,box=do
   for(let i=0;i<(o.n||0);i++){const a=Math.random()*Math.PI*2,d=(o.d||50)*(.5+Math.random()*.8),sz=(o.sz||4)*(.6+Math.random()*.8);h+=`<i class="pt ${o.shard?'sh':''}" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+(o.fall||0)}px;--r:${Math.round(Math.random()*720-360)}deg;width:${sz}px;height:${o.shard?sz*1.6:sz}px;animation-delay:${Math.round(Math.random()*(o.jit||80))}ms;animation-duration:${(o.dur||700)+Math.round(Math.random()*300)}ms"></i>`}
   box.innerHTML=h;l.appendChild(box);setTimeout(()=>box.remove(),(o.dur||700)+1400)}
 let fxSeen=new Set();
+/* ===== 場面の空気（判定・顕現・決着） =====
+   画面のいちばん上の層 #sfl に、火の粉・灰・光の粒を出す。
+   重なり：盤面 < #fxl(7) < 重ね表示 .ov(9) < #sfl(10)。押す操作のじゃまをしないよう pointer-events:none。
+   動かすのは transform と opacity だけ。同じ重ね表示に二重に出さないよう sceneSeen で記録する。 */
+const SFL=()=>{let l=document.getElementById('sfl');if(!l){l=document.createElement('div');l.id='sfl';document.body.appendChild(l)}return l};
+function motes(n,{dir='up',c='#ff7a4a',dur=4200,size=4,x0=0,x1=100,y0,delay=0}){const box=document.createElement('div');box.className='mts '+dir;let h='';
+  for(let i=0;i<n;i++){const d=Math.round(dur*(.55+Math.random()*.6)),dl=Math.round(delay+Math.random()*dur*.45),s=(size*(.5+Math.random())).toFixed(1),x=(x0+Math.random()*(x1-x0)).toFixed(1),dx=Math.round((Math.random()-.5)*80);
+    h+=`<i style="left:${x}%;${y0!=null?`top:${y0}%;`:''}--d:${d}ms;--dl:${dl}ms;--s:${s}px;--dx:${dx}px;--c:${c}"></i>`}
+  box.innerHTML=h;SFL().appendChild(box);setTimeout(()=>box.remove(),delay+dur*1.6+300)}
+const sceneSeen=new WeakSet();
+function sceneFx(){const ov=UI.ov;if(!ov||sceneSeen.has(ov))return;sceneSeen.add(ov);let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}if(rm)return;
+  const t=ov.t;
+  if(t==='verdict'){const w=UI.review&&UI.review.win,last=!!(G&&G.manifest);
+    // 宣告の文字が押される瞬間（1.0秒後）に、勝ちは金の粒が昇り、負けは赤い破片が落ちる。顕現の儀の最後の判定は多め
+    setTimeout(()=>{if(UI.ov!==ov)return;
+      if(w==='p')motes(last?40:22,{dir:'up',c:'#f6d98a',dur:2600,size:4,x0:20,x1:80,y0:58});
+      else if(w==='c')motes(last?36:18,{dir:'dn',c:'#ff5a3a',dur:2200,size:5,x0:20,x1:80,y0:28})},1000)}
+  else if(t==='manifest'){motes(46,{dir:'up',c:'#ff7a4a',dur:5200,size:4,delay:200});motes(18,{dir:'up',c:'#ffd0a0',dur:4200,size:2.5,delay:1600})}
+  else if(t==='fin'){const l=UI.devour&&UI.devour.loser;
+    if(l==='c')motes(36,{dir:'up',c:'#f6d98a',dur:5000,size:4,delay:1300});
+    else if(l==='p'){motes(60,{dir:'dn',c:'#4a3630',dur:6000,size:6,delay:600});motes(20,{dir:'dn',c:'#ff5a3a',dur:5000,size:3,delay:900})}}}
 /* 「動きを減らす」設定の人向け：動かさず、札の周りに色の枠と印をふわっと灯して消す。
    揺れ・飛び散り・点滅・画面の閃光は出さない。濃さ（opacity）を変えるだけ。
    CSS の animation は全体で止めてあるので、Web Animations API（el.animate）で濃さだけを変える。 */
@@ -2342,6 +2391,7 @@ function render(){
   if(UI.rev)UI.rev.fresh=false;
   try{autosave()}catch(e){}
   try{cardFx()}catch(e){}
+  try{sceneFx()}catch(e){}
   try{SFX.tick(UI,G,$app)}catch(e){}
   if(UI.ov&&UI.ov.t==='open'&&!UI.ov.tm){const ov=UI.ov;ov.tm=1;setTimeout(()=>{if(UI.ov===ov){UI.ov=null;render()}},4200)}
   if(UI.ov&&UI.ov.t==='verdict'&&!UI.ov.done){UI.ov.done=1;let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
