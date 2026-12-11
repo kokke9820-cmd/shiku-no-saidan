@@ -894,9 +894,17 @@ html.nosynth{font-synthesis:none}
 .card.full .cn,.card.full .ft{position:relative;z-index:1;text-shadow:0 1px 3px #000,0 0 8px #000}
 .card.full .ft{margin-top:auto}
 .card.full .gb,.card.full .cr,.card.full .glb{z-index:2}
-.dbox .det>.card.full{--w:168px}
-@media (max-width:600px){.dbox .det>.card.full{--w:112px}}
 #tone{position:fixed;inset:-2px;z-index:2147483647;pointer-events:none}
+/* 札の詳細：絵のある札は、画面に合わせて大きく見せる。札の中の文字も大きさに合わせて大きくする */
+.dbox:has(.det>.card.full){width:min(900px,100%)}
+.dbox .det>.card.full{--w:min(42vw,340px)}
+.dbox .det>.card.full .cn{font-size:calc(var(--w)*.07);padding:.55em .6em .3em}
+.dbox .det>.card.full .ft{padding:.5em .55em}
+.dbox .det>.card.full .pw{min-width:calc(var(--w)*.14);height:calc(var(--w)*.14);border-radius:calc(var(--w)*.07);font-size:calc(var(--w)*.08)}
+.dbox .det>.card.full .kw{font-size:calc(var(--w)*.05);padding:0 .4em}
+.dbox .det>.card.full .gb,.dbox .det>.card.full .cr{font-size:calc(var(--w)*.045);top:calc(var(--w)*.15)!important}
+@media (max-width:600px){.dbox .det:has(>.card.full){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"c" "t" "a"}.dbox .det>.card.full{--w:min(76vw,300px);justify-self:center}.dbox .det:has(>.card.full)>div:nth-child(2){padding-right:0}}
+@media (max-height:500px) and (orientation:landscape){.dbox .det>.card.full{--w:min(30vw,calc((100dvh - 96px)*5/7))}}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
