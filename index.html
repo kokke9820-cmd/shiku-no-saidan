@@ -436,7 +436,7 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 .dveye .eye{width:133.4%;margin-left:-16.7%;margin-right:-16.7%;filter:drop-shadow(0 0 30px #e0553a)}
 .dveye p{margin:0;font-family:var(--font-title);font-weight:800;font-size:clamp(22px,6vw,32px);color:#ffcbb5;text-shadow:0 0 20px #b8291f,0 0 4px #000;animation:pop .8s .6s both}
 .dveye .grin{opacity:0;transform-origin:100px 55px;transform:scaleY(.2);transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1)}.dveye.grin .grin{opacity:1;transform:none}.dveye.grin .lid{opacity:0;transition:opacity .2s}.dveye.grin .eye{filter:drop-shadow(0 0 34px #ff3a1a)}
-.dveye .pup{transition:transform .6s ease-in-out;transform-origin:100px 55px}.dveye.down .pup{transform:translateY(14px) scaleY(.62)}.dveye.down .lid{transition:transform .6s;transform:translateY(3px)}
+
 body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transform:none}10%{transform:translate(-9px,4px) rotate(-.6deg)}20%{transform:translate(8px,-6px) rotate(.5deg)}30%{transform:translate(-7px,-3px)}40%{transform:translate(9px,5px) rotate(.6deg)}50%{transform:translate(-6px,6px)}60%{transform:translate(6px,-5px) rotate(-.4deg)}70%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}90%{transform:translate(-2px,1px)}}
 .pilbox{position:fixed;inset:0;z-index:7;pointer-events:none}.pillar{position:absolute;background:linear-gradient(to top,transparent 70%,#100808 100%),repeating-linear-gradient(90deg,transparent 0 9px,#ffffff06 9px 10px),linear-gradient(90deg,#3a1014 0%,#1c070a 8%,#0e0305 40%,#070203 80%,#000 100%);box-shadow:0 0 24px #000,0 0 50px #8a120a66;transform-origin:bottom;animation:pilup .6s cubic-bezier(.5,0,.2,1) both}
 .pillar::before{content:"";position:absolute;top:0;bottom:0;right:-16px;width:16px;background:linear-gradient(90deg,#2a0a0e,#0a0204 60%,#000);transform:skewY(-35deg);transform-origin:left bottom;box-shadow:inset 1px 0 0 #6a1c18}
@@ -642,6 +642,12 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 /* 勝ちの終わりの暗転：0.8秒で真っ暗 → 決着の画面に切り替わってから0.9秒で明るくなる */
 .blkout{position:fixed;inset:0;z-index:30;background:#000;pointer-events:none;animation:bkin .8s ease-in backwards;transition:opacity .9s ease-out}
 .blkout.off{opacity:0}
+/* 負け：画面を埋め尽くす目。開く瞬間だけ動かし、あとは静止して見つめる。背景は増えるにつれ黒く沈む */
+.eswarm{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.eswarm::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#2a0507,#000 75%);opacity:0;animation:esbg 2.4s .9s ease-in forwards}
+.eswarm .se{position:absolute;background:var(--seye) center/100% 100% no-repeat;opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scaleY(.05);animation:seopen .28s var(--d) cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes seopen{to{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scaleY(1)}}
+@keyframes esbg{to{opacity:.95}}
 @keyframes bkin{from{opacity:0}}
 /* 数字は「高さのそろった字形」を使う（Cormorant の数字は、これがないと高さが不ぞろいになる）。
    font の一括指定で打ち消されないよう !important を付ける */
@@ -846,7 +852,12 @@ const SFX=(()=>{
         // 暗転（8.0〜8.8秒）：地鳴りがふくらんで、真っ暗になった瞬間に一撃。そのあと決着まで静かに
         rumble(t+8,{dur:.8,vol:.3,dest:d});thud(t+8.8,{f:28,vol:.9,dur:1.4,dest:d})}
       else if(lo==='p'){ // 崩れて焼ける
-        noise(t+ash+.3,{dur:2.8,vol:.14,type:'bandpass',f:900,f2:200,q:1.2,att:.4,dest:d})}},
+        noise(t+ash+.3,{dur:1.2,vol:.14,type:'bandpass',f:900,f2:200,q:1.2,att:.4,dest:d});
+        // 目が増えて埋め尽くす（0.9〜3.3秒）：目が開く鈍い音が、だんだん詰まって増える
+        for(let i=0;i<34;i++){const x=.9+2.4*Math.sqrt(i/33),f=40+Math.random()*30;thud(t+x+Math.random()*.05,{f,vol:.12+.18*(i/33),dur:.4,dest:d});if(i%3===0)tone(t+x,{f:f*3.1,dur:.35,vol:.02,att:.01,dest:d})}
+        pad(t+1.2,[34.6,36.7,51.9],{dur:2.8,vol:.12,att:2.4,dest:d,dark:1});
+        // 暗転（3.8〜4.6秒）：地鳴りがふくらんで、真っ暗になった瞬間に一撃
+        rumble(t+3.8,{dur:.8,vol:.32,dest:d});thud(t+4.6,{f:28,vol:.95,dur:1.6,dest:d})}},
     // 最終決着
     victory:(t,d)=>{gong(t,55,{dur:8,vol:.3,dest:d});pad(t+.2,[55,82.4,110],{dur:7,vol:.13,att:2,dest:d});
       [110,146.8,164.8,220].forEach((f,i)=>bell(t+.6+i*.55,f,{dur:5,vol:.15,dest:d}));thud(t+2.85,{f:36,vol:.6,dur:2,dest:d})},
@@ -2536,23 +2547,33 @@ function startGame(pIds){
   G=newGame(pIds,themeIds(th));UI.screen='game';UI.log=[];UI.rev=null;UI.sel=null;UI.ov=null;G.aiSides=['c'];startRound(G,L);L('第1の儀式が始まる');UI.ov={t:'open'};render();window.scrollTo(0,0);
 }
 // 勝ったとき：悪神が下を向き、揺れ、黒い柱が祭壇のカードを呑み、ニンマリ笑って画面が崩れる
+// 悪神に喰らわれたあとの暗転：0.8秒で真っ暗 → 0.3秒おいて決着の画面 → 0.3秒後から0.9秒かけて明るく。
+// 時計の時間ではなく「暗転が終わってから」の順でつなぐので、処理が遅れても順番は崩れない。幕は body 直下に置くので画面が切り替わっても残る
+function devBlackout(){document.querySelectorAll('.blkout').forEach(x=>x.remove());const k=document.createElement('div');k.className='blkout';document.body.appendChild(k);
+  let went=false;const go=()=>{if(went)return;went=true;
+    setTimeout(()=>{document.querySelectorAll('.ashbox,.eswarm').forEach(x=>x.remove());if(UI.devour&&UI.devour.goFin)UI.devour.goFin();
+      setTimeout(()=>{k.classList.add('off');setTimeout(()=>k.remove(),1000)},300)},300)};
+  k.addEventListener('animationend',go);setTimeout(go,1100)}
+// 負け：画面じゅうに悪神の目が開いて増えていき、すき間なく埋め尽くしてから暗転（0.9〜3.3秒で増えて埋め尽くす → 3.8秒から暗転）
+// 目は1枚の画像（data URL）にして使い回す。絵は最初に1回だけ描かれ、あとは開く動き（transform と opacity）だけなので軽い
+const SEYE='url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110"><defs><radialGradient id="g"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#000" stroke-width="14"/><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#c8402a" stroke-width="4"/><circle cx="100" cy="55" r="32" fill="url(#g)"/><ellipse cx="100" cy="55" rx="7" ry="28" fill="#0a0304"/></svg>`)+'")';
+function eyeSwarm(){const W=innerWidth,H=innerHeight,cell=Math.max(72,Math.sqrt(W*H/70)),dy=cell*.7,rows=Math.ceil(H/dy)+1,cols=Math.ceil(W/cell)+1;let h='';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const s=cell*(1.3+Math.random()*.8),x=(c+(r%2)*.5)*cell+(Math.random()-.5)*cell*.4,y=r*dy+(Math.random()-.5)*dy*.4,
+    d=(.9+2.4*Math.sqrt(Math.random())).toFixed(2),rot=Math.round((Math.random()-.5)*30);
+    h+=`<i class="se" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${s.toFixed(0)}px;height:${(s*.55).toFixed(0)}px;--d:${d}s;--r:${rot}deg;z-index:${Math.round(d*100)}"></i>`}
+  const box=document.createElement('div');box.className='eswarm';box.style.setProperty('--seye',SEYE);box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),9000)}
 function winSeq(){const at=(ms,f)=>setTimeout(()=>{if(UI.devour&&!UI.devour.done)f()},ms);const eye=()=>$app.querySelector('.dveye');
-  at(4000,()=>{const e=eye();if(e)e.classList.add('down');const p=e&&e.querySelector('p');if(p)p.textContent='悪神が見下ろす'});
   at(4400,()=>{document.body.classList.add('quake');setTimeout(()=>document.body.classList.remove('quake'),1100)});
   at(4700,()=>{const cs=[...$app.querySelectorAll('.g-me .alt .card')];cs.forEach((c,i)=>{c.style.animationDelay=(i*70)+'ms';c.classList.add('redglow')});
     setTimeout(()=>{const rs=cs.map(c=>c.getBoundingClientRect());cs.forEach(c=>c.classList.add('swallowed'));const ab=document.createElement('div');ab.className='ashbox';let ah='';
       rs.forEach((r,i)=>{for(let k=0;k<40;k++){const x=r.left+Math.random()*r.width,y=r.top+Math.random()*r.height,w=3+Math.random()*8,q=()=>Math.round(Math.random()*100),a=Math.random()*Math.PI*2,dd=60+Math.random()*200;
         ah+=`<i class="ash ${Math.random()<.25?'em':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${w*(.5+Math.random())}px;clip-path:polygon(${q()}% 0,100% ${q()}%,${q()}% 100%,0 ${q()}%);--x:${Math.round(Math.cos(a)*dd)}px;--y:${Math.round(Math.sin(a)*dd*.7-60-Math.random()*80)}px;--r:${Math.round((Math.random()-.5)*540)}deg;--d:${(1+Math.random()*1).toFixed(2)}s;--w:${(i*0.07+Math.random()*0.15).toFixed(2)}s"></i>`}});
       ab.innerHTML=ah;$app.appendChild(ab)},1000)});
-  at(6900,()=>{const e=eye();if(e){e.classList.remove('down');e.classList.add('grin');const p=e.querySelector('p');if(p)p.textContent=''}});
+  at(6900,()=>{const e=eye();if(e){e.classList.add('grin');const p=e.querySelector('p');if(p)p.textContent=''}});
   // にやりと笑ったまま1.1秒見せる → 0.8秒かけて完全に暗転（8.0〜8.8秒）→ 真っ暗のまま0.3秒おいてから決着の画面に切り替え
   // → 0.3秒後から0.9秒かけて明るくする。時計の時間ではなく「暗転が終わってから」の順でつなぐので、処理が遅れても順番は崩れない。
   // 暗転の幕は #app の外（body 直下）に置くので、決着の画面に切り替わっても残る
-  at(8000,()=>{document.querySelectorAll('.blkout').forEach(x=>x.remove());const k=document.createElement('div');k.className='blkout';document.body.appendChild(k);
-    let went=false;const go=()=>{if(went)return;went=true;
-      setTimeout(()=>{document.querySelectorAll('.ashbox').forEach(x=>x.remove());if(UI.devour&&UI.devour.goFin)UI.devour.goFin();
-        setTimeout(()=>{k.classList.add('off');setTimeout(()=>k.remove(),1000)},300)},300)};
-    k.addEventListener('animationend',go);setTimeout(go,1100)})}
+  at(8000,devBlackout)}
 function fitHand(hr){const cs=[...hr.children];if(!cs.length)return;cs.forEach(x=>x.style.removeProperty('--w'));
   const W=hr.clientWidth-4,gap=parseFloat(getComputedStyle(hr).columnGap)||6,w0=cs[0].offsetWidth,n=cs.length;
   if(n*w0+(n-1)*gap<=W)return;const w=Math.max(60,Math.floor((W-(n-1)*gap)/n));if(w<w0)cs.forEach(x=>x.style.setProperty('--w',w+'px'));hr.classList.remove('wrap')}
@@ -2708,21 +2729,18 @@ document.addEventListener('click',e=>{
   else if(a==='devour0'){}
   else if(a==='devour'){const b=UI.review?UI.review.bal:G.bal;UI.ov=null;UI.sel=null;UI.info=null;UI.devour={loser:b>0?'c':b<0?'p':null};render();window.scrollTo(0,0);
     let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
-    const lo=UI.devour.loser,all=lo==='p',T=all?{ash:3000,fin:6400}:{ash:2600,fin:11500};
+    const lo=UI.devour.loser,all=lo==='p',T=all?{ash:3000,fin:7000}:{ash:2600,fin:11500};
     if(!rm&&lo){const el=$app.querySelector(all?'.gm':'.g-opp');
       if(el){ // 表記が崩れる
         const GL='▓▒░█▚▞#@%&?¿/|01ｦｱｳｴｵｶｷｸｹﾅﾆﾇ',tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())if(tw.currentNode.nodeValue.trim())ns.push([tw.currentNode,tw.currentNode.nodeValue]);
         let k=0;const iv=setInterval(()=>{k++;if(k>24||!el.isConnected){clearInterval(iv);return}for(const [n,o] of ns)n.nodeValue=[...o].map(ch=>ch.trim()&&Math.random()<Math.min(.92,k/15)?GL[Math.floor(Math.random()*GL.length)]:ch).join('')},75);
         setTimeout(()=>clearInterval(iv),T.ash-400);
-        // 黒い灰になって上空へ
-        setTimeout(()=>{if(!UI.devour||!el.isConnected)return;const r=el.getBoundingClientRect(),box=document.createElement('div');box.className='ashbox';let h='';const top=Math.max(0,r.top),hh=Math.min(innerHeight,r.bottom)-top;
+        // 黒い灰になって上空へ（負けのときは目が画面を埋め尽くすので出さない）
+        if(!all)setTimeout(()=>{if(!UI.devour||!el.isConnected)return;const r=el.getBoundingClientRect(),box=document.createElement('div');box.className='ashbox';let h='';const top=Math.max(0,r.top),hh=Math.min(innerHeight,r.bottom)-top;
           for(let i=0;i<(all?240:110);i++){const w=3+Math.random()*(all?12:9),x=r.left+Math.random()*r.width,y=top+Math.random()*hh,a=()=>Math.round(Math.random()*100);
             h+=`<i class="ash ${Math.random()<.14?'em':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${w*(.5+Math.random())}px;clip-path:polygon(${a()}% 0,100% ${a()}%,${a()}% 100%,0 ${a()}%);--x:${Math.round((Math.random()-.5)*180)}px;--y:${-Math.round(140+Math.random()*(y+80))}px;--r:${Math.round((Math.random()-.5)*720)}deg;--d:${(1.2+Math.random()*1.3).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s"></i>`}
           box.innerHTML=h;$app.appendChild(box)},T.ash)}
-      if(lo==='c')winSeq();else{ // 負け：画面が黒く焼け落ちる（2.3秒〜）前に、悪神が見下ろしてから目を細める
-        const at=(ms,f)=>setTimeout(()=>{if(UI.devour&&!UI.devour.done)f()},ms),eye=()=>$app.querySelector('.dveye');
-        at(700,()=>{const e=eye();if(e)e.classList.add('down')});
-        at(1600,()=>{const e=eye();if(e){e.classList.remove('down');e.classList.add('grin')}})}}
+      if(lo==='c')winSeq();else{const at=(ms,f)=>setTimeout(()=>{if(UI.devour&&!UI.devour.done)f()},ms);at(900,eyeSwarm);at(3800,devBlackout)}}
     // 決着の画面へ（一度だけ）。勝ちは暗転が真っ暗になった時点で winSeq から呼ぶ。T.fin はその予備
     const goFin=()=>{if(!UI.devour||UI.devour.done)return;UI.devour.done=true;addRecord();UI.ov={t:'fin'};render()};UI.devour.goFin=goFin;
     setTimeout(goFin,rm?300:(lo?T.fin:1800))}
