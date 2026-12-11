@@ -775,6 +775,90 @@ html.nosynth{font-synthesis:none}
 .bcs{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 4px}
 .bcs .tab{min-width:56px}
 </style>
+<style id="ds">
+/* ===== 見本その6の考え方（ダークソウルの UI を参考に）：箱のない一覧・錆びた赤の帯・文字のボタン・見出しの印・知らせの小窓・カードの小さな印 ===== */
+:root{--sel:linear-gradient(90deg,#4a160f,#7e2c1a 16%,#8a341e 50%,#7e2c1a 84%,#4a160f);--rule:#d2ad6233;--rule2:#d2ad621c;
+  --notch:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);
+  --notch5:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)}
+
+/* 見出し：小さな印＋題＋ひとこと説明。下に細い二重線 */
+.hdx{display:inline-flex;align-items:center;gap:11px;vertical-align:middle}
+.sig{flex:none;width:30px;height:30px;display:grid;place-items:center;font:800 17px/1 var(--font-title);color:#2a1206;text-shadow:none;
+  background:radial-gradient(circle at 40% 35%,#f3d48a,#b8862e 70%,#7a5618);box-shadow:inset 0 0 0 1px #0006,0 0 0 1px #8a6a3a,0 0 0 3px #120c0b,0 0 0 4px #8a6a3a66}
+.hdt{display:block;font-family:var(--font-title);line-height:1.2;letter-spacing:.08em}
+.hdp{display:block;margin-top:1px;font:400 12px/1.4 var(--font-body);letter-spacing:0;color:var(--mute)}
+.bhead{border-bottom:3px double var(--rule)}
+.shead{padding-bottom:8px;border-bottom:3px double var(--rule)}
+.shead h2{font-size:22px}
+
+/* 設定：箱を並べず、帳面のような細い罫線の一覧に。選んだ行には錆びた赤の帯 */
+.setp .sbox{border:0;border-radius:0;background:none;padding:14px 0 6px;margin:0;border-top:1px solid var(--rule)}
+.setp .sbox:first-child{border-top:0}
+.setp .sbox h3{font-family:var(--font-title);color:var(--gold);letter-spacing:.12em;font-size:15px}
+.setp .optr{border-bottom:1px solid var(--rule2);padding:6px 4px}
+.setp .nfg{grid-template-columns:1fr;gap:0;margin-top:6px;border-top:1px solid var(--rule2)}
+.setp .nfo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"s b" "s m";column-gap:16px;row-gap:0;align-items:center;
+  border:0;border-bottom:1px solid var(--rule2);border-radius:0;background:none;box-shadow:none;transform:none;padding:8px 14px;min-height:52px;transition:background .15s}
+.setp .nfo>span:first-child{grid-area:s;margin:0}.setp .nfo>b{grid-area:b;font-family:var(--font-title);letter-spacing:.04em}.setp .nfo>.m{grid-area:m}
+.setp .nfo .nfs{font-size:28px}
+.setp .nfo.on{background:var(--sel);border-color:var(--rule2);transform:none;box-shadow:none}
+.setp .nfo.on>b,.setp .nfo.on>.m,.setp .nfo.on b small{color:#fff1dc;text-shadow:0 1px 0 #000}
+.setp .nfo:not(.on):hover{background:#ffffff08}
+@media(max-width:480px){.setp .nfo{grid-template-columns:1fr;grid-template-areas:"s" "b" "m";padding:8px 10px}}
+/* 設定の中の 入/切・レベルなどの選び：箱のない文字。選ぶと帯 */
+.setp .optr .tab,.setp .sbox>.tabs .tab{background:none;border:0;border-radius:0;box-shadow:none;transform:none;color:#e6d6bc;font-family:var(--font-title);letter-spacing:.06em;padding:0 16px;position:relative}
+.setp .optr .tab::after,.setp .sbox>.tabs .tab::after{content:"";position:absolute;left:20%;right:20%;bottom:5px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.45}
+.setp .optr .tab.on,.setp .sbox>.tabs .tab.on{background:var(--sel);color:#fff1dc;text-shadow:0 1px 0 #000;transform:none;box-shadow:none}
+.setp .optr .tab.on::after,.setp .sbox>.tabs .tab.on::after{opacity:0}
+.setp .optr .tab:not(.on):hover,.setp .sbox>.tabs .tab:not(.on):hover{background:#ffffff08}
+
+/* タイトルの品目：箱のない文字の並び。いちばん先にすすめる品目に帯 */
+.tscr .menu3{align-items:center;gap:4px;padding:12px 0;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2)}
+.tscr .menu3 .btn{width:min(400px,100%);min-height:62px;background:none;border:0;border-radius:0;box-shadow:none;animation:none;color:#efe1c8;font-weight:700;text-shadow:0 1px 0 #000;transition:background .15s}
+.tscr .menu3 .btn.glow{background:var(--sel);color:#fff1dc}
+.tscr .menu3 .btn.glow::after{display:none}
+.tscr .menu3 .btn:not(.glow):hover{background:#ffffff08}
+.tscr .menu3 .btn small{color:var(--mute)}.tscr .menu3 .btn.glow small{color:#f0cdb4}
+
+/* 文字のボタン：箱で囲まず、下に短い金の罫線。いちばんの操作（捧げる）には帯 */
+.tmenu .btn,.dbox .det .act .btn{background:none;border:0;border-radius:0;box-shadow:none;color:#efe1c8;font-family:var(--font-title);letter-spacing:.1em;position:relative;text-shadow:0 1px 0 #000;transition:background .15s}
+.tmenu .btn::after,.dbox .det .act .btn::after{content:"";position:absolute;left:18%;right:18%;bottom:6px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5}
+.tmenu .btn:hover,.dbox .det .act .btn:not(:disabled):hover{background:#ffffff08}
+.tmenu .btn:active:not(:disabled),.dbox .det .act .btn:active:not(:disabled){transform:translateY(1px);box-shadow:none}
+.dbox .det .act [data-a=play]{background:var(--sel);color:#fff1dc}
+.dbox .det .act [data-a=play]::after{opacity:0}
+.dbox .det .act .btn:disabled{opacity:.4}
+
+/* 記録の一覧：箱を重ねず、罫線の行に並べる。枠はシンプルなまま、左に勝ち負けの細い印 */
+.rlist{gap:0;border-top:1px solid var(--rule2)}
+.rrow{border:0;border-bottom:1px solid var(--rule2);border-left:3px solid #666;border-radius:0;padding:10px 10px 10px 12px;background:none}
+.svlist{gap:0;border-top:1px solid var(--rule2)}
+.svrow{border:0;border-bottom:1px solid var(--rule2);border-radius:0;background:none;padding:10px 6px}
+
+/* 知らせの小窓：手札のすぐ上に一行だけ。盤面を隠さないよう、触れても邪魔をしない */
+#tst{position:fixed;left:50%;bottom:16px;z-index:8;transform:translateX(-50%);width:min(460px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:7px 14px;
+  background:linear-gradient(#000000d8,#000000ee);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);pointer-events:none;opacity:0;transition:opacity .6s}
+#tst.on{opacity:1;transition:opacity .15s}
+#tst .ic{flex:none;width:28px;height:38px;border-radius:3px;display:grid;place-items:center;font:800 17px/1 var(--font-title);color:color-mix(in srgb,var(--fc) 45%,#fff);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fc) 55%,transparent),#120c0d 72%);box-shadow:inset 0 0 0 1px var(--fc)}
+#tst b{display:block;font:700 14px/1.35 var(--font-title);letter-spacing:.04em;color:#f2e4cc}
+#tst small{display:block;font-size:12px;line-height:1.35;color:var(--mute)}
+
+/* カードの小さな印：丸い小判をやめ、角を落とした暗い小板に細い青銅の縁 */
+.kw{border-radius:0;clip-path:var(--notch);background:linear-gradient(#2a1f1c,#140e0d);border:1px solid color-mix(in srgb,var(--fc,#8a6a3a) 40%,#a8844a);color:#ecdcc0;font-family:var(--font-title);letter-spacing:.03em}
+.kw.mk{background:linear-gradient(#7e2c1a,#4a1610);border-color:#c0704a;color:#ffe4d0}
+.card.deity .kw{background:linear-gradient(#4a3614,#2a1e0a);color:#f6dfa8;border-color:#d2ad62}
+.gb{border-radius:0;clip-path:var(--notch);background:#0d0909e8;border:1px solid #6b563688;color:#bfae90;font-family:var(--font-title);padding:0 4px}
+.gb.gou{color:#e8c98a;border-color:#9a7a44}
+.gb.kin{color:#ffe0aa;background:linear-gradient(#6a1a12,#2e0b08);border-color:#d2ad62}
+.card .cr{border-radius:0;clip-path:var(--notch);border:1px solid #6b563688;font-family:var(--font-title);padding:0 4px}
+.card .glb{border-radius:0;clip-path:var(--notch);background:linear-gradient(#f3d48a,#b8862e);box-shadow:none;border:1px solid #7a5618}
+.chip{border-radius:0;clip-path:var(--notch5);background:linear-gradient(#251a18,#130d0c);border:1px solid #7a5a3e;color:#ecd6bc;font-family:var(--font-title);letter-spacing:.03em}
+.chip[data-a]:active{background:var(--sel)}
+.chip.nx{border-color:var(--gold);color:#f6dfa8;background:linear-gradient(#3a2a12,#1a1208)}
+/* 勢力の印（一覧の左・詳細の左）：塗りつぶしをやめ、暗い板に勢力の色がにじむ形 */
+.crow .k,.ik{border-radius:3px;color:color-mix(in srgb,var(--fc,#a8603a) 45%,#fff);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fc,#a8603a) 55%,transparent),#120c0d 74%);box-shadow:inset 0 0 0 1px var(--fc,#a8603a),inset 0 0 0 3px #0008,0 0 0 1px #000a}
+.crow .k.ek,.ik.ek{--fc:#a8603a;background:radial-gradient(circle at 50% 40%,#a8603a88,#120c0d 74%)}
+</style>
 <script id="sfx">
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
@@ -2018,7 +2102,7 @@ function termRow(t){const cs=termCards(t);return`<div class="term ${UI.gterm===t
 function glossResults(){const q=UI.gq.trim();let h='',cur='';
   for(const t of TERMS){if(q&&!(t.n+t.d).includes(q))continue;if(t.cat!==cur){cur=t.cat;h+=`<div class="grp">${cur}</div>`}h+=termRow(t)}
   return h||'<p class="note">見つかりません。</p>'}
-function gloss(){return`<div class="bhead"><div><span class="cnt">用語集</span></div><div class="r"><button class="btn ghost" data-a="nav" data-s="list">カード一覧</button><button class="btn ghost" data-a="back">戻る</button></div></div>
+function gloss(){return`<div class="bhead"><div><span class="cnt">${HD('語','用語集','ルールの言葉を調べる')}</span></div><div class="r"><button class="btn ghost" data-a="nav" data-s="list">カード一覧</button><button class="btn ghost" data-a="back">戻る</button></div></div>
   <input id="gq" class="lq" type="search" placeholder="用語や説明の言葉で探す" value="${esc(UI.gq)}" autocomplete="off">
   <div id="gres">${glossResults()}</div>`}
 function cardRow(c,extra=''){return`<div class="crow f-${c.f}"><div class="k">${FAC[c.f].k}</div><div><b>${esc(c.name)}</b> <span class="m">支配力${c.pow}${c.kw?` ・ 【${c.kw}】`:''}${MARK[c.id]?` ・ 〔${MARK[c.id]}〕`:''} ・ ${GR[c.g].k}</span>${c.text?`<p>${esc(c.text)}</p>`:''}${c.man?`<p class="mf">${esc(c.man)}</p>`:''}<div class="tg"><span class="m">用語：</span>${termsOf(c).map(t=>`<button class="tagb" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div></div>${extra}</div>`}
@@ -2040,7 +2124,7 @@ function cardList(){
   const tabs=[['all','すべて'],...facOrder.map(f=>[f,FAC[f].k]),['sp','司祭・特殊']].map(([k,l])=>`<button class="tab ${UI.lfac===k?'on':''}" data-a="lfac" data-t="${k}">${l}</button>`).join('');
   const grs=['zoku','gou','kin'].map(g=>`<button class="tab ${UI.lgr.includes(g)?'on':''}" data-a="lgr" data-t="${g}">${GR[g].k}</button>`).join('');
   const tags=TAGS.map(t=>`<button class="tagb ${UI.ltags.includes(t[0])?'on':''}" data-a="ltag" data-t="${t[0]}">${t[0]}</button>`).join('');
-  return`<div class="bhead"><div><span class="cnt">カード一覧</span></div><div class="r"><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="back">戻る</button></div></div>
+  return`<div class="bhead"><div><span class="cnt">${HD('札','カード一覧','すべてのカードを見る')}</span></div><div class="r"><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="back">戻る</button></div></div>
   <input id="lq" class="lq" type="search" placeholder="カード名や効果の言葉で探す" value="${esc(UI.lq)}" autocomplete="off">
   <div class="tabs">${tabs}</div>${UI.lfac==='sp'?'':`<div class="tabs">${grs}</div><details class="tgbox" ${UI.ltags.length?'open':''}><summary>効果で絞り込む${UI.ltags.length?`（${UI.ltags.join('・')}）`:''}</summary><div class="tg">${tags}</div>${UI.ltags.length?'<button class="btn ghost" data-a="lclear" style="margin-top:8px">絞り込みを外す</button>':''}</details>`}
   <div id="lres">${listResults()}</div>`;
@@ -2102,7 +2186,7 @@ document.addEventListener('input',e=>{const id=e.target.id;if(id!=='btsat'&&id!=
 function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'on':''}" data-a="${a}" data-v="${v}"${ex}>${l}</button>`;
   [...JT,...JB].forEach(loadJF);
   const opt=(f,a,on,sample)=>`<button class="nfo jfo ${on?'on':''}" data-a="${a}" data-v="${f.id}" aria-pressed="${on}"><span class="jfs" style="font-family:${f.ff.replace(/"/g,"'")},serif">${sample}</span><b>${f.name}</b><span class="m">${f.d}</span></button>`;
-  return`<div class="bhead"><div><span class="cnt">設定</span></div><div class="r"><button class="btn ghost" data-a="back">戻る</button></div></div>
+  return`<div class="bhead"><div><span class="cnt">${HD('設','設定','儀式の作法を整える')}</span></div><div class="r"><button class="btn ghost" data-a="back">戻る</button></div></div>
   <div class="setp">
   <section class="sbox"><h3>題字のフォント</h3><div class="m">タイトル、宣告の文字（顕現・寵愛など）、札の名前、儀式の名前に使う。</div>
    <div class="nfg">${JT.map(f=>opt(f,'jtf',jtFont===f.id,'<span class="jt1">四苦の祭壇</span><span class="jt2">顕現</span>')).join('')}</div></section>
@@ -2121,6 +2205,11 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
   <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>tab(UI.lvl===v,'lvl',v,l)).join('')}</div></section>
   <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央に「今のまま判定すると」どちらが何点上回るか、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'表示する',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'隠す',` data-k="${k}"`)}</div></div>`).join('')}</section>
   </div>`}
+function HD(k,t,p){return`<span class="hdx"><span class="sig" aria-hidden="true">${k}</span><span><span class="hdt">${t}</span>${p?`<span class="hdp">${p}</span>`:''}</span></span>`}
+function toast(c,sub){if(!c)return;let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';t.setAttribute('role','status');document.body.appendChild(t)}const d=D[c.id];
+  t.innerHTML=`<span class="ic f-${d.f}">${FAC[d.f].k}</span><span><b>「${esc(d.name)}」を${c.hid?'怨として伏せた':'捧げた'}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>`;
+  const hr=document.querySelector('.hrow'),r=hr&&hr.getBoundingClientRect();t.style.bottom=(r&&r.height&&r.top<innerHeight?Math.max(16,innerHeight-r.top+8):16)+'px';
+  t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
 function title(){
   const sv=svRead(SV_CUR,null),canResume=sv&&sv.G&&!sv.G.over;
   return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="nav" data-s="settings">設定</button></div>
@@ -2157,7 +2246,7 @@ function setupScreen(){const S=UI.setup,sp=S.me,ids=mySpecIds(sp),ok=ids&&ids.le
   const cur=UI.deck.length===DECK&&!deckIssues(UI.deck).length&&!UI.decks.some(d=>d.ids.join()===UI.deck.join());
   const saved=UI.decks.map(d=>`<button class="dchoice ${sp&&sp.kind==='saved'&&sp.id===d.id?'on':''}" data-a="pickme" data-k="saved" data-id="${d.id}"><b>${esc(d.name)}</b>${facBar(d.ids)}</button>`).join('');
   const foe=S.foe;
-  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>悪神に捧げる</h2></div>
+  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>${HD('捧','悪神に捧げる','デッキと相手を選んで儀式を始める')}</h2></div>
   <section class="sbox"><h3>あなたのデッキ</h3>
    ${saved||cur?`<div class="m">保存したデッキ</div><div class="dlist">${saved}${cur?`<button class="dchoice ${sp&&sp.kind==='current'?'on':''}" data-a="pickme" data-k="current"><b>いま組んでいるデッキ</b>${facBar(UI.deck)}</button>`:''}</div>`:''}
    <div class="m">テーマから組む（1つか2つを選ぶ。2つなら20枚ずつ混ぜる）</div>${themeGrid(sp&&sp.kind==='themes'?sp.themes:[],'pickmeth')}
@@ -2175,7 +2264,7 @@ function ioPanel(){const io=UI.io;if(!io)return'';
   if(io.mode==='export')return`<div class="iobox"><h3>デッキを書き出す</h3><p class="m">この文字列をコピーして保管してください。「読み込む」に貼り付けると、デッキが戻ります。</p><textarea id="iotext" readonly>${esc(io.text)}</textarea><div class="row"><button class="btn" data-a="iocopy">コピーする</button><button class="btn" data-a="iofile">ファイルに保存</button><button class="btn ghost" data-a="ioclose">閉じる</button></div>${io.msg?`<p class="m">${esc(io.msg)}</p>`:''}</div>`;
   return`<div class="iobox"><h3>デッキを読み込む</h3><p class="m">書き出した文字列を貼り付けるか、ファイルを選んでください。</p><textarea id="iotext" placeholder="ここに貼り付け"></textarea><input type="file" id="iofile" accept=".json,.txt,application/json,text/plain"><div class="row"><button class="btn" data-a="ioimport">読み込む</button><button class="btn ghost" data-a="ioclose">閉じる</button></div>${io.msg?`<p class="m">${esc(io.msg)}</p>`:''}</div>`}
 function armyScreen(){const A=UI.army;
-  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>軍勢を組織する</h2></div>${ioPanel()}
+  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>${HD('軍','軍勢を組織する','デッキを組む・保存する')}</h2></div>${ioPanel()}
   <section class="sbox"><h3>保存したデッキ（${UI.decks.length}/5）</h3>${deckRows(true)}
    <div class="row"><button class="btn ghost sm" data-a="impdeck">デッキを読み込む</button>${UI.decks.length?'<button class="btn ghost sm" data-a="expall">すべて書き出す</button>':''}</div></section>
   <section class="sbox"><h3>新しく組む</h3><div class="m">テーマを1つか2つ選ぶと、おすすめのカードで組んだところから始められる</div>${themeGrid(A.themes,'pickarmy')}
@@ -2186,7 +2275,7 @@ function recRow(r){const w=r.bal>0?'勝利':r.bal<0?'敗北':'引き分け',cls=
 function recordsScreen(){const t=UI.rtab||'recent',rec=UI.records.filter(r=>!r.pinned),pin=UI.records.filter(r=>r.pinned);
   const tabs=[['recent',`試合の記録（${rec.length}/10）`],['pinned',`保存した試合（${pin.length}）`],['decks',`保存したデッキ（${UI.decks.length}/5）`]].map(([k,l])=>`<button class="tab ${t===k?'on':''}" data-a="rtab" data-v="${k}">${l}</button>`).join('');
   const body=t==='decks'?`${deckRows(true)}<div class="row"><button class="btn ghost sm" data-a="impdeck">デッキを読み込む</button></div>`:(t==='pinned'?pin:rec).map(recRow).join('')||`<p class="note">${t==='pinned'?'保存した試合はまだありません。試合の記録から「保存する」を押すと、ここに残ります。':'まだ試合の記録がありません。'}</p>`;
-  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>記録を見る</h2></div>${ioPanel()}<div class="tabs">${tabs}</div>${t==='recent'?'<p class="m">試合の記録は新しい10件まで残る。保存した試合は上書きされない。</p>':''}<div class="rlist">${body}</div></div>`}
+  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>${HD('録','記録を見る','試合の記録と、保存した試合・デッキ')}</h2></div>${ioPanel()}<div class="tabs">${tabs}</div>${t==='recent'?'<p class="m">試合の記録は新しい10件まで残る。保存した試合は上書きされない。</p>':''}<div class="rlist">${body}</div></div>`}
 function addRecord(){if(!G||G.recorded)return;G.recorded=true;
   const r={id:Date.now(),date:new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),me:UI.meName||'',foe:UI.foeTheme||'',bal:G.bal,rounds:G.round,aspect:G.aspect&&ASPECTS[G.aspect]?ASPECTS[G.aspect].name:'',belly:BM(G),lvl:UI.lvl,pinned:false};
   const pin=UI.records.filter(x=>x.pinned),rec=[r,...UI.records.filter(x=>!x.pinned)].slice(0,10);UI.records=[...rec,...pin];saveRecords()}
@@ -2203,7 +2292,7 @@ function duoSide(k,label){const sp=UI.duoS[k],sel=sp&&sp.kind==='themes'?sp.them
   const saved=UI.decks.map(d=>`<button class="dchoice ${sp&&sp.kind==='saved'&&sp.id===d.id?'on':''}" data-a="duosaved" data-k="${k}" data-id="${d.id}"><b>${esc(d.name)}</b>${facBar(d.ids)}</button>`).join('');
   const ids=mySpecIds(sp);return`<section class="sbox"><h3>${label}</h3>${saved?`<div class="m">保存したデッキ</div><div class="dlist">${saved}</div>`:''}<div class="m">テーマから（1つか2つ）</div>${themeGrid(sel,'duoth'+k)}<div class="chosen">${ids?`<b>${esc(mySpecName(sp))}</b>`:'未選択'}</div></section>`}
 function duoSetup(){const S=UI.duoS,ok=mySpecIds(S.p)&&mySpecIds(S.c);
-  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>ふたりで対戦</h2></div>
+  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>${HD('対','ふたりで対戦','ひとつの画面を交互に使って遊ぶ')}</h2></div>
   <p class="note">iPadを机に平らに置き、上下に向かい合って遊びます。上側の画面は上の人の向きに反転します。手札はふだん伏せてあり、自分の番だけ「手札を見る」で開きます。2人とも「捧げる」を押すと、同時にめくられます。</p>
   ${duoSide('p','下の人のデッキ')}${duoSide('c','上の人のデッキ')}
   <section class="sbox"><h3>悪神の満腹</h3><div class="tabs">${[50,100,150,200].map(v=>`<button class="tab ${S.belly===v?'on':''}" data-a="duobelly" data-v="${v}">${v}</button>`).join('')}</div></section>
@@ -2260,7 +2349,7 @@ function simSide(k){const sp=UI.sim[k],sel=sp&&sp.kind==='themes'?sp.themes:[];
   return`<section class="sbox"><h3>デッキ${k}</h3>${saved?`<div class="m">保存したデッキ</div><div class="dlist">${saved}</div>`:''}<div class="m">テーマから（1つか2つ）</div>${themeGrid(sel,'simth'+k)}<div class="chosen">${ids?`<b>${esc(simName(sp))}</b>`:'未選択'}</div></section>`}
 function simScreen(){const S=UI.sim,ok=simIds(S.A)&&simIds(S.B)&&!S.run;
   const opt=(a,v,cur,l)=>`<button class="tch ${cur===v?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`;
-  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>試験対戦</h2></div>
+  return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>${HD('試','試験対戦','デッキ同士を自動で戦わせる')}</h2></div>
   <p class="note">CPUどうしを何度も戦わせて、2つのデッキの勝率と、よく働いたカードを調べます。先と後は1戦ごとに入れ替えます。</p>
   ${simSide('A')}${simSide('B')}
   <section class="sbox"><h3>条件</h3><div class="m">試合数</div><div class="row">${[10,30,50,100].map(v=>opt('simn',v,S.n,v+'戦')).join('')}</div>
@@ -2582,7 +2671,7 @@ function svLoad(sn){if(!sn||!sn.G)return false;G=sn.G;let m=0;for(const s of ['p
   UI.screen='game';UI.rev=null;UI.sel=null;UI.info=null;UI.ov=null;UI.review=null;UI.devour=null;UI.busy=false;UI.ghosts=[];svKey='';L('保存した時点から再開した');render();window.scrollTo(0,0);return true}
 function svExportText(sn){return JSON.stringify(sn)}
 function restoreScreen(){const list=svRead(SV_LIST,[]),cur=svRead(SV_CUR,null),fmt=t=>{const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-  return`<div class="bhead"><button class="btn ghost" data-a="goto" data-s="title">← 戻る</button><b>試合の保存と復元</b></div>
+  return`<div class="bhead"><button class="btn ghost" data-a="goto" data-s="title">← 戻る</button><b class="cnt">${HD('保','試合の保存と復元','好きな時点に戻す')}</b></div>
   <p class="note">試合は献納のたびに自動で保存されます（新しい順に${SV_MAX}件まで）。エラーやまちがって終えてしまったときは、ここから好きな時点に戻せます。</p>
   ${UI.svMsg?`<p class="svmsg">${esc(UI.svMsg)}</p>`:''}
   <section class="sbox"><h3>自動保存</h3>${list.length?`<div class="svlist">${list.map((x,i)=>`<div class="svrow"><div><b>${esc(x.label||'試合')}</b><small>${fmt(x.t)}　天秤 ${x.G.bal>0?'あなたへ '+x.G.bal:x.G.bal<0?'敵へ '+(-x.G.bal):'均衡'}</small></div><div class="act"><button class="btn" data-a="svload" data-i="${i}">ここから再開</button><button class="btn ghost" data-a="svexp" data-i="${i}">書き出す</button></div></div>`).join('')}</div>`:'<p class="m">まだ保存された試合はありません。</p>'}</section>
@@ -2633,7 +2722,8 @@ async function doPlay(pass){
   UI.rev={p:pc?{...pc}:null,c:cc?{...cc}:null,fresh:true};UI.sel=null;UI.info=null;render();
   await sleep(700);
   const sn=snapFx([[pc,'p'],[cc,'c']]);
-  resolveStep(G,pc,cc,L);
+  const top0=UI.log[0];resolveStep(G,pc,cc,L);
+  if(pc){const nm0=D[pc.id].name,nw=[];for(const e of UI.log){if(e===top0)break;nw.push(e.t)}nw.reverse();toast(pc,pc.hid?'':nw.find(t=>t.includes(nm0)&&!/を捧げた（|を怨として伏せた/.test(t))||`支配力 ${eff(pc)}`)}
   diffFx(sn,[pc&&pc.uid,cc&&cc.uid].filter(Boolean));
   UI.rev.p=pc?{...pc}:null;UI.rev.c=cc?{...cc}:null;
   render();
