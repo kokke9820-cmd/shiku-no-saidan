@@ -896,6 +896,7 @@ html.nosynth{font-synthesis:none}
 .card.full .gb,.card.full .cr,.card.full .glb{z-index:2}
 .dbox .det>.card.full{--w:168px}
 @media (max-width:600px){.dbox .det>.card.full{--w:112px}}
+#tone{position:fixed;inset:-2px;z-index:2147483647;pointer-events:none}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
@@ -2218,9 +2219,13 @@ const syncSynth=()=>document.documentElement.classList.toggle('nosynth',jtFont!=
 const BTC_BASE={'--bt1':'#5a1a16','--bt2':'#3a100e','--bte':'#d2ad62','--bton':'#2a0e0d','--btg1':'#e8c877','--btg2':'#a8812e','--btgl':'#f6dfa8'};
 const hex2hsl=h=>{const n=parseInt(h.slice(1),16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;
   if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));let hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;return[(hh*60+360)%360,s,l]};
-let btc=(()=>{try{const v=JSON.parse(localStorage.getItem('shiku.btc')||'null');if(v&&v.s>=0&&v.l>0)return{s:+v.s,l:+v.l}}catch(e){}return{s:100,l:100}})();
-const applyBtnColor=()=>{const r=document.documentElement.style;for(const [k,h] of Object.entries(BTC_BASE)){const [hh,s,l]=hex2hsl(h);
-  r.setProperty(k,`hsl(${hh.toFixed(1)} ${Math.min(100,s*btc.s).toFixed(1)}% ${Math.min(96,l*btc.l).toFixed(1)}%)`)}};
+let btc=(()=>{try{const v=JSON.parse(localStorage.getItem('shiku.btc')||'null');if(v&&v.s>=0&&v.l>0)return{s:Math.min(200,+v.s),l:Math.min(150,Math.max(50,+v.l))}}catch(e){}return{s:100,l:100}})();
+// 画面の色：ゲームの画面すべての鮮やかさ・明るさを、いちばん上にかぶせた透明な膜でまとめて変える（100%/100% のときは膜を外す）
+const applyBtnColor=()=>{const r=document.documentElement.style;for(const [k,h] of Object.entries(BTC_BASE))r.setProperty(k,h);
+  if(!document.body){addEventListener('DOMContentLoaded',applyBtnColor,{once:true});return}
+  let o=document.getElementById('tone');if(btc.s===100&&btc.l===100){if(o)o.remove();return}
+  if(!o){o=document.createElement('div');o.id='tone';o.setAttribute('aria-hidden','true');document.body.appendChild(o)}
+  const f=`saturate(${btc.s/100}) brightness(${btc.l/100})`;o.style.backdropFilter=f;o.style.webkitBackdropFilter=f};
 applyBtnColor();
 const saveBtc=()=>{try{localStorage.setItem('shiku.btc',JSON.stringify(btc))}catch(e){}};
 // つまみを動かしている間は描き直さず、色だけを変える（つまみが指から外れないように）
@@ -2235,9 +2240,9 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
    <div class="nfg">${JT.map(f=>opt(f,'jtf',jtFont===f.id,'<span class="jt1">四苦の祭壇</span><span class="jt2">顕現</span>')).join('')}</div></section>
   <section class="sbox"><h3>本文のフォント</h3><div class="m">ルールの説明、ボタン、記録、札の効果文に使う。</div>
    <div class="nfg">${JB.map(f=>opt(f,'jbf',jbFont===f.id,'<span class="jb1">祭壇に苦しみを捧げ、支配力で相手を上回れ。</span>')).join('')}</div></section>
-  <section class="sbox"><h3>ボタンの色</h3><div class="m">ボタン、選択のボタン、選択肢の札の色を変える。100% がもとの色。</div>
-   <div class="optr"><div><b>鮮やかさ</b><div class="m">小さくすると灰色に近づき、大きくすると色が濃くなる</div></div><div class="volr"><input type="range" id="btsat" min="0" max="200" step="5" value="${btc.s}" aria-label="ボタンの色の鮮やかさ"><output id="btsatv">${btc.s}%</output></div></div>
-   <div class="optr"><div><b>明るさ</b><div class="m">小さくすると暗く沈み、大きくすると明るくなる</div></div><div class="volr"><input type="range" id="btbri" min="50" max="180" step="5" value="${btc.l}" aria-label="ボタンの色の明るさ"><output id="btbriv">${btc.l}%</output></div></div>
+  <section class="sbox"><h3>画面の色</h3><div class="m">文字・ボタン・カード・絵・演出まで、ゲームの画面すべての色をまとめて変える。鮮やかさを下げ、明るさを少し下げると、落ち着いて目が疲れにくくなる。100% がもとの色。</div>
+   <div class="optr"><div><b>鮮やかさ</b><div class="m">小さくすると灰色に近づき、大きくすると色が濃くなる</div></div><div class="volr"><input type="range" id="btsat" min="0" max="200" step="5" value="${btc.s}" aria-label="画面の色の鮮やかさ"><output id="btsatv">${btc.s}%</output></div></div>
+   <div class="optr"><div><b>明るさ</b><div class="m">小さくすると暗く沈み、大きくすると明るくなる</div></div><div class="volr"><input type="range" id="btbri" min="50" max="150" step="5" value="${btc.l}" aria-label="画面の色の明るさ"><output id="btbriv">${btc.l}%</output></div></div>
    <div class="bcs"><button class="btn">捧げる</button><button class="btn ghost">戻る</button><span class="tabs" style="margin:0">${tab(true,'nop','','入')}${tab(false,'nop','','切')}</span><button class="btn sm" data-a="btcreset">もとの色に戻す</button></div></section>
   <section class="sbox"><h3>数字のフォント</h3><div class="m">札の支配力、判定の点数など、ゲームの中の数字すべてに使う。日本語の文字は変わらない。</div>
    <div class="nfg">${NUMF.map(f=>`<button class="nfo ${numFont===f.id?'on':''}" data-a="numf" data-v="${f.id}" aria-pressed="${numFont===f.id}"><span class="nfs" style="font-family:${f.ff.replace(/"/g,"'")},serif">29<i>-4</i>13</span><b>${f.name}<small>（${f.ja}）</small></b><span class="m">${f.d}</span></button>`).join('')}</div></section>
