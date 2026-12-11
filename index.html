@@ -1510,11 +1510,13 @@ const SFX=(()=>{
   const sched=()=>{if(!ctx||!mbus)return;const now=ctx.currentTime;if(nextBar<now)nextBar=now+.1;const bt=track==='battle';
     while(nextBar<now+1.2){try{(bt?battleBar:playBar)(nextBar,bar)}catch(e){console.warn('BGM',track,bar,e)}nextBar+=bt?BBAR:BAR;bar=(bar+1)%16;if(bar===0)lap++}};
   const bgmStart=()=>{if(!bgmOn||timer)return;if(!ensure())return;if(ctx.state==='suspended')ctx.resume();mbusEnsure();track=want;
-    mbus.gain.cancelScheduledValues(ctx.currentTime);mbus.gain.setValueAtTime(.0001,ctx.currentTime);mbus.gain.exponentialRampToValueAtTime(bgmGain()||.0001,ctx.currentTime+(track==='battle'?1:2.5));
+    // iPad の Safari でも確実に効くよう、音量の変化は「今の値を置いてから直線で」動かす
+    const t0=ctx.currentTime;mbus.gain.cancelScheduledValues(t0);mbus.gain.setValueAtTime(0,t0);mbus.gain.linearRampToValueAtTime(bgmGain(),t0+(track==='battle'?.8:2.5));
+    if(track==='battle'){thud(t0+.05,{f:34,vol:.5,dur:2,dest:mbus});gong(t0+.05,49,{dur:6,vol:.2,dest:mbus})}
     bar=0;lap=0;nextBar=ctx.currentTime+.15;sched();timer=setInterval(sched,250)};
-  const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;if(mbus){const t=ctx.currentTime;mbus.gain.cancelScheduledValues(t);mbus.gain.setTargetAtTime(.0001,t,.4);
-    // 鳴り残りが消えたら、次に始めるときのために新しい通り道にする
-    const old=mbus,od=duckG;setTimeout(()=>{try{old.disconnect();od.disconnect()}catch(e){}},3000);mbus=null;duckG=null}};
+  const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;if(mbus){const t=ctx.currentTime,g=mbus.gain,cur=g.value;g.cancelScheduledValues(t);g.setValueAtTime(cur,t);g.linearRampToValueAtTime(0,t+.7);
+    // 消えきったら通り道ごと外す（先に予約した音や長い残り音も、ここで確実に聞こえなくなる）
+    const old=mbus,od=duckG;setTimeout(()=>{try{old.disconnect();od.disconnect()}catch(e){}},900);mbus=null;duckG=null}};
   // 曲の入れ替え：試合中は battle、それ以外は menu。鳴っている曲と違えば、今の曲を消してから新しい曲を頭から始める
   const setTrack=tr=>{want=tr;if(timer&&track!==tr){bgmStop();bgmStart()}};
   // 大きな場面（顕現・喰らわれる・決着）の間は、BGM を小さくして効果音を立てる
@@ -1537,6 +1539,8 @@ const SFX=(()=>{
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a="sel"]');if(b&&!b.disabled)play('tick')},true);
   // 音が「入」のときは、画面に触れた時点で音の準備をする（iPad の Safari 対策）
   document.addEventListener('pointerdown',()=>{if((on||bgmOn)&&ensure()&&ctx.state==='suspended')ctx.resume();if(bgmOn&&!timer)bgmStart()},true);
+  // iPad の Safari は、指を離したとき（touchend・click）でないと音を出させないことがあるので、そこでも起こす
+  ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if((on||bgmOn)&&ctx&&ctx.state!=='running')ctx.resume();if(bgmOn&&!timer)bgmStart()},true));
   // 画面を隠したら音を止め、戻ったら再開する
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on||bgmOn)ctx.resume()});
   // BGM の入/切（data-a="bgm" data-v="1|0"）と音量のつまみ
