@@ -926,6 +926,86 @@ html.nosynth{font-synthesis:none}
 @media (max-width:600px){.ohand{margin-left:4px}.ohand i{width:15px;height:21px}.ohand i+i{margin-left:-6px}}
 @media (max-height:500px) and (orientation:landscape){.ohand{margin-left:4px}.ohand i{width:13px;height:18px}.ohand i+i{margin-left:-5px}}
 </style>
+<style id="deco-base">
+/* ===== 画面の飾り（中世のイコン画風）：共通の材料 =====
+   html に deco（飾り全体）と d-pan・d-btn などの部品ごとの印が付く（applyDeco）。印がなければ、下の飾りは一つも効かない。
+   金箔は、送られた「死」の枠の真ん中の、ひびの入った金の地（art/ui/gold.jpg）。上に淡い金を重ねて、ひびを少し沈める。
+   金の上の文字は焦げ茶（--dk-ink）。ふちに淡い光（--dk-glw）を入れて、ひびの上でも読めるようにする。輪郭は太い黒（--dk-line）。 */
+html.deco{--dk-tint:linear-gradient(#d9b672a0,#c9a05e96);--dk-leaf:url(art/ui/gold.jpg);--dk-ink:#1c0803;--dk-line:#140a05;
+  --dk-glw:0 0 2px #f3dca4,0 0 1px #f3dca4;--dk-in:#0e0907;
+  --dk-chip:polygon(0 3px,3px 0,40% 0,42% 2px,45% 0,calc(100% - 3px) 0,100% 3px,100% 60%,calc(100% - 1px) 64%,100% 68%,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 40%,1px 36%,0 32%)}
+</style>
+<style id="deco-pan">
+/* ===== ① 小窓：金箔の帯で囲み、内側は黒。外と内に太い黒の輪郭 =====
+   大きな場面（顕現の儀・最終決着）の小窓は、もとの演出のまま。遊び方は ⑧ 金の書板 が受け持つ */
+html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox,.olk){border:5px solid transparent;border-radius:0;
+  background:linear-gradient(var(--dk-in),var(--dk-in)) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
+  box-shadow:0 0 0 2px var(--dk-line),inset 0 0 0 2px var(--dk-line),0 16px 44px #000c}
+html.deco.d-pan .log{border:4px solid transparent;border-radius:0;
+  background:linear-gradient(#0e0907e8,#0e0907e8) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
+  box-shadow:0 0 0 1.5px var(--dk-line),inset 0 0 0 1.5px var(--dk-line)}
+</style>
+<style id="deco-btn">
+/* ===== ② ボタン =====
+   大事な決定（赤いボタン・いちばん先にすすめる品目・捧げる）は金箔の板に焦げ茶の文字。角が少し欠けた板の形。
+   ほかのボタンと小さな選びは、黒い板を金箔で縁取る。選んでいるものは金箔の板になる。文字だけのボタンは下に金箔の細い線 */
+html.deco.d-btn{--sel:var(--dk-tint),var(--dk-leaf) center/420px auto}
+html.deco.d-btn .btn:not(.ghost):not(.mbtn):not(.sm):not(.sm2):not(.tmenu .btn):not(.act .btn){border:2px solid var(--dk-line);border-radius:0;clip-path:var(--dk-chip);
+  background:var(--dk-tint),var(--dk-leaf) center/420px auto;color:var(--dk-ink);text-shadow:var(--dk-glw);box-shadow:inset 0 0 0 1px #fff3,inset 0 0 14px #5a360e88}
+html.deco.d-btn .btn:not(.ghost):not(.mbtn):not(.sm):not(.sm2):not(.tmenu .btn):not(.act .btn) small{color:#4a2410;text-shadow:none}
+html.deco.d-btn .btn:not(.ghost):not(.mbtn):not(.sm):not(.sm2):not(.tmenu .btn):not(.act .btn):disabled{filter:grayscale(.7) brightness(.6)}
+html.deco.d-btn .btn.ghost:not(.tmenu .btn):not(.act .btn){border:3px solid transparent;border-radius:0;color:#ecdcb3;text-shadow:0 1px 0 #000;
+  background:linear-gradient(#18100c,#100a08) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
+  box-shadow:0 0 0 1.5px var(--dk-line),inset 0 0 0 1.5px var(--dk-line)}
+html.deco.d-btn :is(.tab,.tagb,.kwsel,.tch,.pvt,.qty button,.pile,.btn.sm,.btn.sm2,.dx):not(.setp .optr .tab):not(.setp .sbox>.tabs .tab){border:2px solid transparent;
+  background:linear-gradient(#1a120e,#110b08) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/300px auto border-box;color:#ecdcb3}
+html.deco.d-btn :is(.tab.on,.tagb.on,.tch.on,.btn.sm.gold,.btn.sm.glow,.chip[data-a]:active){background:var(--dk-tint),var(--dk-leaf) center/300px auto;
+  border-color:var(--dk-line);color:var(--dk-ink);text-shadow:var(--dk-glw)}
+/* 設定の字体の選び：見本の数字を読みやすく、金箔は左の細い帯だけ */
+html.deco.d-btn .setp .nfo.on{background:var(--dk-leaf) left/300px auto no-repeat,linear-gradient(90deg,#3a2a14,#1a120a);background-size:5px 100%,auto;box-shadow:inset 5px 0 0 0 transparent,inset 6.5px 0 0 0 var(--dk-line)}
+/* 帯（--sel）を使う所：金箔になるので文字を焦げ茶に */
+html.deco.d-btn :is(.tscr .menu3 .btn.glow,.dbox .det .act [data-a=play],.setp .optr .tab.on,.setp .sbox>.tabs .tab.on){color:var(--dk-ink);text-shadow:var(--dk-glw)}
+html.deco.d-btn :is(.tscr .menu3 .btn.glow small){color:#4a2410;text-shadow:none}
+html.deco.d-btn :is(.tscr .menu3 .btn.glow,.dbox .det .act [data-a=play]){border:2px solid var(--dk-line);clip-path:var(--dk-chip);box-shadow:inset 0 0 0 1px #fff3,inset 0 0 14px #5a360e88}
+html.deco.d-btn :is(.tmenu .btn,.dbox .det .act .btn)::after{height:2px;left:14%;right:14%;background:var(--dk-leaf) center/200px auto;opacity:.85}
+html.deco.d-btn .dbox .det .act [data-a=play]::after{opacity:0}
+</style>
+<style id="deco-hd">
+/* ===== ③ 見出し =====
+   見出しの印は、聖人の光輪のような金箔の円。画面の見出しの下線は金箔の細い帯。
+   儀式の名前（第一の儀式）は、金の帯に書き込んだ銘。両端に「死」の枠の鐘と骨の紋 */
+html.deco.d-hd .sig{background:var(--dk-tint),var(--dk-leaf) center/160px auto;color:var(--dk-ink);text-shadow:var(--dk-glw);
+  box-shadow:inset 0 0 0 1px #fff4,0 0 0 2px var(--dk-line),0 0 0 3.5px #c9a56055}
+html.deco.d-hd :is(.bhead,.shead){border-bottom:0;background:linear-gradient(var(--dk-line),var(--dk-line)) left bottom/100% 1.5px no-repeat,var(--dk-leaf) left calc(100% - 1.5px)/300px 3px repeat-x,linear-gradient(var(--dk-line),var(--dk-line)) left calc(100% - 4.5px)/100% 1.5px no-repeat}
+html.deco.d-hd .bhead{background-color:#120c0dee}
+html.deco.d-hd :is(.setp .sbox h3,.grp){display:flex;align-items:center;gap:10px}
+html.deco.d-hd :is(.setp .sbox h3,.grp)::after{content:"";flex:1;height:5px;border-top:1.5px solid var(--dk-line);border-bottom:1.5px solid var(--dk-line);background:var(--dk-tint),var(--dk-leaf) center/300px auto;opacity:.8}
+html.deco.d-hd .op2{display:inline-flex;align-items:center;gap:.3em;padding:.04em .4em;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
+  background:var(--dk-tint),var(--dk-leaf) center/420px auto;color:var(--dk-ink);text-shadow:var(--dk-glw);box-shadow:0 0 0 1px #c9a56044,0 8px 24px #000a}
+html.deco.d-hd .op2::before,html.deco.d-hd .op2::after{content:"";flex:none;width:.62em;height:.62em;border:1.5px solid var(--dk-line);background:url(art/ui/bells.jpg) center/cover}
+html.deco.d-hd .op2::after{transform:scaleX(-1)}
+</style>
+<style id="deco-band">
+/* ===== ④ 飾りの帯：送られた枠の中で、同じ形が並ぶ部分をそのまま細い帯にする =====
+   タイトル：「老」の枠の、根と伸びる手。儀式の始まり：「死」の枠の黒い炎。負けの決着：「死」の枠の地獄の岩と炎 */
+html.deco.d-band .tscr .menu3{border-top:0}
+html.deco.d-band .tscr .menu3::before{content:"";align-self:stretch;height:40px;margin:-12px 0 6px;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
+  background:url(art/ui/hands.jpg) center 30%/auto 260% repeat-x}
+html.deco.d-band .op::after{content:"";display:block;height:26px;margin-top:10px;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
+  background:url(art/ui/flames.jpg) center/auto 100% repeat-x}
+html.deco.d-band .fn-c::after{content:"";display:block;height:40px;margin-top:14px;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
+  background:url(art/ui/hell.jpg) center/auto 100% repeat-x}
+</style>
+<style id="deco-book">
+/* ===== ⑧ 金の書板：長い説明を、金箔の板に焦げ茶と赤の文字で =====
+   遊び方の小窓と、用語集で選んだ用語。金は書板用にさらに淡くして、長い文でも読みやすくする */
+html.deco.d-book{--dk-book:linear-gradient(#e6cb90d8,#dabb7cd0)}
+html.deco.d-book :is(.pan-rules,.term.hi){border:2px solid var(--dk-line);border-radius:0;background:var(--dk-book),var(--dk-leaf) center/420px auto;color:#22120a;text-shadow:none;
+  box-shadow:inset 0 0 0 1px #fff4,inset 0 0 28px #4a2a0a55,0 16px 44px #000c}
+html.deco.d-book :is(.pan-rules,.term.hi) :is(h2,h3,b){color:#7a140c;text-shadow:none}
+html.deco.d-book :is(.pan-rules,.term.hi) :is(.note,.m,p,li){color:#2a1608}
+html.deco.d-book .term.hi .tagb{color:#ecdcb3}
+</style>
 <script id="sfx">
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
@@ -2272,6 +2352,9 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
    <div class="optr"><div><b>鮮やかさ</b><div class="m">小さくすると灰色に近づき、大きくすると色が濃くなる</div></div><div class="volr"><input type="range" id="btsat" min="0" max="200" step="5" value="${btc.s}" aria-label="画面の色の鮮やかさ"><output id="btsatv">${btc.s}%</output></div></div>
    <div class="optr"><div><b>明るさ</b><div class="m">小さくすると暗く沈み、大きくすると明るくなる</div></div><div class="volr"><input type="range" id="btbri" min="50" max="150" step="5" value="${btc.l}" aria-label="画面の色の明るさ"><output id="btbriv">${btc.l}%</output></div></div>
    <div class="bcs"><button class="btn">捧げる</button><button class="btn ghost">戻る</button><span class="tabs" style="margin:0">${tab(true,'nop','','入')}${tab(false,'nop','','切')}</span><button class="btn sm" data-a="btcreset">もとの色に戻す</button></div></section>
+  <section class="sbox"><h3>画面の飾り</h3><div class="m">送られた絵の金箔・鐘・炎・根を使った、中世のイコン画風の飾り。「通常」にすると、飾りのないもとの画面に戻る。</div>
+   <div class="optr"><div><b>飾り</b><div class="m">「装飾」のときは、下で部品ごとに入/切できる</div></div><div class="tabs">${tab(OPT.deco,'opt',1,'装飾',' data-k="deco"')}${tab(!OPT.deco,'opt',0,'通常',' data-k="deco"')}</div></div>
+   ${OPT.deco?DECO_PARTS.map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'入',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'切',` data-k="${k}"`)}</div></div>`).join(''):''}</section>
   <section class="sbox"><h3>数字のフォント</h3><div class="m">札の支配力、判定の点数など、ゲームの中の数字すべてに使う。日本語の文字は変わらない。</div>
    <div class="nfg">${NUMF.map(f=>`<button class="nfo ${numFont===f.id?'on':''}" data-a="numf" data-v="${f.id}" aria-pressed="${numFont===f.id}"><span class="nfs" style="font-family:${f.ff.replace(/"/g,"'")},serif">29<i>-4</i>13</span><b>${f.name}<small>（${f.ja}）</small></b><span class="m">${f.d}</span></button>`).join('')}</div></section>
   <section class="sbox"><h3>音</h3>
@@ -2541,7 +2624,11 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+/* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
+   部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
+const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、金箔の帯で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を鐘の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、絵の中の根や炎の帯を細く置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く']];
+const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
   const special=G.manifest&&(G.aspect==='duelist'||G.aspect==='scorn');
@@ -2724,6 +2811,7 @@ function cardFx(){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce
     if(f.cls.includes('fx-die'))burst(r,{cls:'die',n:16,d:90,sz:6,dur:1000,fall:60,shard:1,jit:250})});
   $app.querySelectorAll('.gm .alt .card.fx-die').forEach(el=>{const k='die:'+key+':'+(el.dataset.u||el.getAttribute('aria-label'))+':'+(el.style.animationDelay||'');if(fxSeen.has(k))return;fxSeen.add(k);const r=el.getBoundingClientRect();if(!r.width)return;setTimeout(()=>burst(r,{cls:'die',n:16,d:90,sz:6,dur:1000,fall:60,shard:1,jit:200}),350+(parseInt(el.style.animationDelay)||0))})}
 function render(){
+  applyDeco();
   const hr=$app.querySelector('.hrow'),sl=hr?hr.scrollLeft:0,lg=$app.querySelector('.log'),ls=lg?lg.scrollTop:0;
   document.body.classList.toggle('ingame',UI.screen==='game'&&!!G);document.body.classList.toggle('induo',UI.screen==='duo');if(UI.screen!=='duo'){SN.p='あなた';SN.c='敵'}
   $app.innerHTML=(UI.screen==='game'&&G?board():UI.screen==='restore'?restoreScreen():UI.screen==='setup'?setupScreen():UI.screen==='army'?armyScreen():UI.screen==='records'?recordsScreen():UI.screen==='sim'?simScreen():UI.screen==='duosetup'?duoSetup():UI.screen==='duo'&&G?duoBoard():UI.screen==='build'?builder():UI.screen==='list'?cardList():UI.screen==='gloss'?gloss():UI.screen==='settings'?settingsScreen():title())+overlay();
