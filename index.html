@@ -1250,6 +1250,8 @@ const SFX=(()=>{
   // 画面の状態から「いま鳴らす音」を決める（render() の最後に毎回呼ばれる）
   let seen=new Set(),lastOv=null,lastDev=null;
   const tick=(UI,G,app)=>{
+    if(UI){const side=['list','gloss','settings','restore'];let sc=UI.screen;if(side.includes(sc)){const st=UI.stack||[];for(let i=st.length-1;i>=0;i--)if(!side.includes(st[i])){sc=st[i];break}}
+      setTrack((sc==='game'||sc==='duo')&&G&&!(UI.screen!==sc&&G.over)?'battle':'menu')}
     if(UI)duck(UI.devour&&!UI.devour.done||UI.ov&&['manifest','fin','end'].includes(UI.ov.t)?.3:1);
     if(!on||!UI)return;
     const ov=UI.ov;
@@ -1379,8 +1381,7 @@ const SFX=(()=>{
   // 悲壮な叫び：「あー」の口の響きを通した声。上ずって始まり、震えながら崩れ落ちる。少し歪ませて喉の荒れを出す
   let crush=null;
   const wail=(t,f,dur,v=.06,fall=.55)=>{const d=mbus;
-    if(!crush){crush=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;crush[i]=Math.tanh(x*3)}}
-    const ws=ctx.createWaveShaper();ws.curve=crush;const g=ctx.createGain(),mix=ctx.createGain();mix.gain.value=.5;
+    const ws=ctx.createWaveShaper();ws.curve=getCrush();const g=ctx.createGain(),mix=ctx.createGain();mix.gain.value=.5;
     [[820,8,1],[1180,9,.7],[2900,12,.28],[3500,14,.12]].forEach(([fr,q,a])=>{const bp=ctx.createBiquadFilter(),bg=ctx.createGain();bp.type='bandpass';bp.frequency.value=fr;bp.Q.value=q;bg.gain.value=a*3;ws.connect(bp);bp.connect(bg);bg.connect(g)});
     mix.connect(ws);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.18);g.gain.setValueAtTime(v,t+dur*.55);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(d);
@@ -1443,14 +1444,68 @@ const SFX=(()=>{
     if(b===12){gong(t,49,{dur:10,vol:.24,dest:d});thud(t,{f:30,vol:.55,dur:2.6,dest:d});clank(t,98,.07,3)}
     if(sec===3&&inSec<3)pad(t+E8,[hz(0),hz(1),hz(6)],{dur:BAR*1.2,vol:.06+inSec*.02,att:BAR*.8,dest:d,dark:1});
     if(b===14){rumble(t,{dur:BAR*2,vol:.2,dest:d});scrape(t,880,BAR*2,.035)}};
-  const sched=()=>{if(!ctx||!mbus)return;const now=ctx.currentTime;if(nextBar<now)nextBar=now+.1;
-    while(nextBar<now+1.2){try{playBar(nextBar,bar)}catch(e){console.warn('BGM',bar,e)}nextBar+=BAR;bar=(bar+1)%16;if(bar===0)lap++}};
-  const bgmStart=()=>{if(!bgmOn||timer)return;if(!ensure())return;if(ctx.state==='suspended')ctx.resume();mbusEnsure();
-    mbus.gain.cancelScheduledValues(ctx.currentTime);mbus.gain.setValueAtTime(.0001,ctx.currentTime);mbus.gain.exponentialRampToValueAtTime(bgmGain()||.0001,ctx.currentTime+2.5);
+  // ── 試合中の BGM：騒々しく、危険で、狂気的で、破壊的に。心をざわつかせ、掻き立てる ──
+  // 7/8拍子のまま ♪=252（1小節 約1.7秒、16小節・約27秒で一巡）。くり返すたびに調が上ずっていく（0→半音→短3度）。
+  //   1〜4小節「警鐘」：最低音の唸りが休まず刻み、高い笛が半音ぶつかり合って震え続ける（ざわざわ）
+  //   5〜8小節「暴走」：大太鼓・破裂音・鉄床・鎖が全開。細い笛が狂った節を半音ずつせり上げる
+  //   9〜12小節「破壊」：大太鼓が♪ごとに叩きつけ、合唱が不協和な叫びを浴びせ、叫び声が毎小節
+  //   13〜16小節「崩落」：一度すべてが抜け、唸りと震えだけがせり上がり、タムの雪崩と一撃で頭へ戻る
+  const BE=60/252,BBAR=BE*7,RISE=[0,1,3];
+  let track='menu',want='menu';
+  const getCrush=()=>{if(!crush){crush=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;crush[i]=Math.tanh(x*3)}}return crush};
+  // 最低音の唸り：のこぎり波を歪ませ、こもりと開きを繰り返す（弦をかきむしる低音）
+  const grind=(t,f,dur,v=.08,cut=900)=>{const d=mbus,ws=ctx.createWaveShaper();ws.curve=getCrush();const lp=ctx.createBiquadFilter(),g=ctx.createGain();lp.type='lowpass';lp.Q.value=4;
+    lp.frequency.setValueAtTime(cut*2.2,t);lp.frequency.exponentialRampToValueAtTime(cut*.45,t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.08);
+    [['sawtooth',1,0],['square',1,9],['sawtooth',.5,-6]].forEach(([ty,m,ct])=>{const o=ctx.createOscillator();o.type=ty;o.frequency.value=f*m;o.detune.value=ct;o.connect(ws);o.start(t);o.stop(t+dur+.1)});
+    ws.connect(lp);lp.connect(g);g.connect(d)};
+  // 震える高音：音量を速く揺らした細い音。半音ずつずらして重ねると、ざわざわと神経に障る
+  const trem=(t,f,dur,v=.025,rate=13)=>{const d=mbus,o=ctx.createOscillator(),g=ctx.createGain(),am=ctx.createOscillator(),ag=ctx.createGain(),out2=ctx.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.03,t+dur);am.frequency.value=rate;ag.gain.value=.5;g.gain.value=.5;
+    am.connect(ag);ag.connect(g.gain);o.connect(g);g.connect(out2);
+    out2.gain.setValueAtTime(0,t);out2.gain.linearRampToValueAtTime(v,t+dur*.3);out2.gain.setValueAtTime(v,t+dur*.85);out2.gain.linearRampToValueAtTime(0,t+dur+.05);out2.connect(d);
+    o.start(t);o.stop(t+dur+.1);am.start(t);am.stop(t+dur+.1)};
+  // 合唱の叫び：短く浴びせる不協和の和音
+  const stab=(t,ss,v=.08)=>ss.forEach(s=>choir(t,hz(s),{dur:BE*1.4,vol:v,dest:mbus}));
+  const OST=[0,0,1,0,0,1,6];
+  const FR=[0,1,4,5,4,1,0,-1];
+  const battleBar=(t,b)=>{
+    const sec=b>>2,inSec=b&3,k=RISE[lap%3],d=mbus,e=BE,mad=Math.min(1,lap*.3);
+    // 最低音の唸り（休まず刻む。破壊では最後の音が増4度に裂ける）
+    {for(let i=0;i<7;i++){const s=OST[i]+(sec===2&&i===6?6:0)+(sec===3&&inSec>=2?Math.floor(i/2)+inSec*3:0);grind(t+i*e,hz(s+k-12),e*.92,i===0?.1:.065+(sec===2?.02:0),sec===3&&inSec<2?320:520+inSec*160+sec*260)}}
+    // ざわざわ：半音でぶつかる震える高音が、曲を通してゆっくりせり上がる
+    if(!(sec===0&&inSec===0)){const base=29+b*.5+k;trem(t,hz(base),BBAR,.022+sec*.004,11+sec*2);trem(t,hz(base+1),BBAR,.02+sec*.004,13.5+sec*2)}
+    if(sec===2)trem(t,hz(42+inSec+k),BBAR,.018,17);
+    // 打楽器
+    if(sec===0){boom(t,.5);boom(t+e*4,.35,80);crack(t+e*2,.09);crack(t+e*6,.11);if(inSec===3)for(let i=0;i<6;i++)tom(t+e*4+i*e/2,170-i*18,.14+i*.03)}
+    if(sec===1){boom(t,.55);boom(t+e*2,.3,84);boom(t+e*4,.45);boom(t+e*5.5,.25,90);[2,4,6].forEach(i=>crack(t+e*i,.12));for(let i=0;i<14;i++)if(Math.random()<.3)crack(t+i*e/2,.05);
+      anvil(t,262+k*15,.06);anvil(t+e*4,247+k*15,.05);chains(t+e*2,e*4,.035);if(inSec===3)for(let i=0;i<8;i++)tom(t+e*3+i*e/2,180-i*16,.15+i*.02)}
+    if(sec===2){for(let i=0;i<7;i++){boom(t+i*e,i===0||i===4?.6:.32,i===0?84:96);anvil(t+i*e,i%2?370:311,i===0?.06:.03)}
+      for(let i=0;i<14;i++)if(Math.random()<.55)crack(t+i*e/2,.05+Math.random()*.06);chains(t,BBAR,.04+mad*.02);
+      stab(t,[k,k+1,k+6],.07);stab(t+e*4,[k+1,k+7,k+12],.06);if(inSec===3)stab(t+e*6,[k-1,k+5,k+6],.08)}
+    if(sec===3){if(inSec===0)bell(t,49+k*3,{dur:5,vol:.12,dest:d});
+      if(inSec>=2){rumble(t,{dur:BBAR,vol:.12+inSec*.05,dest:d});for(let i=0;i<(inSec===2?7:14);i++)tom(t+i*e*(inSec===2?1:.5),120+i*(inSec===2?10:6),.08+i*.012);
+        if(inSec===3){for(let i=0;i<7;i++)crack(t+e*i,.05+i*.015);boom(t+BBAR-e*.5,.6,70)}}}
+    // 細い笛：狂った節を、小節ごとに半音せり上げる（破壊では倍の速さで、増4度の影つき）
+    if(sec===1||sec===2){const fast=sec===2,n=fast?14:7,st=fast?e/2:e;
+      for(let i=0;i<n;i++){const s=deg(FR[i%8])+inSec+k+36+(fast?12:0),f=hz(s);pipe(t+i*st,f,{dur:st*.9,vol:fast?.075:.09,dest:d});if(fast&&i%2===0)pipe(t+i*st+.01,f*Math.SQRT2,{dur:st*.9,vol:.025+mad*.015,shadow:25,dest:d})}}
+    // 低い男声合唱：暴走では唸るように長く、崩落では呻く
+    if(sec===1&&(inSec&1)===0)choir(t,hz(k),{dur:BBAR*2*.95,vol:.11,dest:d});
+    if(sec===3&&inSec<2)choir(t,hz(k-5+inSec),{dur:BBAR*.95,vol:.1,bend:.85,dest:d});
+    // 叫び声：暴走の終わり、破壊では毎小節、崩落の入り口で幾人も
+    if(sec===1&&inSec===3)wail(t+e*2,587,BBAR*1.1,.05,.45);
+    if(sec===2)wail(t+e*(inSec&1?3:1),[622,659,698,740][inSec],BBAR*1.2,.055+mad*.015,.42);
+    if(b===12)[[466,0],[554,.25],[415,.5],[622,.75]].forEach(([f,x])=>wail(t+x,f,BBAR*1.6,.045,.45))};
+  const sched=()=>{if(!ctx||!mbus)return;const now=ctx.currentTime;if(nextBar<now)nextBar=now+.1;const bt=track==='battle';
+    while(nextBar<now+1.2){try{(bt?battleBar:playBar)(nextBar,bar)}catch(e){console.warn('BGM',track,bar,e)}nextBar+=bt?BBAR:BAR;bar=(bar+1)%16;if(bar===0)lap++}};
+  const bgmStart=()=>{if(!bgmOn||timer)return;if(!ensure())return;if(ctx.state==='suspended')ctx.resume();mbusEnsure();track=want;
+    mbus.gain.cancelScheduledValues(ctx.currentTime);mbus.gain.setValueAtTime(.0001,ctx.currentTime);mbus.gain.exponentialRampToValueAtTime(bgmGain()||.0001,ctx.currentTime+(track==='battle'?1:2.5));
     bar=0;lap=0;nextBar=ctx.currentTime+.15;sched();timer=setInterval(sched,250)};
   const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;if(mbus){const t=ctx.currentTime;mbus.gain.cancelScheduledValues(t);mbus.gain.setTargetAtTime(.0001,t,.4);
     // 鳴り残りが消えたら、次に始めるときのために新しい通り道にする
     const old=mbus,od=duckG;setTimeout(()=>{try{old.disconnect();od.disconnect()}catch(e){}},3000);mbus=null;duckG=null}};
+  // 曲の入れ替え：試合中は battle、それ以外は menu。鳴っている曲と違えば、今の曲を消してから新しい曲を頭から始める
+  const setTrack=tr=>{want=tr;if(timer&&track!==tr){bgmStop();bgmStart()}};
   // 大きな場面（顕現・喰らわれる・決着）の間は、BGM を小さくして効果音を立てる
   const duck=v=>{if(duckTo===v||!duckG)return;duckTo=v;duckG.gain.setTargetAtTime(v,ctx.currentTime,v<1?.5:2)};
   const setBgm=v=>{bgmOn=!!v;try{localStorage.setItem('shiku.bgm',bgmOn?'1':'0')}catch(e){}if(bgmOn)bgmStart();else bgmStop()};
@@ -1476,7 +1531,7 @@ const SFX=(()=>{
   // BGM の入/切（data-a="bgm" data-v="1|0"）と音量のつまみ
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a="bgm"]');if(b){e.stopPropagation();setBgm(b.dataset.v!=null?b.dataset.v==='1':!bgmOn);if(typeof render==='function')render()}},true);
   document.addEventListener('input',e=>{if(e.target.id==='bgmvol'){setBvol(e.target.value);const o=document.getElementById('bgmvolv');if(o)o.textContent=bvol}});
-  return{play,tick,label,get on(){return on},set,get vol(){return vol},setVol,get bgm(){return bgmOn},setBgm,get bvol(){return bvol},setBvol,get bgmPlaying(){return !!timer}};
+  return{play,tick,label,get on(){return on},set,get vol(){return vol},setVol,get bgm(){return bgmOn},setBgm,get bvol(){return bvol},setBvol,get bgmPlaying(){return !!timer},get bgmTrack(){return timer?track:null}};
 })();
 </script>
 <script id="game">
@@ -2661,7 +2716,7 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
   <section class="sbox"><h3>音</h3>
    <div class="optr"><div><b>効果音</b><div class="m">札を出す・判定・顕現などの音。最初は「切」</div></div><div class="tabs">${tab(SFX.on,'snd','1','入')}${tab(!SFX.on,'snd','0','切')}</div></div>
    <div class="optr"><div><b>音量</b><div class="m">つまみを離すと確かめの音が鳴る</div></div><div class="volr"><input type="range" id="sndvol" min="0" max="100" step="5" value="${SFX.vol}" aria-label="音量" ${SFX.on?'':'disabled'}><output id="sndvolv">${SFX.vol}</output></div></div>
-   <div class="optr"><div><b>BGM</b><div class="m">陰惨な祝祭の曲（40秒でくり返す）。効果音とは別に入/切できる。最初は「切」</div></div><div class="tabs">${tab(SFX.bgm,'bgm','1','入')}${tab(!SFX.bgm,'bgm','0','切')}</div></div>
+   <div class="optr"><div><b>BGM</b><div class="m">試合の外は陰惨な祝祭の曲、試合中は騒々しく狂った別の曲（どちらもくり返す）。効果音とは別に入/切できる。最初は「切」</div></div><div class="tabs">${tab(SFX.bgm,'bgm','1','入')}${tab(!SFX.bgm,'bgm','0','切')}</div></div>
    <div class="optr"><div><b>BGM の音量</b><div class="m">効果音の「音量」もかかる</div></div><div class="volr"><input type="range" id="bgmvol" min="0" max="100" step="5" value="${SFX.bvol}" aria-label="BGM の音量" ${SFX.bgm?'':'disabled'}><output id="bgmvolv">${SFX.bvol}</output></div></div></section>
   <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>tab(UI.lvl===v,'lvl',v,l)).join('')}</div></section>
   <section class="sbox"><h3>カードの絵</h3><div class="optr"><div><b>仮の絵</b><div class="m">絵がまだないカードに、生・老・病・死それぞれの仮の絵を出す</div></div><div class="tabs">${tab(OPT.tmpart,'opt',1,'表示する',' data-k="tmpart"')}${tab(!OPT.tmpart,'opt',0,'隠す',' data-k="tmpart"')}</div></div></section>
