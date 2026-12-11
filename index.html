@@ -2719,7 +2719,10 @@ document.addEventListener('click',e=>{
           for(let i=0;i<(all?240:110);i++){const w=3+Math.random()*(all?12:9),x=r.left+Math.random()*r.width,y=top+Math.random()*hh,a=()=>Math.round(Math.random()*100);
             h+=`<i class="ash ${Math.random()<.14?'em':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${w*(.5+Math.random())}px;clip-path:polygon(${a()}% 0,100% ${a()}%,${a()}% 100%,0 ${a()}%);--x:${Math.round((Math.random()-.5)*180)}px;--y:${-Math.round(140+Math.random()*(y+80))}px;--r:${Math.round((Math.random()-.5)*720)}deg;--d:${(1.2+Math.random()*1.3).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s"></i>`}
           box.innerHTML=h;$app.appendChild(box)},T.ash)}
-      if(lo==='c')winSeq()}
+      if(lo==='c')winSeq();else{ // 負け：画面が黒く焼け落ちる（2.3秒〜）前に、悪神が見下ろしてから目を細める
+        const at=(ms,f)=>setTimeout(()=>{if(UI.devour&&!UI.devour.done)f()},ms),eye=()=>$app.querySelector('.dveye');
+        at(700,()=>{const e=eye();if(e)e.classList.add('down')});
+        at(1600,()=>{const e=eye();if(e){e.classList.remove('down');e.classList.add('grin')}})}}
     // 決着の画面へ（一度だけ）。勝ちは暗転が真っ暗になった時点で winSeq から呼ぶ。T.fin はその予備
     const goFin=()=>{if(!UI.devour||UI.devour.done)return;UI.devour.done=true;addRecord();UI.ov={t:'fin'};render()};UI.devour.goFin=goFin;
     setTimeout(goFin,rm?300:(lo?T.fin:1800))}
