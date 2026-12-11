@@ -605,6 +605,26 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .thb{flex:1 1 200px;text-align:left;background:#1c1214;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;display:flex;flex-direction:column;gap:2px;cursor:pointer}
 .thb b{font-size:15px}.thb span{font-size:12px;opacity:.75;line-height:1.4}.thb.on{border-color:#d4a24a;box-shadow:0 0 0 1px #d4a24a inset;background:#2a1a14}
 .bhead{position:sticky;top:0;z-index:5;background:#120c0dee;padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+/* ===== イラストを見る ===== */
+.gsec{margin:16px 0 8px}.gsec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:18px;color:var(--gold);letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:4px}
+.gsec h3 .gn{font-size:12px;color:var(--mute,#a89a8a);letter-spacing:0}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.gtile{display:flex;flex-direction:column;padding:0;background:#0b0708;border:1px solid var(--line);border-radius:4px;overflow:hidden;cursor:pointer;color:inherit;font:inherit}
+.gtile img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.gtile span{padding:6px 8px;font-size:14px;text-align:center;border-top:1px solid var(--line)}
+.gtile:hover,.gtile:focus-visible{border-color:var(--gold);outline:none}
+.gnone{color:var(--mute,#a89a8a);font-size:14px;margin:4px 0 12px}
+.gview{position:fixed;inset:0;z-index:60;background:#050304f2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));gap:10px}
+.gview figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:calc(100% - 70px);min-height:0}
+.gview img{max-width:min(96vw,900px);max-height:calc(100vh - 170px);object-fit:contain;border:1px solid var(--gold);display:block}
+.gview figcaption{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:baseline;font-size:14px}
+.gview figcaption b{font-size:18px;color:var(--gold)}.gview .gi{color:var(--mute,#a89a8a);font-size:12px}
+.gnav{display:flex;gap:10px}
+/* どの画面からでもタイトルへ */
+.totitle{white-space:nowrap}.totitle.tend{margin-left:auto}
+.totitle .tts{display:none}
+@media (max-width:600px){.g-top .totitle .ttl{display:none}.g-top .totitle .tts{display:inline}}
+.ttbar{display:flex;justify-content:flex-start;padding:8px 0 0}
 .bhead .cnt{font-family:var(--font-title);font-size:22px}.bhead .cnt.ng{color:#ff9a8a}
 .bhead .r{display:flex;gap:6px;flex-wrap:wrap}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -2744,6 +2764,28 @@ function toast(c,sub){if(!c)return;let t=document.getElementById('tst');if(!t){t
   t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
 // 寵愛の天秤の傾きを、あなた（ふたりで対戦では自分）の側を＋、敵（相手）の側を−で表す
 const SGN=n=>n>0?'＋'+n:n<0?'−'+(-n):'±0';
+// ===== イラストを見る =====
+// ここに書いた絵が「イラストを見る」に並ぶ。新しい絵は art フォルダに置いて、ここに1行足す。
+// カードの絵（上の ART）は、ここに書かなくても「カードの絵」の欄に自動で並ぶ。
+// 書き方）{sec:'欄の名前', src:'art/ファイル名.jpg', name:'絵の名前', note:'ひとこと（なくてもよい）'}
+const GALLERY=[
+  {sec:'勢力の絵',src:'art/tmp-sei.jpg',name:'生',note:'生の勢力の札に出る仮の絵'},
+  {sec:'勢力の絵',src:'art/tmp-rou.jpg',name:'老',note:'老の勢力の札に出る仮の絵'},
+  {sec:'勢力の絵',src:'art/tmp-byo.jpg',name:'病',note:'病の勢力の札に出る仮の絵'},
+  {sec:'勢力の絵',src:'art/tmp-shi.jpg',name:'死',note:'死の勢力の札に出る仮の絵'},
+  {sec:'札の裏',src:'art/back-eye.jpg',name:'悪神の目',note:'伏せた札の裏'},
+];
+function galleryItems(){
+  const cards=Object.keys(ART).filter(id=>D[id]).map(id=>({sec:'カードの絵',src:ART[id][0],name:D[id].name,note:FAC[D[id].f].k+'の札'}));
+  return[...cards,...GALLERY]}
+function galleryScreen(){
+  const it=galleryItems(),secs=['カードの絵',...new Set(GALLERY.map(g=>g.sec))];
+  const v=UI.gview!=null&&it[UI.gview]?it[UI.gview]:null;
+  return`<div class="bhead"><div><span class="cnt">${HD('絵','イラストを見る','祭壇に描かれた絵の数々')}</span></div><div class="r"></div></div>
+  ${secs.map(s=>{const xs=it.map((g,i)=>[g,i]).filter(([g])=>g.sec===s);
+    return`<section class="gsec"><h3>${esc(s)}<span class="gn">${xs.length}枚</span></h3>${xs.length?`<div class="ggrid">${xs.map(([g,i])=>`<button class="gtile" data-a="gview" data-i="${i}" aria-label="${esc(g.name)}を大きく見る"><img src="${g.src}" alt="" loading="lazy" decoding="async"><span>${esc(g.name)}</span></button>`).join('')}</div>`:`<p class="gnone">まだありません。札の絵が描かれると、ここに並びます。</p>`}</section>`}).join('')}
+  ${v?`<div class="gview" data-a="gclose" role="dialog" aria-label="${esc(v.name)}"><figure><img src="${v.src}" alt="${esc(v.name)}"><figcaption><b>${esc(v.name)}</b>${v.note?`<span>${esc(v.note)}</span>`:''}<span class="gi">${UI.gview+1} / ${it.length}</span></figcaption></figure>
+    <div class="gnav"><button class="btn ghost" data-a="gstep" data-v="-1" aria-label="前の絵">‹ 前</button><button class="btn ghost" data-a="gclose">閉じる</button><button class="btn ghost" data-a="gstep" data-v="1" aria-label="次の絵">次 ›</button></div></div>`:''}`}
 function title(){
   const sv=svRead(SV_CUR,null),canResume=sv&&sv.G&&!sv.G.over;
   return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="nav" data-s="settings">設定</button></div>
@@ -2753,7 +2795,7 @@ function title(){
    <button class="btn mbtn" data-a="goto" data-s="army"><span>軍勢を組織する</span><small>デッキを組む・保存する（${UI.decks.length}/5）</small></button>
    <button class="btn mbtn" data-a="goto" data-s="records"><span>記録を見る</span><small>試合の記録・保存した試合とデッキ</small></button>
   </div>
-  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div></div>`;
+  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="gallery">イラストを見る</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div></div>`;
 }
 // ===== デッキの保存・テーマから組む =====
 const BASE_TH={sei:'carnival',rou:'rings',byo:'plague',shi:'death'};
@@ -3187,7 +3229,10 @@ function render(){
   applyDeco();
   const hr=$app.querySelector('.hrow'),sl=hr?hr.scrollLeft:0,lg=$app.querySelector('.log'),ls=lg?lg.scrollTop:0;
   document.body.classList.toggle('ingame',UI.screen==='game'&&!!G);document.body.classList.toggle('induo',UI.screen==='duo');if(UI.screen!=='duo'){SN.p='あなた';SN.c='敵'}
-  $app.innerHTML=(UI.screen==='game'&&G?board():UI.screen==='restore'?restoreScreen():UI.screen==='setup'?setupScreen():UI.screen==='army'?armyScreen():UI.screen==='records'?recordsScreen():UI.screen==='sim'?simScreen():UI.screen==='duosetup'?duoSetup():UI.screen==='duo'&&G?duoBoard():UI.screen==='build'?builder():UI.screen==='list'?cardList():UI.screen==='gloss'?gloss():UI.screen==='settings'?settingsScreen():title())+overlay();
+  $app.innerHTML=(UI.screen==='game'&&G?board():UI.screen==='restore'?restoreScreen():UI.screen==='setup'?setupScreen():UI.screen==='army'?armyScreen():UI.screen==='records'?recordsScreen():UI.screen==='sim'?simScreen():UI.screen==='duosetup'?duoSetup():UI.screen==='duo'&&G?duoBoard():UI.screen==='build'?builder():UI.screen==='list'?cardList():UI.screen==='gloss'?gloss():UI.screen==='settings'?settingsScreen():UI.screen==='gallery'?galleryScreen():title())+overlay();
+  // どの画面からでもタイトルへ戻れるボタン（見出しの右のボタン列の先頭に置く。見出しのない画面は、いちばん上に置く）
+  if(UI.screen!=='title'&&!(UI.screen==='game'&&G&&G.over)){const tb='<button class="btn ghost totitle" data-a="totitle" aria-label="タイトルへ戻る"><span class="ttl">タイトルへ</span><span class="tts">トップ</span></button>',r=$app.querySelector('.bhead .r,.g-top .r'),sh=$app.querySelector('.shead,.bhead');
+    if(r)r.insertAdjacentHTML('afterbegin',tb);else if(sh)sh.insertAdjacentHTML('beforeend',tb.replace('totitle','totitle tend'));else $app.insertAdjacentHTML('afterbegin','<div class="ttbar">'+tb+'</div>')}
   const h2=$app.querySelector('.hrow');if(h2){fitHand(h2);h2.scrollLeft=sl}const l2=$app.querySelector('.log');if(l2)l2.scrollTop=ls;
   if(UI.rev)UI.rev.fresh=false;
   try{autosave()}catch(e){}
@@ -3404,6 +3449,14 @@ document.addEventListener('click',e=>{
   else if(a==='lgr'){const g=b.dataset.t,i=UI.lgr.indexOf(g);if(i>=0)UI.lgr.splice(i,1);else UI.lgr.push(g);render()}
   else if(a==='ltag'){if(UI.screen!=='list')return;const t=b.dataset.t,i=UI.ltags.indexOf(t);if(i>=0)UI.ltags.splice(i,1);else UI.ltags.push(t);if(UI.lfac==='sp')UI.lfac='all';render()}
   else if(a==='lclear'){UI.ltags=[];render()}
+  else if(a==='totitle'){
+    // 試合中は、その場で保存してから戻る（タイトルの「続きから」で再開できる）。ふたりの対戦は保存しないので確かめる
+    if(UI.screen==='duo'&&G&&!G.over&&!confirm('ふたりの対戦は保存されません。タイトルへ戻りますか？'))return;
+    if(UI.screen==='game'&&G&&!G.over){try{autosave()}catch(e){}}
+    if(G&&(G.over||G.duo))G=null;UI.review=null;UI.devour=null;UI.ov=null;UI.gview=null;UI.stack=[];UI.screen='title';render();window.scrollTo(0,0)}
+  else if(a==='gview'){UI.gview=+b.dataset.i;render()}
+  else if(a==='gclose'){if(e.target.closest('img,figcaption')&&b.classList.contains('gview'))return;UI.gview=null;render()}
+  else if(a==='gstep'){const n=galleryItems().length;UI.gview=(UI.gview+(+b.dataset.v)+n)%n;render()}
   else if(a==='home'){UI.review=null;UI.devour=null;G=null;UI.screen='title';UI.ov=null;render();window.scrollTo(0,0)}
   else if(a==='sel'){const u=+b.dataset.u;if(UI.busy&&G&&G.S.p.hand.some(x=>x.uid===u))return;UI.info=null;UI.sel=UI.sel===u?null:u;render()}
   else if(a==='info'){UI.info={t:'card',id:b.dataset.id};render()}
