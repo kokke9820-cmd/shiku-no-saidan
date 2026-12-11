@@ -449,8 +449,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .blk{position:fixed;inset:0;z-index:20;background:#000;pointer-events:none;animation:blk 1.8s ease-in-out both}@keyframes blk{0%{opacity:0}30%,58%{opacity:1}100%{opacity:0}}
 .gm.wglitch{animation:gl 1.1s steps(1) both}body.wglitch-b #app{animation:wgl .9s steps(1) both}@keyframes wgl{0%{filter:none}15%{filter:hue-rotate(120deg) contrast(1.8);transform:translateX(-8px) skewX(-6deg)}30%{clip-path:inset(20% 0 50% 0);transform:translateX(10px)}45%{clip-path:inset(60% 0 10% 0);filter:invert(1)}60%{clip-path:none;filter:saturate(3) hue-rotate(-90deg);transform:translate(-5px,3px)}80%{filter:brightness(2.2);transform:none}100%{filter:brightness(0);opacity:0}}
 @media (prefers-reduced-motion:reduce){body.quake #app,.pillar,body.wglitch-b #app,.gm.wglitch{animation:none}}
-.dveye.l-p{top:44%}.gm.dv-p>.dveye{position:fixed;animation:dvin .8s both}.dveye svg{overflow:visible}.dveye.l-t{top:30%}
-@media (max-height:500px) and (orientation:landscape){.dveye.l-c{left:25%;top:16%}.dveye.l-p{left:25%;top:52%}}
+.gm.dv-p>.dveye{position:fixed;animation:dvin .8s both}.dveye svg{overflow:visible}
 @keyframes dvin{from{opacity:0;transform:translateX(-50%) translateY(-30px) scale(.7)}}
 .gm.dv-c .g-opp,.gm.dv-p .g-me{animation:gl 1.5s steps(1) .5s both,blk .5s 2s forwards,gone 1.1s 2.7s forwards;position:relative;z-index:4}
 .gm.dv-c .g-opp .sh,.gm.dv-p .g-me .sh,.gm.dv-c .g-opp .cn,.gm.dv-p .g-me .cn{animation:rgb 1.5s steps(1) .5s both}
@@ -628,6 +627,13 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .tmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .tmenu .btn{min-height:46px;padding:0 6px;font-size:15px;white-space:nowrap}
 @media(max-width:380px){.tmenu .btn{font-size:13px}}
+/* 悪神の目：勝ち・負け・引き分けのどれでも、同じ位置（画面上部の中央）に出す */
+.dveye.l-c,.dveye.l-p,.dveye.l-t{left:50%;top:4%}
+@media (max-height:500px) and (orientation:landscape){.dveye.l-c,.dveye.l-p,.dveye.l-t{top:1%}}
+/* 勝ちの終わりの暗転：0.8秒で真っ暗 → 決着の画面に切り替わってから0.9秒で明るくなる */
+.blkout{position:fixed;inset:0;z-index:30;background:#000;pointer-events:none;animation:bkin .8s ease-in backwards;transition:opacity .9s ease-out}
+.blkout.off{opacity:0}
+@keyframes bkin{from{opacity:0}}
 /* ===== 設定画面 ===== */
 .setp{max-width:720px;margin:0 auto}
 .setp .sbox .m{color:var(--mute);font-size:13px}
@@ -807,7 +813,7 @@ const SFX=(()=>{
     finalJudge:(t,d,win)=>{for(let i=0;i<7;i++)drum(t+i*.13*(1-i*.06),{f:56,vol:.22+i*.05,dest:d});
       thud(t+.9,{f:36,vol:.8,dur:2,dest:d});gong(t+.92,win==='p'?61.7:win==='c'?55:58.3,{dur:7,vol:.34,dest:d});
       if(win==='p')bell(t+1.5,123.5,{dur:4,vol:.14,dest:d});else if(win==='c')bell(t+1.5,116.5,{dur:4,vol:.14,dest:d})},
-    // 悪神に喰らわれる：時間は画面の演出に合わせる（あなたの勝ち：灰2.6秒・決着10.1秒／負け：灰3.0秒・決着6.4秒）
+    // 悪神に喰らわれる：時間は画面の演出に合わせる（あなたの勝ち：灰2.6秒・にやり6.9秒・暗転8.0〜8.8秒・決着は真っ暗になってから約9.4秒／負け：灰3.0秒・決着6.4秒）
     devour:(t,d,lo)=>{
       const ash=lo==='c'?2.6:lo==='p'?3:1.2;
       rumble(t,{dur:ash,vol:.32,dest:d});heartbeat(t+.2,{dur:ash-.2,dest:d});pad(t+.3,[36.7,38.9],{dur:ash+.4,vol:.11,att:ash*.8,dest:d,dark:1});
@@ -815,7 +821,11 @@ const SFX=(()=>{
       thud(t+ash,{f:30,vol:.95,dur:2.6,dest:d});noise(t+ash,{dur:3.2,vol:.26,f:2600,f2:140,dest:d});gong(t+ash+.02,49,{dur:6,vol:.3,dest:d});
       if(lo==='c'){ // 青錆びた銅貨が降る：鈍い銅の音がまばらに
         for(let i=0;i<22;i++){const x=ash+.8+Math.random()*5.6,f=330+Math.random()*260;tone(t+x,{f,dur:.5,vol:.035+Math.random()*.03,att:.002,dest:d});tone(t+x,{f:f*2.76,dur:.25,vol:.012,att:.002,dest:d})}
-        pad(t+ash+.6,[73.4,110],{dur:6,vol:.08,att:2.5,dest:d})}
+        pad(t+ash+.6,[73.4,110],{dur:4.2,vol:.08,att:2,dest:d})
+        // 目がにやりと笑う（6.9秒）：低い鐘と、喉の奥で笑うような短い衝撃3つ
+        bell(t+6.9,73.4,{dur:4,vol:.16,dest:d});[0,.32,.64].forEach((x,i)=>thud(t+7+x,{f:44-i*3,vol:.38,dur:.7,dest:d}));
+        // 暗転（8.0〜8.8秒）：地鳴りがふくらんで、真っ暗になった瞬間に一撃。そのあと決着まで静かに
+        rumble(t+8,{dur:.8,vol:.3,dest:d});thud(t+8.8,{f:28,vol:.9,dur:1.4,dest:d})}
       else if(lo==='p'){ // 崩れて焼ける
         noise(t+ash+.3,{dur:2.8,vol:.14,type:'bandpass',f:900,f2:200,q:1.2,att:.4,dest:d})}},
     // 最終決着
@@ -1975,6 +1985,16 @@ function cardList(){
   <div class="tabs">${tabs}</div>${UI.lfac==='sp'?'':`<div class="tabs">${grs}</div><details class="tgbox" ${UI.ltags.length?'open':''}><summary>効果で絞り込む${UI.ltags.length?`（${UI.ltags.join('・')}）`:''}</summary><div class="tg">${tags}</div>${UI.ltags.length?'<button class="btn ghost" data-a="lclear" style="margin-top:8px">絞り込みを外す</button>':''}</details>`}
   <div id="lres">${listResults()}</div>`;
 }
+// ===== 手札の並び：階級（禁忌 → 業 → 俗 → 症状など）→ 名前の読みの五十音順 =====
+// 表示するときだけ並べ替える（G の中の手札の順番は変えないので、勝敗の計算には影響しない）
+const YOMI={burst:'はぜるげきじょう',carnival:'きょうらんのしゅくさい',desire:'つうせつなよくぼう',fury:'けつるいのとうぎしゃ',wail:'どうこくするいつつめ',pervert:'とうさくのほうよう',impulse:'おさえきれぬしょうどう',lust:'とまらないじょうよく',mirror:'じこあいのかがみたて',envy:'しっとのまなこ',joy:'かんこするぐんしゅう',pleasure:'きょうせい',sob:'すすりなくこ',lump:'しゅうあくなにくかい',roar:'ばせいのせんどうしゃ',sweat:'あせにぬれたけんど',grief:'そうしつへのいかり',teeth:'かみしめるは',ecstasy:'こうこつ',swell:'みじめなりゅうき',blade:'ぞうおのかりて',heart:'もだえるしんぞう',brink:'やけただれたまいひめ',grimace:'ひきつったそうぼう',greed:'ごうよくなけんのおうじゃ',giant:'きょくのとうし',overlord:'きょうほんのはしゃ',tuner:'いさかいのちょうりつし',whet:'いびつなとぎし',young:'わかきとうし',poison:'どくじんのとうし',scorch:'こげつくほうようしゃ',rage:'いかれるにくかい',gaudy:'かびなとうし',bloodmiko:'ちのみのみこ',headsman:'そうらんのだんとうしゃ',horde:'きょうらんのだいぐんしゅう',feast:'そうらんのきょうえん',twinblade:'にりんのとうげいしゃ',clown:'にくきりどうけし',dancer:'おどるこじき',bones:'くいのこしのほね',pecking:'むれのじょれつ',bloodsea:'けっかいのぐんしゅう',welcome:'とびいりかんげい',eagle:'にしのわし',drummer:'ぜつねつのえんそうしゃ',cauldron:'にえたつりゅうさ',
+throne:'ふきゅうのぎょくざ',senility:'おわりなきろうすい',mumyo:'むみょうのろうきょう',evileye:'ろうれんのじゃし',omen:'すいぼうのよかん',hand:'しなびはてたかぎし',worship:'けがれたすうはいしゃ',serpent:'おいたへび',fog:'ぼうきゃくのきり',years:'つもるさいげつ',relic:'ぶざまないぶつ',sage:'ほうけたけんじゃ',ego:'くずれるじが',spine:'やすまぬにあげにん',cradle:'さびたゆりかご',tooth:'ぬけおちるは',cloudy:'はくだくがんのよげんしゃ',memory:'とおざかるきおく',limbs:'かれたてあし',mutter:'おいのくりごと',watcher:'みとるもの',skin:'たれさがるひふ',erode:'むしばむじかん',abyss:'えんさのおおうず',scribe:'りょくしょうのおおくぎ',ambush:'せつじょくのこへい',rejoin:'えんこんのぞうしょ',needle:'ねめつけるじゅじゃ',clamp:'むらがるしわゆび',pit:'さいこつのおとしあな',leaf:'こうかつなにまいじた',warylord:'しきにふすりょうしゅ',apprentice:'るいだいのえんこんか',inventor:'えんさのだいこうじょう',mansion:'ばんりのね',usurper:'さんだつのたいろう',curser:'ねぶかきのろいし',oldtree:'すいあげるこぼく',gardener:'せむしのにわし',crawler:'はいよるね',witherbranch:'かれえだののろい',rat:'ほねばったおおねずみ',alms:'もうまいなほどこし',rootsower:'じゅこんのはしゅおう',rotbaba:'ねぐさればば',carver:'ねんりんをきざむほりし',statue:'ぼうこのせきぞう',
+shrine:'やめるみこ',bigtumor:'ぼうはつするしゅよう',mother:'まんびょうのはは',dose:'げきやくせりょう',tumor:'にくしゅのなえどこ',twist:'ねじれるぞうもつ',blood:'とけつ',keidai:'けいだいのすいぶ',kuroketsu:'こっけつのさかずき',chidamari:'ちだまりのがくたい',hitsubo:'ひつぼ',kaijin:'かいじんのけんとうし',gesu:'げれつなしゅう',furukizu:'ふるきず',ihin:'のろわれたいひん',yamanba:'しつようなやまんば',zangen:'ざんげん',sabite:'さびてのはいかいしゃ',furune:'めいわくなふるね',shubako:'おじょくのしゅばこ',saisei:'さいせいするとげにくが',mushiyaku:'むしやくしのじゅんかい',bouquet:'うんだはなたば',kaijinmushi:'かいじんちゅう',yugo:'ゆうごうきんしょう',tsuri:'つりなわまむし',sasou:'さそうほねおどり',gaki:'こえふとったたまくいがき',kokuhai:'こくはいのかかげて',zouo:'ぞうおのそうれつ',inshou:'ふきつないんしょう',host:'えきびょうのしゅくしゅ',dope:'こうようするひけんしゃ',meta:'あくせいのてんい',carrier:'せきこむでんどうし',feverish:'ねつにうかされたしんじゃ',itch:'かゆみのむれ',fever:'のうほうをまとうとうし',ache:'うずくきずぐち',scab:'うむかさぶた',nausea:'おうき',bleed:'とまらぬしゅっけつ',swap:'いれかえしゅじゅつ',claw:'かきむしるつめ',chain:'かんせんのれんさ',swollen:'はれあがるにく',nest:'びょうそうにすくうこじき',damp:'ふかいなしめりけ',crown:'にくしゅのたいかんしゃ',miko:'えらばれたにくのみこ',root:'ねをはるにくしゅ',surgeon:'にくしゅをぬうせじゅつし',splat:'とびちるにくへん',sprout:'はいかいするにくが',believer:'ふくれたしんじゃ',cultivator:'こぶのばいようしゃ',sower:'にくしゅのなえをまくもの',ruin:'にくしゅのざんがい',cricket:'にくしゅをすするかまどうま',castle:'じょうかくのだいかいちゅう',dragon:'りゅうちゅう',pinworm:'もぐりこむぎょうちゅう',swarm:'むれなすかいちゅう',wormdoc:'むしかいくすし',thinworm:'ほそいかいちゅう',gutbreak:'はらわたやぶり',nematode:'おせんされたせんちゅう',fatworm:'こえふとるわーむ',wormbeggar:'かいちゅうこじき',crawlworm:'はいだすぎょうちゅう',rash:'りかんしゃのこうしん',well:'けがれたいど',symptom:'しょうじょう',
+funeral:'そうそうのだいせんだん',lord:'しのしはいしゃ',ultimate:'きゅうきょくのかいけつ',erase:'りゃくしきしょけいにん',mound:'しのやま',dance:'おどるしにく',corpse:'つめたいむくろ',reaper:'たましいがりのりょうへい',sever:'ほねはみはさみがに',hades:'めいふのちょうぜいにん',scythe:'ぜつめいのかま',coffin:'くろいひつぎ',makeup:'しにげしょう',keeper:'はかもり',gravedig:'はかあなのかいじょにん',executioner:'かけあしのしゅきゅうがり',princess:'ひこつのしょうき',knell:'ちょうしょうばん',socket:'うつろながんか',okuribi:'むかえび',void:'きょむへのくもつ',crow:'ずこつをむしるとげがらす',sandcurse:'さもんのじゅそ',sleep:'そうそうきょくのひきて',legion:'しかばねのぐんちょう',forgotten:'くうきょなぼうおう',necro:'しりょうのかくしゃ',stitch:'しかばねをぬうもの',guide:'めいふのみちびきて',scav:'しかばねあさり',bonesetter:'ほねつぎのげいじゅつか',fighter:'ふにくのぶげいしゃ',howl:'ほえるしりょう',hauler:'しかばねうんそうや',burial:'こうみょうなまいそう',soulking:'たましいをすするめいおう',ghoul:'こせきのたまくいおに',jaw:'たまくらいのおおあご',procession:'ぬけがらのそうれつ',deathbug:'しくいむし',imp:'たまくいのこおに',starved:'うえたもうじゃ',candle:'たましいのしょくだい',ogreworship:'おにのすうはいしゃ',panic:'きょうこう',shard:'こんぺんをひろうもの',dancepriestess:'そうそうのぶとうみこ',martyr:'じゅんずるじゅうしゃ',
+daitokage:'かんけつのおおとかげ',nikushoku:'にくしょくきょうしゅ',kofutou:'ふとうのことうし',shinju:'しんじゅのざんがい',yoroisasori:'ちょうめいのさびさそり',sanba:'しゅくじゅのさんば',kurogane:'くろがねのかさぶた',shinseiyou:'しんせいよう',chuukaichu:'ちゅうかいちゅう',sentoku:'だんとうせんこくにん',hatate:'しかばねのはたて',oogui:'ゆるがぬおおぐいき'};
+const G_ORD={kin:0,gou:1,zoku:2},jaCmp=(()=>{try{return new Intl.Collator('ja').compare}catch(e){return(a,b)=>a<b?-1:a>b?1:0}})();
+const yomiOf=id=>YOMI[id]||(D[id]&&D[id].name)||id;
+const sortHand=h=>h.slice().sort((a,b)=>{const da=D[a.id]||{},db=D[b.id]||{};return((G_ORD[da.g]??3)-(G_ORD[db.g]??3))||jaCmp(yomiOf(a.id),yomiOf(b.id))||String(a.uid).localeCompare(String(b.uid))});
 // ===== 設定 =====
 // 数字のフォント：数字と記号だけをこのフォントにする（日本語はそのまま）。shiku.numfont に保存
 const NUMF=[
@@ -2094,7 +2114,7 @@ function duoInfo(s){const u=UI.duo.info[s];if(!u)return'';const c=[...G.S.p.alta
 function duoHalf(s){const U=UI.duo,S=G.S[s],o=other(s),shown=U.show[s]&&!U.lock[s],P=G.P[s],Dz=G.D[s];
   const lean=G.bal*(s==='p'?1:-1);
   const alt=S.altar.length?S.altar.map(c=>duoCard(c,'sm','duoinfo')).join(''):'<span class="empty">祭壇は空</span>';
-  const hand=!S.hand.length?'<span class="empty">手札なし</span>':shown?S.hand.map(c=>cardHTML(c,U.sel[s]===c.uid?'sel':'','duosel')).join(''):S.hand.map(()=>'<div class="card back hb"><div class="art"><span>苦</span></div></div>').join('');
+  const hand=!S.hand.length?'<span class="empty">手札なし</span>':shown?sortHand(S.hand).map(c=>cardHTML(c,U.sel[s]===c.uid?'sel':'','duosel')).join(''):S.hand.map(()=>'<div class="card back hb"><div class="art"><span>苦</span></div></div>').join('');
   const canDy=!U.verdict&&!U.end&&G.inRitual&&G.step===0&&P.f&&!Dz.used&&!Dz.k&&!U.lock[s];
   const acts=U.verdict||U.end||U.reveal?'':U.lock[s]?`<div class="dlock">捧げる用意ができた ── 相手を待っている</div><button class="btn ghost sm" data-a="duounlock" data-s="${s}">選び直す</button>`:
     `${S.hand.length?`<button class="btn sm ${shown?'':'glow'}" data-a="duoshow" data-s="${s}">${shown?'手札を隠す':'手札を見る'}</button>`:''}${shown&&U.sel[s]?`<button class="btn sm glow" data-a="duolock" data-s="${s}">捧げる</button>`:''}${!S.hand.length?`<button class="btn sm" data-a="duolock" data-s="${s}">見送る</button>`:''}${canDy?`<button class="btn ghost sm" data-a="duody" data-s="${s}">亞神を呼ぶ（${esc(DEITIES[P.f].n)}）</button>`:''}`;
@@ -2311,7 +2331,7 @@ function board(){
   <div class="side g-opp"><div class="sh"><div class="shl"><span class="who">敵 Lv${UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}</div><div class="shr">${fx('c')}<span class="tot">支配力<b>${total(G,'c')}</b>${totFloat('c')}</span></div></div><div class="alt">${alt('c')}</div></div>
   <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).map(l=>`<div class="${l.s}">${linkify(l.t)}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
   <div class="side g-me"><div class="sh"><div class="shl"><span class="who">あなた</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}<span class="tot">支配力<b>${total(G,'p')}</b>${totFloat('p')}</span></div></div><div class="alt">${alt('p')}</div></div>
-  <div class="hand g-hand">${UI.review?reviewPanel():`${dyBar()}${promptDet()}<div class="hrow">${S.p.hand.map(c=>pvCard(c)).join('')}</div>`}</div></div>${dmodal()}${pileModal()}`;
+  <div class="hand g-hand">${UI.review?reviewPanel():`${dyBar()}${promptDet()}<div class="hrow">${sortHand(S.p.hand).map(c=>pvCard(c)).join('')}</div>`}</div></div>${dmodal()}${pileModal()}`;
 }
 const RULES=`<div class="rules"><h2>遊び方</h2>
 <h3>目的</h3><p>悪神の寵愛を自分の側へ引き寄せる。最後の儀式が終わったとき、寵愛の天秤が傾いている側の勝ち。</p>
@@ -2478,9 +2498,14 @@ function winSeq(){const at=(ms,f)=>setTimeout(()=>{if(UI.devour&&!UI.devour.done
         ah+=`<i class="ash ${Math.random()<.25?'em':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${w*(.5+Math.random())}px;clip-path:polygon(${q()}% 0,100% ${q()}%,${q()}% 100%,0 ${q()}%);--x:${Math.round(Math.cos(a)*dd)}px;--y:${Math.round(Math.sin(a)*dd*.7-60-Math.random()*80)}px;--r:${Math.round((Math.random()-.5)*540)}deg;--d:${(1+Math.random()*1).toFixed(2)}s;--w:${(i*0.07+Math.random()*0.15).toFixed(2)}s"></i>`}});
       ab.innerHTML=ah;$app.appendChild(ab)},1000)});
   at(6900,()=>{const e=eye();if(e){e.classList.remove('down');e.classList.add('grin');const p=e.querySelector('p');if(p)p.textContent=''}});
-  at(7700,()=>{const k=document.createElement('div');k.className='blk';document.body.appendChild(k);setTimeout(()=>k.remove(),1900)});
-  at(8800,()=>{const g=$app.querySelector('.gm');if(g)g.classList.add('wglitch');document.body.classList.add('wglitch-b')});
-  at(10000,()=>{document.body.classList.remove('wglitch-b');document.querySelectorAll('.ashbox').forEach(x=>x.remove())})}
+  // にやりと笑ったまま1.1秒見せる → 0.8秒かけて完全に暗転（8.0〜8.8秒）→ 真っ暗のまま0.3秒おいてから決着の画面に切り替え
+  // → 0.3秒後から0.9秒かけて明るくする。時計の時間ではなく「暗転が終わってから」の順でつなぐので、処理が遅れても順番は崩れない。
+  // 暗転の幕は #app の外（body 直下）に置くので、決着の画面に切り替わっても残る
+  at(8000,()=>{document.querySelectorAll('.blkout').forEach(x=>x.remove());const k=document.createElement('div');k.className='blkout';document.body.appendChild(k);
+    let went=false;const go=()=>{if(went)return;went=true;
+      setTimeout(()=>{document.querySelectorAll('.ashbox').forEach(x=>x.remove());if(UI.devour&&UI.devour.goFin)UI.devour.goFin();
+        setTimeout(()=>{k.classList.add('off');setTimeout(()=>k.remove(),1000)},300)},300)};
+    k.addEventListener('animationend',go);setTimeout(go,1100)})}
 function fitHand(hr){const cs=[...hr.children];if(!cs.length)return;cs.forEach(x=>x.style.removeProperty('--w'));
   const W=hr.clientWidth-4,gap=parseFloat(getComputedStyle(hr).columnGap)||6,w0=cs[0].offsetWidth,n=cs.length;
   if(n*w0+(n-1)*gap<=W)return;const w=Math.max(60,Math.floor((W-(n-1)*gap)/n));if(w<w0)cs.forEach(x=>x.style.setProperty('--w',w+'px'));hr.classList.remove('wrap')}
@@ -2634,7 +2659,7 @@ document.addEventListener('click',e=>{
   else if(a==='devour0'){}
   else if(a==='devour'){const b=UI.review?UI.review.bal:G.bal;UI.ov=null;UI.sel=null;UI.info=null;UI.devour={loser:b>0?'c':b<0?'p':null};render();window.scrollTo(0,0);
     let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
-    const lo=UI.devour.loser,all=lo==='p',T=all?{ash:3000,fin:6400}:{ash:2600,fin:10100};
+    const lo=UI.devour.loser,all=lo==='p',T=all?{ash:3000,fin:6400}:{ash:2600,fin:11500};
     if(!rm&&lo){const el=$app.querySelector(all?'.gm':'.g-opp');
       if(el){ // 表記が崩れる
         const GL='▓▒░█▚▞#@%&?¿/|01ｦｱｳｴｵｶｷｸｹﾅﾆﾇ',tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),ns=[];while(tw.nextNode())if(tw.currentNode.nodeValue.trim())ns.push([tw.currentNode,tw.currentNode.nodeValue]);
@@ -2646,7 +2671,9 @@ document.addEventListener('click',e=>{
             h+=`<i class="ash ${Math.random()<.14?'em':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${w*(.5+Math.random())}px;clip-path:polygon(${a()}% 0,100% ${a()}%,${a()}% 100%,0 ${a()}%);--x:${Math.round((Math.random()-.5)*180)}px;--y:${-Math.round(140+Math.random()*(y+80))}px;--r:${Math.round((Math.random()-.5)*720)}deg;--d:${(1.2+Math.random()*1.3).toFixed(2)}s;--w:${(Math.random()*.8).toFixed(2)}s"></i>`}
           box.innerHTML=h;$app.appendChild(box)},T.ash)}
       if(lo==='c')winSeq()}
-    setTimeout(()=>{if(!UI.devour)return;UI.devour.done=true;addRecord();UI.ov={t:'fin'};render()},rm?300:(lo?T.fin:1800))}
+    // 決着の画面へ（一度だけ）。勝ちは暗転が真っ暗になった時点で winSeq から呼ぶ。T.fin はその予備
+    const goFin=()=>{if(!UI.devour||UI.devour.done)return;UI.devour.done=true;addRecord();UI.ov={t:'fin'};render()};UI.devour.goFin=goFin;
+    setTimeout(goFin,rm?300:(lo?T.fin:1800))}
   else if(a==='resume'){svLoad(svRead(SV_CUR,null))}
   else if(a==='svload'){const l=svRead(SV_LIST,[]);svLoad(l[+b.dataset.i])}
   else if(a==='svexp'){const l=svRead(SV_LIST,[]),x=l[+b.dataset.i];if(x){UI.svText=svExportText(x);UI.svMsg='下の欄に書き出しました。コピーするか、ファイルに保存してください。';render()}}
