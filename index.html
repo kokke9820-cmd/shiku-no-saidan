@@ -936,15 +936,23 @@ html.deco{--dk-tint:linear-gradient(#d9b672a0,#c9a05e96);--dk-leaf:url(art/ui/go
   --dk-chip:polygon(0 3px,3px 0,40% 0,42% 2px,45% 0,calc(100% - 3px) 0,100% 3px,100% 60%,calc(100% - 1px) 64%,100% 68%,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 40%,1px 36%,0 32%)}
 </style>
 <style id="deco-pan">
-/* ===== ① 小窓：金箔の帯で囲み、内側は黒。外と内に太い黒の輪郭 =====
+/* ===== ① 小窓：送られた額縁の絵（新しい1枚目の絵の「眼の額縁」「炎の額縁」）で囲み、内側は黒 =====
+   額縁の絵は伸ばさない：角はそのまま、辺は絵の繰り返しを丸ごと並べる（border-image の round）。
+   眼の額縁：札の詳細・儀式の始まりなどの小窓。炎の額縁：判定の小窓。
+   小さな欄（判定の見通し・記録）は、額縁の絵では細かすぎるので金箔の細い帯。
    大きな場面（顕現の儀・最終決着）の小窓は、もとの演出のまま。遊び方は ⑧ 金の書板 が受け持つ */
-html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox,.olk){border:5px solid transparent;border-radius:0;
+html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border:26px solid transparent;border-radius:0;
+  border-image:url(art/ui/eyefr.jpg) 52 round;background:var(--dk-in) padding-box;box-shadow:0 0 0 1.5px var(--dk-line),0 16px 44px #000c}
+html.deco.d-pan .pan.pan-verdict{border-image:url(art/ui/flfr.jpg) 46 round}
+@media (max-width:600px){html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-width:16px}}
+html.deco.d-pan .olk{border:5px solid transparent;border-radius:0;
   background:linear-gradient(var(--dk-in),var(--dk-in)) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
-  box-shadow:0 0 0 2px var(--dk-line),inset 0 0 0 2px var(--dk-line),0 16px 44px #000c}
+  box-shadow:0 0 0 2px var(--dk-line),inset 0 0 0 2px var(--dk-line)}
 html.deco.d-pan .log{border:4px solid transparent;border-radius:0;
   background:linear-gradient(#0e0907e8,#0e0907e8) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
   box-shadow:0 0 0 1.5px var(--dk-line),inset 0 0 0 1.5px var(--dk-line)}
 </style>
+
 <style id="deco-btn">
 /* ===== ② ボタン =====
    大事な決定（赤いボタン・いちばん先にすすめる品目・捧げる）は金箔の板に焦げ茶の文字。角が少し欠けた板の形。
@@ -973,29 +981,29 @@ html.deco.d-btn .dbox .det .act [data-a=play]::after{opacity:0}
 <style id="deco-hd">
 /* ===== ③ 見出し =====
    見出しの印は、聖人の光輪のような金箔の円。画面の見出しの下線は金箔の細い帯。
-   儀式の名前（第一の儀式）は、金の帯に書き込んだ銘。両端に「死」の枠の鐘と骨の紋 */
+   儀式の名前（第一の儀式）は、金の帯に書き込んだ銘。両端に2枚目の絵の「翼のある眼」の紋 */
 html.deco.d-hd .sig{background:var(--dk-tint),var(--dk-leaf) center/160px auto;color:var(--dk-ink);text-shadow:var(--dk-glw);
   box-shadow:inset 0 0 0 1px #fff4,0 0 0 2px var(--dk-line),0 0 0 3.5px #c9a56055}
 html.deco.d-hd :is(.bhead,.shead){border-bottom:0;background:linear-gradient(var(--dk-line),var(--dk-line)) left bottom/100% 1.5px no-repeat,var(--dk-leaf) left calc(100% - 1.5px)/300px 3px repeat-x,linear-gradient(var(--dk-line),var(--dk-line)) left calc(100% - 4.5px)/100% 1.5px no-repeat}
 html.deco.d-hd .bhead{background-color:#120c0dee}
 html.deco.d-hd :is(.setp .sbox h3,.grp){display:flex;align-items:center;gap:10px}
 html.deco.d-hd :is(.setp .sbox h3,.grp)::after{content:"";flex:1;height:5px;border-top:1.5px solid var(--dk-line);border-bottom:1.5px solid var(--dk-line);background:var(--dk-tint),var(--dk-leaf) center/300px auto;opacity:.8}
+html.deco.d-hd .op2{font-size:clamp(28px,7.4vw,44px)!important;white-space:nowrap;letter-spacing:.08em}
 html.deco.d-hd .op2{display:inline-flex;align-items:center;gap:.3em;padding:.04em .4em;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
   background:var(--dk-tint),var(--dk-leaf) center/420px auto;color:var(--dk-ink);text-shadow:var(--dk-glw);box-shadow:0 0 0 1px #c9a56044,0 8px 24px #000a}
-html.deco.d-hd .op2::before,html.deco.d-hd .op2::after{content:"";flex:none;width:.62em;height:.62em;border:1.5px solid var(--dk-line);background:url(art/ui/bells.jpg) center/cover}
+html.deco.d-hd .op2::before,html.deco.d-hd .op2::after{content:"";flex:none;width:.9em;height:.62em;background:url(art/ui/weye.jpg) center/contain no-repeat}
 html.deco.d-hd .op2::after{transform:scaleX(-1)}
 </style>
 <style id="deco-band">
-/* ===== ④ 飾りの帯：送られた枠の中で、同じ形が並ぶ部分をそのまま細い帯にする =====
-   タイトル：「老」の枠の、根と伸びる手。儀式の始まり：「死」の枠の黒い炎。負けの決着：「死」の枠の地獄の岩と炎 */
+/* ===== ④ 飾りの帯：送られた帯の絵を、切らず・伸ばさず、丸ごと置く =====
+   タイトル：1枚目の絵の「掲げられた手」の帯。儀式の始まり：2枚目の絵の「人が眼を持つ多腕のものへ変わっていく」帯。
+   負けの決着：2枚目の絵のいちばん下の、翼の眼・角の冠・眼の群れ・吊るされた繭の並び */
 html.deco.d-band .tscr .menu3{border-top:0}
-html.deco.d-band .tscr .menu3::before{content:"";align-self:stretch;height:40px;margin:-12px 0 6px;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
-  background:url(art/ui/hands.jpg) center 30%/auto 260% repeat-x}
-html.deco.d-band .op::after{content:"";display:block;height:26px;margin-top:10px;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
-  background:url(art/ui/flames.jpg) center/auto 100% repeat-x}
-html.deco.d-band .fn-c::after{content:"";display:block;height:40px;margin-top:14px;border-top:2px solid var(--dk-line);border-bottom:2px solid var(--dk-line);
-  background:url(art/ui/hell.jpg) center/auto 100% repeat-x}
+html.deco.d-band .tscr .menu3::before{content:"";width:min(360px,86%);aspect-ratio:596/232;margin:-4px 0 8px;background:url(art/ui/hands2.jpg) center/contain no-repeat}
+html.deco.d-band .op::after{content:"";display:block;width:100%;aspect-ratio:820/150;margin-top:10px;background:url(art/ui/trans.jpg) center/contain no-repeat}
+html.deco.d-band .fn-c::after{content:"";display:block;width:100%;aspect-ratio:820/76;margin-top:14px;background:url(art/ui/icons.jpg) center/contain no-repeat}
 </style>
+
 <style id="deco-book">
 /* ===== ⑧ 金の書板：長い説明を、金箔の板に焦げ茶と赤の文字で =====
    遊び方の小窓と、用語集で選んだ用語。金は書板用にさらに淡くして、長い文でも読みやすくする */
@@ -2627,7 +2635,7 @@ function detail(){
 const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、金箔の帯で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を鐘の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、絵の中の根や炎の帯を細く置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く']];
+const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
