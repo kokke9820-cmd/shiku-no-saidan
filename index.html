@@ -620,10 +620,9 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .opimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
 .opvig{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#000a 0,#0000 22%,#0000 48%,#000d 78%,#000 100%)}
 .optx{position:absolute;left:0;right:0;bottom:0;padding:0 max(20px,6vw) max(30px,calc(env(safe-area-inset-bottom) + 22px));display:grid}
-.opl{grid-area:1/1;align-self:end;margin:0 auto;max-width:34em;font-family:var(--font-jt),"Hiragino Mincho ProN",serif;font-size:clamp(16px,2.7vw,23px);line-height:1.95;letter-spacing:.06em;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 2px #000;opacity:0;transform:translateY(8px);transition:opacity 1.1s,transform 1.4s}
+.opl{grid-area:1/1;align-self:end;width:100%;white-space:nowrap;overflow:hidden;text-align:center;margin:0;font-family:var(--font-jt),"Hiragino Mincho ProN",serif;font-size:clamp(16px,2.7vw,23px);line-height:1.95;letter-spacing:.06em;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 2px #000;opacity:0;transform:translateY(8px);transition:opacity 1.1s,transform 1.4s}
 .opl.on{opacity:1;transform:none}.opl.off{opacity:0;transform:translateY(-6px);transition:opacity .8s,transform .8s}
-.opl.big{font-family:var(--font-title);font-size:clamp(54px,15vw,130px);letter-spacing:.12em;text-indent:.12em;color:#d8322a;text-align:center;line-height:1.2;align-self:center;text-shadow:0 0 18px #000,0 0 40px #7a0c08,0 4px 0 #000;transform:scale(1.8);transition:opacity .15s,transform .35s cubic-bezier(.2,1.6,.4,1)}
-.opl.big.on{transform:none}
+.opl.big{font-family:var(--font-title);font-size:clamp(34px,8vw,62px);letter-spacing:.3em;text-indent:.3em;color:#8a1a14;line-height:1.3;align-self:center;text-shadow:0 0 10px #000,0 0 3px #000;transform:none;transition:opacity 2.4s}
 .k-evil .optx{top:0;grid-template-rows:1fr}
 /* 絵の動き（--d は場面の長さ） */
 .k-planet .opimg{animation:opplanet var(--d) linear forwards;transform:scale(2.9)}
@@ -638,30 +637,17 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .k-dawn .opvig{background:radial-gradient(circle at 50% 46%,#ffd77a33,#0000 40%),linear-gradient(180deg,#0000 50%,#000d 78%,#000)}
 .k-evil .opimg{animation:opevil var(--d) ease-out forwards}
 @keyframes opevil{from{transform:scale(1.3);filter:brightness(.5) saturate(.6)}to{transform:scale(1);filter:brightness(1) saturate(1.1)}}
-.k-evil.hit{animation:ophit .6s steps(2) 1}
-.k-evil.hit .opvig{background:radial-gradient(circle,#0000 30%,#2a0000cc 100%),#7a0a0633}
-@keyframes ophit{0%{transform:translate(0,0)}20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,4px)}100%{transform:none}}
 .k-reveal .opimg{animation:opreveal var(--d) cubic-bezier(.3,0,.2,1) forwards}
 @keyframes opreveal{from{transform:scale(2.9)}to{transform:scale(1)}}
 .k-band{background:#0a0705}
 .k-band .opimg{inset:auto;top:12%;left:0;width:auto;height:min(46vh,62vw);object-fit:contain;max-width:none;animation:opband var(--d) linear forwards}
 @keyframes opband{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100vw))}}
 .k-band .opvig{background:linear-gradient(180deg,#0000 55%,#000d 78%,#000)}
-.opfacbg{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;opacity:.16}
-.opfacbg img{width:100%;height:100%;min-height:0;object-fit:cover}
-.opfac{position:absolute;left:0;right:0;top:8%;bottom:34%;display:grid;grid-template-columns:1fr 1fr;place-items:center;gap:4vmin;padding:0 8vw}
-.ofe{display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.06;transform:scale(.9);transition:opacity 1.6s,transform 1.6s,filter 1.6s}
-.ofe i{display:block;width:min(24vmin,170px);aspect-ratio:1;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.ofe b{font-family:var(--font-title);font-size:clamp(22px,5vmin,40px);color:var(--c);letter-spacing:.2em;text-indent:.2em}
-.ofe.lit{opacity:1;transform:none;filter:drop-shadow(0 0 16px var(--c))}
-.opst.all .ofe{filter:drop-shadow(0 0 26px var(--c)) brightness(1.15)}
-.ofe.f-sei{--c:var(--sei);--m:url(art/ui/fac-sei.png)}.ofe.f-rou{--c:var(--rou);--m:url(art/ui/fac-rou.png)}.ofe.f-byo{--c:var(--byo);--m:url(art/ui/fac-byo.png)}.ofe.f-shi{--c:var(--shi);--m:url(art/ui/fac-shi.png)}
-.opfin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;opacity:0;transition:opacity 1.6s}
-.opfin.on{opacity:1}
-.opttl{position:relative;width:min(92vw,760px);aspect-ratio:760/342;background:url(art/ui/k-dwide.png) center/contain no-repeat;transform:scale(.94);transition:transform 4.5s ease-out}
-.opfin.on .opttl{transform:none}
-.opttl span{position:absolute;left:0;right:0;top:66.8%;transform:translateY(-50%);text-align:center;font-family:var(--font-title);font-size:clamp(30px,8vw,64px);color:var(--gold);letter-spacing:.08em;text-indent:.08em;line-height:1;text-shadow:0 0 14px #000}
-@media (prefers-reduced-motion:reduce){.k-evil.hit{animation:none}}
+.opfac{position:absolute;inset:0;pointer-events:none}
+.ofe{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity 2.2s}.ofe:nth-child(1){left:20%;top:13%}.ofe:nth-child(2){left:80%;top:13%}.ofe:nth-child(3){left:20%;top:64%}.ofe:nth-child(4){left:80%;top:64%}
+.ofe i{display:block;width:min(20vmin,150px);aspect-ratio:1;background:var(--c);mix-blend-mode:multiply;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ofe.lit{opacity:.92}
+.ofe.f-sei{--c:#6e2a20;--m:url(art/ui/fac-sei.png)}.ofe.f-rou{--c:#5e4820;--m:url(art/ui/fac-rou.png)}.ofe.f-byo{--c:#47522a;--m:url(art/ui/fac-byo.png)}.ofe.f-shi{--c:#43375e;--m:url(art/ui/fac-shi.png)}
 /* ===== イラストを見る ===== */
 .gsec{margin:16px 0 8px}.gsec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:18px;color:var(--gold);letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:4px}
 .gsec h3 .gn{font-size:12px;color:var(--mute,#a89a8a);letter-spacing:0}
@@ -3600,19 +3586,23 @@ document.addEventListener('click',e=>{
 // 場面ごとに、絵（img）・絵の動かし方（k）・文（t）を書く。文は1つずつ浮かび上がり、読み終わる頃に次の文へ替わる。
 // 文の代わりに {big:'文字'} と書くと、画面いっぱいに判子のように打ちつける（『悪神』）。
 const OPS=[
- {img:'art/op/op1.jpg',k:'planet',t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
- {img:'art/op/op2.jpg',k:'panx',t:['かつて赫赫たる銀河文明の老廃物として産まれる億万の罪状に触れた哀れな囚人を集め、拘束し、拷問する収監惑星であり、廃棄惑星だったその星は、人類の星間文明の衰退とともに荒廃したまま捨て置かれた。','人々は支配者の残した機械的で自動的な惑星の働きによる苛烈な支配と無益な労苦の果てに、あらゆる艱難辛苦の中でただ呻き生きるしかなかった。']},
- {img:'art/op/op3.jpg',k:'up',t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。','しかし数十年、数百年、数千年を超えても汚濁に塗れたまま生きざるを得なかった哀れな人々の絶叫は、星の大地を恥辱と怨嗟で幾重にも塗り固め、やがてその絶望は宇宙に腐臭を漂わせ始める。']},
+ {img:'art/op/op1.jpg',k:'planet',t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない／星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
+ {img:'art/op/op2.jpg',k:'panx',t:['かつて赫赫たる銀河文明の老廃物として／産まれる億万の罪状に触れた哀れな囚人を集め、拘束し、拷問する収監惑星であり、廃棄惑星だったその星は、人類の星間文明の衰退とともに／荒廃したまま捨て置かれた。','人々は支配者の残した／機械的で自動的な惑星の働きによる／苛烈な支配と無益な労苦の果てに、あらゆる艱難辛苦の中で／ただ呻き生きるしかなかった。']},
+ {img:'art/op/op3.jpg',k:'up',t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。','しかし数十年、数百年、数千年を超えても汚濁に塗れたまま／生きざるを得なかった哀れな人々の絶叫は、星の大地を恥辱と怨嗟で幾重にも塗り固め、やがてその絶望は宇宙に腐臭を漂わせ始める。']},
  {img:'art/op/op4.jpg',k:'dawn',t:['そしてついに、彼らが待ち望んだ時が来た。','その深い絶望、耐え難い無残の濁りが、紛れもなく宇宙を支配する法則の実体、形而上の存在者、別次元の来訪者、「神」の招来の時が訪れたのだ。','もはや惑星を覆い尽くした惨憺たる運命への諦念、無力に支配されていた人々は歓喜に沸き、神の支配を喜んで受け入れた。神の齎すであろう救いの慈悲を待ち望んで。']},
- {img:'art/op/op5.jpg',k:'evil',t:['しかし、その惑星の腐臭により集まったのは、救済を齎す秩序の源ではなく、その腐臭を愛し、苦痛を味わい、あらゆる艱難辛苦によって満足を覚える紛うことなき',{big:'『悪神』'},'であったのだ。']},
- {img:'art/op/op1.jpg',k:'reveal',t:['悪神による惑星の支配がさらに遥かな期間を越え続いた。','かつて銀河の汚濁を集めたその惑星は今では人類の文明で最も多様な生と闊達な文明となった。']},
- {img:'art/ui/trans.jpg',k:'band',t:['かつての囚人惑星は、悪神の観心を買うためにあらゆる苦しみをお互いに暴露し合う、邪悪に残酷に歪み捻じ曲がった人類の末裔が栄える、悪神の熱烈なる信仰者の溢れる星となった。']},
- {k:'fac',t:['人々は、己の抱える生老病死の苦痛を体現した数百億の信仰組織に集い、果てない渇望の果てに神の顕現の場を祀り、司祭と祭壇の壮大な快楽と退廃と衰亡と殺戮の葬祭に猛り狂う。','その儀式の果てに、悪神が顕現する時、惑星の輝きは人類の墓標となった億万の星々を照らす穢れ切った邪悪の灯火となり、星々の邪悪な爛漫の中枢となった崇高な輝きを誇らしげに掲げるのだ。']},
- {img:'art/op/op6.jpg',k:'panx',t:['かつての人類星間文明のなれ果てとなった様々な文化と文明の亡骸から拾い上げられた、歪み混じり合った邪悪な大伽藍を、種々の信仰者が様々に練り上げた儀式の為の造形、情熱、悪意、陰謀、虐殺の罠たち。','かつて諦念と絶望の海の中をただ浮遊するような姿はもはやない。','惑星の住人は熱烈な信仰に突き動かされて偉大な存在への奉仕を競い合う。']},
- {img:'art/op/op7.jpg',k:'up',t:['人々の求めるものは一つ。','崇拝の究極的な高み、悪神の眷属として再臨して、宇宙の歪みの極点となったこの惑星の惨めな苦しみから抜け出して、悪神の側仕えとして苦痛を吸い上げ、その腐臭と奇怪な味わいの中に恍惚として無限の異次元存在と成り果てることである…。']},
+ {img:'art/op/op5.jpg',k:'evil',t:['しかし、その惑星の腐臭により集まったのは、救済を齎す秩序の源ではなく、その腐臭を愛し、苦痛を味わい、あらゆる艱難辛苦によって満足を覚える／紛うことなき',{big:'『悪神』'},'であったのだ。']},
+ {img:'art/op/op1.jpg',k:'reveal',t:['悪神による惑星の支配が／さらに遥かな期間を越え続いた。','かつて銀河の汚濁を集めたその惑星は／今では人類の文明で最も多様な生と／闊達な文明となった。']},
+ {img:'art/ui/trans.jpg',k:'band',t:['かつての囚人惑星は、悪神の歓心を買うために／あらゆる苦しみをお互いに暴露し合う、邪悪に残酷に歪み捻じ曲がった／人類の末裔が栄える、悪神の熱烈なる信仰者の溢れる星となった。']},
+ {k:'fac',t:['人々は、己の抱える生老病死の苦痛を体現した／数百億の信仰組織に集い、果てない渇望の果てに神の顕現の場を祀り、司祭と祭壇の壮大な／快楽と退廃と衰亡と殺戮の葬祭に猛り狂う。','その儀式の果てに、悪神が顕現する時、惑星の輝きは／人類の墓標となった億万の星々を照らす／穢れ切った邪悪の灯火となり、星々の邪悪な爛漫の中枢となった／崇高な輝きを誇らしげに掲げるのだ。']},
+ {img:'art/op/op6.jpg',k:'panx',t:['かつての人類星間文明のなれ果てとなった／様々な文化と文明の亡骸から拾い上げられた、歪み混じり合った邪悪な大伽藍を、種々の信仰者が様々に練り上げた儀式の為の造形、情熱、悪意、陰謀、虐殺の罠たち。','かつて諦念と絶望の海の中を／ただ浮遊するような姿はもはやない。','惑星の住人は熱烈な信仰に突き動かされて／偉大な存在への奉仕を競い合う。']},
+ {img:'art/op/op7.jpg',k:'up',t:['人々の求めるものは一つ。','崇拝の究極的な高み、悪神の眷属として再臨して、宇宙の歪みの極点となった／この惑星の惨めな苦しみから抜け出して、悪神の側仕えとして苦痛を吸い上げ、その腐臭と奇怪な味わいの中に恍惚として／無限の異次元存在と成り果てることである…。']},
 ];
-// 1つの文を見せる長さ（ミリ秒）：文字数に合わせる（1文字 0.1秒＋1.6秒、最短3秒）。判子の文字は2.6秒
-const opLen=s=>typeof s==='object'?2600:Math.max(3000,1600+s.length*100);
+// 文は句読点を除き、読点・句点の切れ目を空白にして、1行（22字まで）ずつに分けて見せる。文の中の「／」でも行を分ける
+// 「／」は文の中の改行の印（ここでは必ず行を分け、空白は入れない）
+const opLines=s=>s.split('／').flatMap(seg=>{const ps=seg.split(/[、。]/).map(x=>x.trim()).filter(Boolean),out=[];let cur='';
+  ps.forEach(p=>{if(cur&&(cur.length+1+p.length)>22){out.push(cur);cur=p}else cur=cur?cur+'　'+p:p});if(cur)out.push(cur);return out});
+// 1行を見せる長さ（ミリ秒）：文字数に合わせる（1文字 0.11秒＋1.3秒、最短2.6秒）。『悪神』は3.4秒
+const opLen=s=>typeof s==='object'?3400:Math.max(2600,1300+s.length*110);
 function opening(){
   if(/[?&]noop\b/.test(location.search))return;   // 確かめるとき用：?noop を付けると出さない
   UI.opening=true;
@@ -3621,33 +3611,33 @@ function opening(){
     <div class="opbtns"><button class="btn glow" data-op="1">音とともに始める</button><button class="btn ghost" data-op="0">音なしで始める</button></div>
     <p class="opnote">始まったあとは、画面に触れるとタイトルへ飛ばせます</p></div>`;
   document.body.appendChild(el);
-  [...new Set(OPS.map(s=>s.img).filter(Boolean)),'art/tmp-sei.jpg','art/tmp-rou.jpg','art/tmp-byo.jpg','art/tmp-shi.jpg','art/ui/k-dwide.png'].forEach(src=>{const i=new Image();i.src=src});
+  [...new Set(OPS.map(s=>s.img).filter(Boolean)),'art/back-eye.jpg'].forEach(src=>{const i=new Image();i.src=src});
   const timers=[];let live=false,done=false,t0=0;
   const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
   const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);el.classList.add('out');
     UI.opening=false;try{SFX.opEnd()}catch(e){}render();setTimeout(()=>el.remove(),900)};
   const scene=i=>{
     if(i>=OPS.length){return fin()}
-    const S=OPS[i],dur=S.t.reduce((a,s)=>a+opLen(s),0)+900;
+    const S=OPS[i],lines=S.t.flatMap(s=>typeof s==='object'?[s]:opLines(s)),dur=lines.reduce((a,s)=>a+opLen(s),0)+900;
     try{SFX.opScene(i)}catch(e){}
     const st=document.createElement('div');st.className='opst k-'+S.k;st.style.setProperty('--d',dur+'ms');
-    st.innerHTML=(S.k==='fac'?`<div class="opfacbg">${['sei','rou','byo','shi'].map(f=>`<img src="art/tmp-${f}.jpg" alt="">`).join('')}</div>
-      <div class="opfac">${['sei','rou','byo','shi'].map(f=>`<div class="ofe f-${f}"><i></i><b>${FAC[f].k}</b></div>`).join('')}</div>`
+    st.innerHTML=(S.k==='fac'?`<img class="opimg" src="art/back-eye.jpg" alt="">
+      <div class="opfac">${['sei','rou','byo','shi'].map(f=>`<div class="ofe f-${f}"><i></i></div>`).join('')}</div>`
       :`<img class="opimg" src="${S.img}" alt="">`)+`<div class="opvig"></div><div class="optx"></div>`;
     const prev=el.querySelector('.opst:not(.gone)');if(prev){prev.classList.add('gone');setTimeout(()=>prev.remove(),1600)}
     el.appendChild(st);requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.add('on')));
     const tx=st.querySelector('.optx');let x=300;
-    S.t.forEach((s,j)=>{at(x,()=>{const o=tx.querySelector('.opl.on');if(o){o.classList.remove('on');o.classList.add('off');setTimeout(()=>o.remove(),900)}
+    lines.forEach((s,j)=>{at(x,()=>{const o=tx.querySelector('.opl.on');if(o){o.classList.remove('on');o.classList.add('off');setTimeout(()=>o.remove(),900)}
         const p=document.createElement('p');p.className='opl'+(typeof s==='object'?' big':'');p.textContent=typeof s==='object'?s.big:s;tx.appendChild(p);
+        // 1行に収まらないときは、収まるまで文字を小さくする
+        let fz=parseFloat(getComputedStyle(p).fontSize);while(p.scrollWidth>p.clientWidth&&fz>11){fz-=.5;p.style.fontSize=fz+'px'}
         requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('on')));
-        if(typeof s==='object'){st.classList.add('hit');try{SFX.opHit(4)}catch(e){}}});
+        if(typeof s==='object'){try{SFX.opHit(4)}catch(e){}}});
       x+=opLen(s)});
-    if(S.k==='fac'){const n=opLen(S.t[0]);['sei','rou','byo','shi'].forEach((f,j)=>at(600+j*n/4.5,()=>st.querySelector('.ofe.f-'+f).classList.add('lit')));at(600+n,()=>st.classList.add('all'))}
+    if(S.k==='fac')['sei','rou','byo','shi'].forEach((f,j)=>at(900+j*2600,()=>st.querySelector('.ofe.f-'+f).classList.add('lit')));
     at(dur,()=>scene(i+1))};
-  // 最後：題字が額の中に現れて、タイトル画面へ
-  const fin=()=>{const prev=el.querySelector('.opst:not(.gone)');if(prev)prev.classList.add('gone');
-    const f=document.createElement('div');f.className='opfin';f.innerHTML='<div class="opttl"><span>四苦の祭壇</span></div>';el.appendChild(f);
-    requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('on')));try{SFX.opHit(10)}catch(e){}at(4800,finish)};
+  // 最後：暗転して、そのままタイトル画面へ
+  const fin=()=>{const prev=el.querySelector('.opst:not(.gone)');if(prev)prev.classList.add('gone');at(2000,finish)};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-op]');
     if(!live){if(!b)return;live=true;t0=Date.now();try{SFX.setBgm(b.dataset.op==='1')}catch(e){}
       el.querySelector('.opgate').classList.add('gone');el.classList.add('run');at(700,()=>scene(+((location.search.match(/[?&]opat=(\d+)/)||[])[1]||0)));return}  // ?opat=番号 でその場面から（確かめる用）
