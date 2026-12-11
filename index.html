@@ -2487,6 +2487,8 @@ function toast(c,sub){if(!c)return;let t=document.getElementById('tst');if(!t){t
   t.innerHTML=`<span class="ic f-${d.f}">${FAC[d.f].k}</span><span><b>「${esc(d.name)}」を${c.hid?'怨として伏せた':'捧げた'}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>`;
   const hr=document.querySelector('.hrow'),r=hr&&hr.getBoundingClientRect();t.style.bottom=(r&&r.height&&r.top<innerHeight?Math.max(16,innerHeight-r.top+8):16)+'px';
   t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+// 寵愛の天秤の傾きを、あなた（ふたりで対戦では自分）の側を＋、敵（相手）の側を−で表す
+const SGN=n=>n>0?'＋'+n:n<0?'−'+(-n):'±0';
 function title(){
   const sv=svRead(SV_CUR,null),canResume=sv&&sv.G&&!sv.G.over;
   return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="nav" data-s="settings">設定</button></div>
@@ -2588,7 +2590,7 @@ function duoHalf(s){const U=UI.duo,S=G.S[s],o=other(s),shown=U.show[s]&&!U.lock[
     `${S.hand.length?`<button class="btn sm ${shown?'':'glow'}" data-a="duoshow" data-s="${s}">${shown?'手札を隠す':'手札を見る'}</button>`:''}${shown&&U.sel[s]?`<button class="btn sm glow" data-a="duolock" data-s="${s}">捧げる</button>`:''}${!S.hand.length?`<button class="btn sm" data-a="duolock" data-s="${s}">見送る</button>`:''}${canDy?`<button class="btn ghost sm" data-a="duody" data-s="${s}">亞神を呼ぶ（${esc(DEITIES[P.f].n)}）</button>`:''}`;
   const chipsH=chips(s).replace(/data-a="efx"/g,'data-a="noop"');
   return`<div class="dh ${s==='c'?'top':'bot'}" data-s="${s}">
-   <div class="dbar"><span class="who">${s==='p'?'下':'上'}：${esc(U.names[s])}</span><span class="tot">支配力<b>${total(G,s)}</b></span><span class="m">天秤 ${lean>0?`自分へ ${lean}`:lean<0?`相手へ ${-lean}`:'均衡'}</span>${piles(s).replace(/data-a="pile"/g,'data-a="noop"')}</div>
+   <div class="dbar"><span class="who">${s==='p'?'下':'上'}：${esc(U.names[s])}</span><span class="tot">支配力<b>${total(G,s)}</b></span><span class="m">天秤 ${SGN(lean)}</span>${piles(s).replace(/data-a="pile"/g,'data-a="noop"')}</div>
    ${chipsH.trim()?`<div class="dchips">${chipsH}</div>`:''}
    <div class="dalt">${priestNiche(s).replace(/data-a="efx"/g,'data-a="noop"')}${dyCard(s).replace(/data-a="[a-z]+"/,'data-a="noop"')}${alt}</div>
    ${duoInfo(s)}
@@ -2598,7 +2600,7 @@ function duoCenter(s){const U=UI.duo,lean=G.bal*(s==='p'?1:-1);
   let body=`<b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span>献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}</span><span class="m">悪神の腹 ${Math.min(G.belly,BM(G))}/${BM(G)}${G.pot?` ・ 持ち越し ${G.pot}`:''}</span><span class="m">自分 ${U.lock[s]?'用意よし':'選択中'} ・ 相手 ${U.lock[other(s)]?'用意よし':'選択中'}</span>`;
   if(U.verdict){const v=U.verdict,me=s==='p'?v.pt:v.ct,op=s==='p'?v.ct:v.pt,w=v.win===s?'自分の勝ち':v.win?'相手の勝ち':'同点';
     body=`<b>${w}</b><span>自分 ${me} 対 相手 ${op}</span><span class="m">${v.win?`寵愛 ${v.amount} が${v.win===s?'自分':'相手'}へ`:'供物は持ち越し'}</span><button class="btn sm glow" data-a="duonext">${v.next==='manifest'?'顕現の儀へ':v.next==='end'?'結末へ':'次の儀式へ'}</button>`}
-  if(U.end){const b=G.bal*(s==='p'?1:-1);body=`<b class="big">${b>0?'悪神はあなたを選んだ':b<0?'悪神は相手を選んだ':'悪神はどちらも選ばなかった'}</b><span class="m">最後の天秤 ${b>0?`自分へ ${b}`:b<0?`相手へ ${-b}`:'均衡'}</span><div class="row"><button class="btn sm" data-a="duoagain">もう一度</button><button class="btn ghost sm" data-a="goto" data-s="title">やめる</button></div>`}
+  if(U.end){const b=G.bal*(s==='p'?1:-1);body=`<b class="big">${b>0?'悪神はあなたを選んだ':b<0?'悪神は相手を選んだ':'悪神はどちらも選ばなかった'}</b><span class="m">最後の天秤 ${SGN(b)}</span><div class="row"><button class="btn sm" data-a="duoagain">もう一度</button><button class="btn ghost sm" data-a="goto" data-s="title">やめる</button></div>`}
   if(U.aspect)body+=`<span class="m">悪神の相：${esc(ASPECTS[G.aspect].name)} ── ${esc(ASPECTS[G.aspect].text)}</span>`;
   const bp=Math.max(-100,Math.min(100,lean/BM(G)*100));
   return`<div class="dc ${s==='c'?'top':'bot'}"><div class="dci">${body}</div><div class="dbal"><i style="left:${50+bp/2}%"></i></div><div class="dlog">${UI.log.slice(0,2).map(l=>`<div>${linkify(l.t)}</div>`).join('')}</div></div>`}
@@ -2790,7 +2792,7 @@ function dmodal(){if(UI.ov||!(UI.info||(UI.sel&&!UI.busy)))return'';let h=detail
 function board(){
   const shown=UI.review&&!(UI.ov&&UI.ov.t==='verdict'),BAL=shown?UI.review.bal:G.bal,BEL=shown?UI.review.belly:G.belly;
   const bp=Math.max(-100,Math.min(100,BAL/BM(G)*100));
-  const lean=BAL>0?`あなたへ ${BAL}`:BAL<0?`敵へ ${-BAL}`:'均衡';
+  const lean=SGN(BAL);
   const S=G.S,alt=s=>priestNiche(s)+dyCard(s)+altIn(s),altIn=s=>{const gh=(UI.ghosts||[]).filter(g=>g.s===s);return S[s].altar.length||gh.length?S[s].altar.map((c,i)=>fxCard(c,'sm'+(UI.review&&!G.manifest?' '+rvKind(c):''),i)).join('')+gh.map((g,i)=>cardHTML(g.c,'sm fx-die','none').replace('<button ','<button style="animation-delay:'+(i*90)+'ms" ')).join(''):'<span class="empty">祭壇は空</span>'};
   const fl=s=>S[s].f.map(f=>FAC[f].k).join('・');
   const fx=s=>chips(s);
@@ -2807,7 +2809,7 @@ function board(){
 }
 const RULES=`<div class="rules"><h2>遊び方</h2>
 <h3>この世界</h3><p>あなたは悪神に仕える司祭のひとり。もうひとりの司祭と同じ祭壇に向かい、生・老・病・死の四つの苦しみを札として捧げ合う。祭壇の上で支配力の大きい側が、その儀式の勝者になる。</p><p>勝った司祭は、両者が捧げたすべてを己の供物として悪神に差し出せる。供物が差し出されるたびに、悪神の寵愛の天秤はその司祭の側へ傾き、悪神の腹は満ちていく。</p><p>悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。悪神は祭壇の上に姿を現し、この儀式でだけ働く【顕現】の効果が目を覚ます。顕現の儀が終わったとき、天秤が傾いている側の司祭が寵愛を得て、もう一方は最後の供物として喰われる。</p>
-<h3>目的</h3><p>悪神の寵愛を自分の側へ引き寄せる。最後の儀式が終わったとき、寵愛の天秤が傾いている側の勝ち。</p>
+<h3>目的</h3><p>悪神の寵愛を自分の側へ引き寄せる。最後の儀式が終わったとき、寵愛の天秤が傾いている側の勝ち。天秤の傾きは、あなたの側なら＋、敵の側なら−の数で表す（ふたりで対戦では、自分の側が＋）。</p>
 <h3>デッキ</h3><p>40枚。1〜4勢力を自由に混ぜられる。同じカードは俗3枚・業2枚まで。禁忌は1枚ずつ、合計3枚まで。</p><p class="note">試作版のため、カードの数値はすべて仮のもの。カード中央の枠は、あとで描いた絵に置き換える場所。</p>
 <h3>儀式の流れ</h3><ul><li>手札が7枚になるまで山札から引く。</li><li>お互いに1枚ずつ同時に出す。これを5回くり返す。</li><li>5回目のあと、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>ぶん天秤を自分側へ引き寄せる。</li><li>同点なら供物は次の儀式に持ち越される。</li></ul>
 <h3>亞神</h3><p>司祭がいる状態で儀式が始まると、最初の献納の前に亞神を呼ぶかどうか選べる。呼べるのは今の司祭と同じ組み合わせの亞神で、1試合に1回だけ。呼ぶと山札から2枚引き、亞神は豪華な枠で祭壇の左端に降臨する。支配力は0で、亞神以外の影響を受けない。呼んだ儀式が終わると去る（現れるときも去るときも、カードの効果には関わらない）。呼んだことは相手にも分かる。</p>
@@ -2826,13 +2828,13 @@ function overlay(){
   const o=UI.ov;if(!o)return'';
   let h='';
   if(o.t==='rules')h=`${RULES}<div class="row"><button class="btn ghost" data-a="nav" data-s="gloss">用語集を開く</button><button class="btn" data-a="close">閉じる</button></div>`;
-  if(o.t==='judge'){const r=o.r;const msg=r.win==='p'?`あなたが上回った。寵愛が <b>${r.amount}</b> あなたへ傾く。`:r.win==='c'?`敵が上回った。寵愛が <b>${r.amount}</b> 敵へ傾く。`:`同点。悪神は決着を見送った。供物 ${r.offered} は次の儀式へ持ち越される。`;
+  if(o.t==='judge'){const r=o.r;const msg=r.win==='p'?`あなたが上回った。寵愛の天秤が <b>＋${r.amount}</b> 動く。`:r.win==='c'?`敵が上回った。寵愛の天秤が <b>−${r.amount}</b> 動く。`:`同点。悪神は決着を見送った。供物 ${r.offered} は次の儀式へ持ち越される。`;
     h=`<h2>${G.manifest?'顕現の儀の判定':'判定'}</h2><div class="vs"><div class="${r.win==='c'?'w':''}">敵<b>${r.ct}</b></div><div class="${r.win==='p'?'w':''}">あなた<b>${r.pt}</b></div></div>${G.manifest&&G.aspect==='scorn'?'<p>嘲笑の相：低い方が勝つ。</p>':''}<p>${msg}</p>${G.manifest||G.endless?'':`<p class="note">悪神の腹 ${Math.min(G.belly,BM(G))} / ${BM(G)}</p>`}<div class="row"><button class="btn" data-a="next">続ける</button></div>`}
   if(o.t==='manifest'){const a=ASPECTS[G.aspect];h=`<div class="mfx">${EYE('ir',1)}
   <p class="mf1">悪神の腹は満たされた</p><h2 class="mf2">顕　現</h2><p class="mf3">祭壇の上に、悪神がその姿を現す。これが最後の儀式となる。</p>
   <div class="asp"><div class="k">${a.name}</div><p>${a.text}</p></div><p class="note mf4">カードの【顕現】の効果が、この儀式でだけ働く。</p><div class="row mf4"><button class="btn" data-a="go">顕現の儀を始める</button></div></div>`}
   if(o.t==='end'){const w=G.bal>0?'p':G.bal<0?'c':null;
-    h=`<h2>${w==='p'?'悪神はあなたを寵愛した':w==='c'?'悪神は敵の司祭を選んだ':'悪神はどちらも選ばなかった'}</h2><p>${w==='p'?'敵の司祭は最後の供物として喰われた。':w==='c'?'あなたは最後の供物となった。':'天秤は完全な均衡のまま止まった。'}</p><div class="vs"><div>最終の天秤<b>${G.bal>0?'＋':''}${G.bal}</b></div><div>儀式の数<b>${G.round}</b></div></div><div class="row"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div>`}
+    h=`<h2>${w==='p'?'悪神はあなたを寵愛した':w==='c'?'悪神は敵の司祭を選んだ':'悪神はどちらも選ばなかった'}</h2><p>${w==='p'?'敵の司祭は最後の供物として喰われた。':w==='c'?'あなたは最後の供物となった。':'天秤は完全な均衡のまま止まった。'}</p><div class="vs"><div>最終の天秤<b>${SGN(G.bal)}</b></div><div>儀式の数<b>${G.round}</b></div></div><div class="row"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div>`}
   if(o.t==='verdict'&&UI.review){const r=UI.review,old=G.bal,nw=r.bal,pc=x=>50+Math.max(-100,Math.min(100,x/BM(G)*100))/2,a=pc(old),bb=pc(nw);
     h=`<div class="vd w-${r.win||'tie'}"><div class="vdt">${G.manifest?'顕現の儀　最後の判定':`第${G.round}の儀式　判定`}</div>
     <div class="vs"><div class="${r.win==='c'?'w':''}">敵<b data-count="${r.ct}">${r.ct}</b></div><div class="${r.win==='p'?'w':''}">あなた<b data-count="${r.pt}">${r.pt}</b></div></div>
@@ -2856,13 +2858,13 @@ function overlay(){
       <g class="panr"><path d="M258 44 L235 92 M258 44 V92 M258 44 L281 92" stroke="#c9a560" stroke-width="1.8" stroke-dasharray="3.2 1.8" fill="none"/><path class="bowl" d="M229 92 H287 Q284 113 258 115 Q232 113 229 92Z" fill="${lead==='p'?'#8a6a2a':'#221c17'}" stroke="#c9a560" stroke-width="1.5"/><ellipse cx="258" cy="92" rx="29" ry="3.6" fill="#17100b" stroke="#c9a560" stroke-width="1.2"/><text x="258" y="134" text-anchor="middle">あなた</text></g>
     </svg>
 
-    <p class="op3">${lead==='p'?`寵愛は <b>あなたへ ${b}</b>`:lead==='c'?`寵愛は <b>敵へ ${-b}</b>`:'天秤は<b>均衡</b>'}</p>
+    <p class="op3">寵愛の天秤 <b>${SGN(b)}</b></p>
     <div class="opb"><div class="lb"><span>悪神の腹</span><b>${Math.min(G.belly,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${bp}%"></i></div></div>
     ${carry.length?`<ul class="opc">${carry.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     <p class="op4">画面を押して始める</p></div>`}
   if(o.t==='fin'){const b=UI.review?UI.review.bal:G.bal,w=b>0?'p':b<0?'c':'t',F=FIN(b),big=w==='p'?'寵　愛':w==='c'?'供　物':'虚　無';
     h=`<div class="fn fn-${w}">${EYE('ir2',1)}<p class="mf1">${G.endless?'果てしない祀戰　決着':'顕現の儀　決着'}</p><h2 class="mf2">${big}</h2><p class="fnt">${F[0]}</p><p class="mf3">${F[1]}</p>
-    <div class="vs mf4"><div>最終の天秤<b>${b>0?'あなたへ ':b<0?'敵へ ':''}${Math.abs(b)}</b></div><div>儀式の数<b>${G.round}</b></div></div>
+    <div class="vs mf4"><div>最終の天秤<b>${SGN(b)}</b></div><div>儀式の数<b>${G.round}</b></div></div>
     <div class="row mf4"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div></div>`}
   return`<div class="ov ov-${o.t}"><div class="pan pan-${o.t}">${h}</div></div>`;
 }
@@ -2957,7 +2959,7 @@ function restoreScreen(){const list=svRead(SV_LIST,[]),cur=svRead(SV_CUR,null),f
   return`<div class="bhead"><button class="btn ghost" data-a="goto" data-s="title">← 戻る</button><b class="cnt">${HD('保','試合の保存と復元','好きな時点に戻す')}</b></div>
   <p class="note">試合は献納のたびに自動で保存されます（新しい順に${SV_MAX}件まで）。エラーやまちがって終えてしまったときは、ここから好きな時点に戻せます。</p>
   ${UI.svMsg?`<p class="svmsg">${esc(UI.svMsg)}</p>`:''}
-  <section class="sbox"><h3>自動保存</h3>${list.length?`<div class="svlist">${list.map((x,i)=>`<div class="svrow"><div><b>${esc(x.label||'試合')}</b><small>${fmt(x.t)}　天秤 ${x.G.bal>0?'あなたへ '+x.G.bal:x.G.bal<0?'敵へ '+(-x.G.bal):'均衡'}</small></div><div class="act"><button class="btn" data-a="svload" data-i="${i}">ここから再開</button><button class="btn ghost" data-a="svexp" data-i="${i}">書き出す</button></div></div>`).join('')}</div>`:'<p class="m">まだ保存された試合はありません。</p>'}</section>
+  <section class="sbox"><h3>自動保存</h3>${list.length?`<div class="svlist">${list.map((x,i)=>`<div class="svrow"><div><b>${esc(x.label||'試合')}</b><small>${fmt(x.t)}　天秤 ${SGN(x.G.bal)}</small></div><div class="act"><button class="btn" data-a="svload" data-i="${i}">ここから再開</button><button class="btn ghost" data-a="svexp" data-i="${i}">書き出す</button></div></div>`).join('')}</div>`:'<p class="m">まだ保存された試合はありません。</p>'}</section>
   <section class="sbox"><h3>ファイルや文字列から戻す</h3><p class="m">書き出した保存データを貼り付けるか、ファイルを選んでください。</p><textarea id="svtext" placeholder="ここに貼り付け">${UI.svText?esc(UI.svText):''}</textarea><input type="file" id="svfile" accept=".json,.txt,application/json,text/plain"><div class="row"><button class="btn" data-a="svimport">この保存データで再開</button>${UI.svText?'<button class="btn ghost" data-a="svcopy">コピーする</button><button class="btn ghost" data-a="svfile">ファイルに保存</button>':''}</div></section>`}
 document.addEventListener('change',e=>{if(e.target.id==='svfile'&&e.target.files&&e.target.files[0]){const r=new FileReader();r.onload=()=>{const t=document.getElementById('svtext');if(t)t.value=r.result};r.readAsText(e.target.files[0])}});
 function startGame(pIds){
@@ -3054,7 +3056,7 @@ function reviewPanel(){const r=UI.review,S=G.S,it=[],li=(t,hl)=>it.push(`<li cla
   const last=G.manifest,btn=last?'結果を見る':(!G.endless&&(r.belly>=BM(G)||G.round>=MR(G)))?'顕現の儀へ進む':'次の儀式に進む';
   return`<div class="rvp"><div class="rvh"><div><h3>${G.manifest?'顕現の儀':`第${G.round}の儀式`}の判定：${head}</h3><p>敵 <b>${r.ct}</b> 対 あなた <b>${r.pt}</b>${G.manifest&&G.aspect==='duelist'?'（烈闘の相：最も強いカード1枚どうし）':''}。${res}</p></div><div class="rvbtn">${G.endless&&!last?'<button class="btn ghost" data-a="endnow">ここで決着</button>':''}<button class="btn" data-a="${last?'home':'advance'}">${last?'もう一度':btn}</button></div></div>
   <div class="rvb"><p class="rvt">勝敗を決めたもの</p><p>敵：${key('c')}</p><p>あなた：${key('p')}</p>
-  ${last?`<p class="rvt">決着</p><p>${FIN(r.bal)[0]}。最終の天秤は ${r.bal>0?`あなたへ ${r.bal}`:r.bal<0?`敵へ ${-r.bal}`:'均衡'}。</p>`:`<p class="rvt">次の儀式に持ち越すもの</p><ul>${it.join('')}</ul>`}<p class="note" style="margin:6px 0 0">盤面のカードや効果を押すと詳しく見られる。金色に光るものが次の儀式に関わる。</p></div></div>`}
+  ${last?`<p class="rvt">決着</p><p>${FIN(r.bal)[0]}。最終の天秤は ${SGN(r.bal)}。</p>`:`<p class="rvt">次の儀式に持ち越すもの</p><ul>${it.join('')}</ul>`}<p class="note" style="margin:6px 0 0">盤面のカードや効果を押すと詳しく見られる。金色に光るものが次の儀式に関わる。</p></div></div>`}
 function next(){
   const r=afterJudge(G);UI.rev=null;
   if(r==='end'){UI.ov={t:'end'};L('儀式は終わった')}
