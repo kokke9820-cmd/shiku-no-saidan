@@ -1281,6 +1281,7 @@ const SFX=(()=>{
   // 7/8拍子（2+2+3）、♪=168（1小節 2.5秒）。16小節（40秒）で一巡し、くり返すたびに少しずつ狂っていく。
   // 調は D のフリギア・ドミナント（D E♭ F♯ G A B♭ C）：祭りの踊りの節回しを、不吉な音階で歪ませる。
   //   どの場面も、戦の大太鼓（深く沈む低音）と、鎖・鉄床・擦れる鉄の音が床を作る
+  //   その上に「激しさの層」：破裂する打音・タムの連打・鉄床と鎖、悲壮な叫び声（祝祭→狂気でいちばん激しく、降臨で重く）
 //   1〜4小節「儀式」  ：低いうなり（D と A）、喉歌（ホーミー：低い声から倍音の笛が浮かぶ）、遠くの鉄床、弔いの鐘
   //   5〜8小節「祝祭」  ：笛が踊りの節を吹き、低い男声合唱が2オクターブ下で同じ節を歌う
   //   9〜12小節「狂気」 ：笛が1オクターブ上がり、増4度（悪魔の音程）ずれた笛の影と、5度上の合唱が付きまとう。太鼓が乱れ打つ
@@ -1339,6 +1340,33 @@ const SFX=(()=>{
     const vib=ctx.createOscillator(),vg=ctx.createGain();vib.frequency.value=.35;vg.gain.value=f0*.004;vib.connect(vg);vib.start(t);vib.stop(t+dur+.1);
     [0,-6,7].forEach(ct=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f0;o.detune.value=ct;vg.connect(o.frequency);o.connect(body);o.connect(wh);o.start(t);o.stop(t+dur+.1)});
     body.connect(body2);body2.connect(g);wh.connect(wg);wg.connect(g);g.connect(d)};
+  // 破裂する打音：皮が裂けるような高い雑音＋胴の短い鳴り（小太鼓とむちの間）
+  const crack=(t,v=.12)=>{const d=mbus;noise(t,{dur:.16,vol:v,type:'highpass',f:1600,dest:d});noise(t,{dur:.09,vol:v*.8,type:'bandpass',f:900,q:1.2,dest:d});tone(t,{f:190,f2:120,dur:.12,vol:v*.6,att:.001,dest:d})};
+  // 低いタム：音程が沈みながら短く鳴る。連打で地滑りのように落ちていく
+  const tom=(t,f=110,v=.2)=>{const d=mbus;tone(t,{f,f2:f*.55,dur:.42,vol:v,att:.002,dest:d});noise(t,{dur:.06,vol:v*.35,type:'bandpass',f:f*4,q:1.5,dest:d})};
+  // 鉄床を打つ：硬い一撃と、長く残る甲高い鳴り
+  const anvil=(t,f=330,v=.06)=>{clank(t,f,v,1.8);noise(t,{dur:.03,vol:v*1.6,type:'highpass',f:3000,dest:mbus});tone(t,{f:f*3.9,dur:1.2,vol:v*.25,att:.001,dest:mbus})};
+  // 鎖がじゃらじゃら鳴る（細かい鉄の粒をばらまく）
+  const chains=(t,dur,v=.04)=>{for(let i=0;i<Math.round(dur*9);i++){const x=Math.random()*dur,f=1800+Math.random()*2600,a=v*(.5+Math.random()*.6);noise(t+x,{dur:.07,vol:a*1.6,type:'bandpass',f,q:14,dest:mbus});tone(t+x,{f:f*.31,dur:.18,vol:a*.5,type:'triangle',att:.001,dest:mbus})}};
+  // 悲壮な叫び：「あー」の口の響きを通した声。上ずって始まり、震えながら崩れ落ちる。少し歪ませて喉の荒れを出す
+  let crush=null;
+  const wail=(t,f,dur,v=.06,fall=.55)=>{const d=mbus;
+    if(!crush){crush=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;crush[i]=Math.tanh(x*3)}}
+    const ws=ctx.createWaveShaper();ws.curve=crush;const g=ctx.createGain(),mix=ctx.createGain();mix.gain.value=.5;
+    [[820,8,1],[1180,9,.7],[2900,12,.28],[3500,14,.12]].forEach(([fr,q,a])=>{const bp=ctx.createBiquadFilter(),bg=ctx.createGain();bp.type='bandpass';bp.frequency.value=fr;bp.Q.value=q;bg.gain.value=a*3;ws.connect(bp);bp.connect(bg);bg.connect(g)});
+    mix.connect(ws);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+dur*.18);g.gain.setValueAtTime(v,t+dur*.55);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(d);
+    const vib=ctx.createOscillator(),vg=ctx.createGain();vib.frequency.setValueAtTime(5.4,t);vib.frequency.linearRampToValueAtTime(7.5,t+dur);vg.gain.setValueAtTime(f*.012,t);vg.gain.linearRampToValueAtTime(f*.045,t+dur);vib.connect(vg);vib.start(t);vib.stop(t+dur+.1);
+    [-18,0,16].forEach(ct=>{const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=ct;o.frequency.setValueAtTime(f*.86,t);o.frequency.exponentialRampToValueAtTime(f,t+dur*.2);o.frequency.setValueAtTime(f,t+dur*.45);o.frequency.exponentialRampToValueAtTime(f*fall,t+dur);
+      vg.connect(o.frequency);o.connect(mix);o.start(t);o.stop(t+dur+.1)});
+    noise(t,{dur,vol:v*.35,type:'bandpass',f:1500,q:1,att:dur*.2,dest:d})};
+  // 激しい打楽器の層：場面ごとの強さ（0〜3）で、破裂音・タム・大太鼓の刻みを重ねる
+  const fury=(t,b,lv)=>{
+    if(lv>=1){crack(t+E8*2,.1);crack(t+E8*4,.12);if(lv>=2)crack(t+E8*6,.09)}
+    if(lv>=2)for(let i=0;i<7;i++)if(i!==0&&i!==4&&Math.random()<.55)tom(t+E8*i+E8/2,150-i*8,.1);
+    if(lv>=3){for(let i=1;i<7;i++)boom(t+E8*i,.2+Math.random()*.08,96);for(let i=0;i<14;i++)if(Math.random()<.45)crack(t+i*E8/2,.05+Math.random()*.05)}
+    // 4小節の終わり：タムが地滑りのように落ちていく連打
+    if((b&3)===3&&lv>=1)for(let i=0;i<6;i++)tom(t+E8*4+i*E8/2,170-i*18,.14+i*.03)};
   const playBar=(t,b)=>{
     const sec=b>>2,inSec=b&3,mad=Math.min(1,lap*.25),d=mbus;
     // 低いうなり（4小節ごとに張り直す。降臨では半音の濁りを足す）
@@ -1370,6 +1398,17 @@ const SFX=(()=>{
         if(sec===1&&lap>0&&Math.random()<.25*mad)flute(tt+E8*.5,fl*1.5,{dur:E8*.4,vol:.03,dest:d})})}
     // 狂気：笑い声のような下がる滑り
     if(sec===2&&inSec===3){for(let i=0;i<3+lap;i++)tone(t+E8*(1+i*1.3),{f:hz(14+i),f2:hz(2+i),dur:E8*1.1,vol:.03,type:'triangle',dest:d})}
+    // 激しさの層：打楽器・鉄・叫び（儀式は後半から、祝祭はふつう、狂気は最も激しく、降臨は重く）
+    {const lv=sec===0?(inSec>=2?1:0):sec===1?2:sec===2?3:(inSec<3?2:0);fury(t,b,lv);
+      if(sec===1){anvil(t,262,.05);anvil(t+E8*2,247,.035);anvil(t+E8*4,262,.045);if(inSec===1)chains(t+E8*4,E8*3,.035)}
+      if(sec===2){for(let i=0;i<7;i+=2)anvil(t+E8*i,i===0||i===4?311:370+Math.random()*80,i===0?.06:.035);chains(t,BAR,.03+mad*.015)}
+      if(sec===3&&inSec>=1&&inSec<3){anvil(t,196,.07);anvil(t+E8*4,185,.06);chains(t+E8*2,E8*4,.04)}
+      // 悲壮な叫び：儀式の終わりに遠く、狂気で何度も、降臨では幾人もが崩れ落ちる
+      if(b===3)wail(t+E8*2,523,BAR*.9,.035,.5);
+      if(sec===2&&(inSec===0||inSec===2))wail(t+E8,inSec?659:587,BAR*1.3,.055+mad*.015,.48);
+      if(sec===2&&inSec===3){wail(t,740,BAR*.8,.05,.4);wail(t+E8*3,698,BAR*.7,.04,.42)}
+      if(b===12){[[466,0],[523,.35],[392,.7],[587,1.05]].forEach(([f,x])=>wail(t+x,f,BAR*1.8,.045,.5))}
+      if(b===14)wail(t+E8*3,440,BAR*1.6,.05,.45)}
     // 降臨：銅鑼が遠くから膨らみ、一撃のあと不協和の合唱と地鳴り
     if(b===11)tamtam(t,BAR,.14);
     if(b===12){gong(t,49,{dur:10,vol:.24,dest:d});thud(t,{f:30,vol:.55,dur:2.6,dest:d});clank(t,98,.07,3)}
