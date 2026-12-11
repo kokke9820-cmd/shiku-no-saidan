@@ -885,6 +885,17 @@ html.nosynth{font-synthesis:none}
 .lq:focus{outline:1px solid var(--gold)}
 /* 敵が考えているときの札：丸い小判をやめ、上下に細い線の暗い帯に */
 .thinking{border-radius:0;border-left:0;border-right:0;border-color:var(--rule);background:linear-gradient(90deg,transparent,#000000e6 18%,#000000ee 50%,#000000e6 82%,transparent);padding:10px 48px;font-family:var(--font-title)}
+
+/* ===== 絵のある札（全面）：絵を札いっぱいに広げ、名前と数字は上下の暗がりに沈める。色味は絵の側で勢力に合わせる ===== */
+.card.full{background:#000}
+.card.full .art{position:absolute;inset:0;margin:0;border-radius:0;background:#000;display:block;z-index:0}
+.card.full .art img{width:100%;height:100%;object-fit:cover;display:block}
+.card.full .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000000e0 0,#00000099 14%,transparent 30%,transparent 60%,#000000b0 82%,#000000ee 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px color-mix(in srgb,var(--fc) 35%,transparent)}
+.card.full .cn,.card.full .ft{position:relative;z-index:1;text-shadow:0 1px 3px #000,0 0 8px #000}
+.card.full .ft{margin-top:auto}
+.card.full .gb,.card.full .cr,.card.full .glb{z-index:2}
+.dbox .det>.card.full{--w:168px}
+@media (max-width:600px){.dbox .det>.card.full{--w:112px}}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
@@ -2034,12 +2045,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const L=(t,s)=>{UI.log.unshift({t,s:s||''});UI.log.length=Math.min(UI.log.length,60)};
 const facOrder=['sei','rou','byo','shi'];
 
+// カードの絵：札の id → [画像ファイル, 絵の中で見せる位置]。ここに書いた札だけ、絵を札いっぱいに広げた形（全面）で出る。
+// 絵は art フォルダに置く。例）fury:['art/fury.jpg','30% 35%']
+const ART={};
 function cardHTML(c,cls='',act='sel'){
   if(c.hid&&c.side==='c')return`<button class="card back ${cls}" data-a="${act}" data-u="${c.uid}" aria-label="伏せ札"><div class="cn">伏せ札</div><div class="art"><span>怨</span></div><div class="ft"><span class="pw">${2*(c.age||0)}</span></div>${c.age?`<span class="cr">${c.age}</span>`:''}</button>`;
   if(c.hid)cls+=' hidtrap';if(c.corpse)cls+=' corpse';
-  const d=D[c.id],m=(c.mod||0)+(c.tmp||0)-(c.decay||0),g=d.g&&GR[d.g];
-  return`<button class="card f-${d.f} ${cls} ${c.id==='symptom'?'tok':''} ${d.g==='kin'?'kin':d.g==='gou'?'gou':''}" data-a="${act}" data-u="${c.uid}" aria-label="${esc(d.name)} 支配力${c.base+m}">
-  <div class="cn">${esc(d.name)}</div><div class="art"><span>${FAC[d.f].k}</span></div>
+  const d=D[c.id],m=(c.mod||0)+(c.tmp||0)-(c.decay||0),g=d.g&&GR[d.g],ar=ART[c.id];
+  return`<button class="card f-${d.f} ${ar?'full':''} ${cls} ${c.id==='symptom'?'tok':''} ${d.g==='kin'?'kin':d.g==='gou'?'gou':''}" data-a="${act}" data-u="${c.uid}" aria-label="${esc(d.name)} 支配力${c.base+m}">
+  <div class="cn">${esc(d.name)}</div><div class="art">${ar?`<img src="${ar[0]}" alt="" loading="lazy" decoding="async" style="object-position:${ar[1]||'50% 40%'}">`:`<span>${FAC[d.f].k}</span>`}</div>
   <div class="ft"><span class="pw ${c.hid?'dn':m>0?'up':m<0?'dn':''}">${c.hid?2*(c.age||0):c.base+m}</span>${d.kw?`<span class="kw ${d.kw==='年輪'?'mk':''}">${d.kw}</span>`:MARK[c.id]?`<span class="kw mk">${MARK[c.id]}</span>`:''}${KW2[c.id]?`<span class="kw">${KW2[c.id]}</span>`:''}${d.man?'<span class="kw">顕</span>':''}</div>${c.glory?`<span class="glb">栄${c.glory}</span>`:''}
   ${g?`<span class="gb ${d.g}">${g.k}</span>`:''}${c.inc?'<span class="cr hd">潜伏</span>':''}${c.hid?`<span class="cr hd">伏${c.age?c.age:''}</span>`:c.corpse?'<span class="cr cp">屍兵</span>':c.att?'<span class="cr wm">寄生</span>':c.hostOf?'<span class="cr wm">宿主</span>':isTumor(c)&&c.tn?`<span class="cr tm">肉${c.tn}</span>`:c.gifted?'<span class="cr gf">餞別</span>':c.carried?'<span class="cr">残</span>':''}</button>`;
 }
