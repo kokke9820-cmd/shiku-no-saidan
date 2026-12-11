@@ -1014,6 +1014,44 @@ html.deco.d-book :is(.pan-rules,.term.hi) :is(h2,h3,b){color:#7a140c;text-shadow
 html.deco.d-book :is(.pan-rules,.term.hi) :is(.note,.m,p,li){color:#2a1608}
 html.deco.d-book .term.hi .tagb{color:#ecdcb3}
 </style>
+<style id="deco-fac">
+/* ===== 勢力の印と札の面：色のにじみ（光のぼかし・明るいにじみ）を抑え、勢力ごとの「手」の紋で見分ける =====
+   紋は、送られた「手」の絵（16の手）から、勢力の性質に合わせて選んだもの。黒い影の形だけを抜き出し（art/ui/fac-*.png）、勢力の色で塗る。
+   生：血をしたたらせて差し出す手（血・激情）　老：燃え尽きていくろうそくを持つ手（時・年輪）
+   病：指が増え、かぎ爪の伸びた手（変わり果てる体・蝕み）　死：骨だけになった手（除外・代償）
+   勢力の色そのものも、少し彩度を下げた古い顔料の色にする（--sei など）。光のぼかしは使わず、細い線で囲む */
+html.deco.d-fac{--sei:#a8503e;--rou:#a88a55;--byo:#8d9c4c;--shi:#8474a4}
+html.deco.d-fac .f-sei{--fic:url(art/ui/fac-sei.png);--fm:#c27561;--fd:#6e2a20}
+html.deco.d-fac .f-rou{--fic:url(art/ui/fac-rou.png);--fm:#c6a66c;--fd:#6a5532}
+html.deco.d-fac .f-byo{--fic:url(art/ui/fac-byo.png);--fm:#a3b064;--fd:#4f5a2a}
+html.deco.d-fac .f-shi{--fic:url(art/ui/fac-shi.png);--fm:#a294c0;--fd:#4a3e5e}
+/* 勢力の印（一覧の左・テーマの行の頭・知らせ・詳細の左）：暗い板に金の細い二重線、その中に紋。字は読み上げ用に残し、見た目からは消す */
+html.deco.d-fac :is(.crow .k,.tgr>.k,.thf>.k,#tst .ic,.ik):not(.ek):is(.f-sei,.f-rou,.f-byo,.f-shi),
+html.deco.d-fac :is(.f-sei,.f-rou,.f-byo,.f-shi)>:is(.k,.ik):not(.ek){position:relative;font-size:0!important;color:transparent;text-shadow:none;border:0;border-radius:2px;
+  background:#120c0a;box-shadow:inset 0 0 0 1px var(--fd),inset 0 0 0 3px #120c0a,inset 0 0 0 4px #c9a56038,0 0 0 1px #000a}
+html.deco.d-fac :is(.crow .k,.tgr>.k,.thf>.k,#tst .ic,.ik):not(.ek):is(.f-sei,.f-rou,.f-byo,.f-shi)::after,
+html.deco.d-fac :is(.f-sei,.f-rou,.f-byo,.f-shi)>:is(.k,.ik):not(.ek)::after{content:"";position:absolute;inset:7%;background:var(--fm);
+  -webkit-mask:var(--fic) center/contain no-repeat;mask:var(--fic) center/contain no-repeat}
+/* 札の面：にじむ光をやめ、暗い面に勢力の色の細い縁と、内側に金の細線 */
+html.deco.d-fac .card:not(.back):not(.deity):is(.f-sei,.f-rou,.f-byo,.f-shi){border-color:var(--fd);background:#15100d;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #c9a5602e,0 2px 0 #0b0708,0 6px 14px #000a}
+html.deco.d-fac .card.sel:not(.back):not(.deity){box-shadow:0 0 0 2px var(--gold),0 12px 26px #000c}
+/* 絵のない札：勢力の色の光をやめ、斜めの細い刻みの暗い面に、勢力の紋を沈めて置く */
+html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art{position:relative;background:repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 8px),#100b09;box-shadow:inset 0 0 0 1px var(--fd),inset 0 2px 6px #000}
+html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art>span{opacity:0}
+html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art::before{content:"";position:absolute;inset:16% 14%;background:var(--fm);opacity:.5;
+  -webkit-mask:var(--fic) center/contain no-repeat;mask:var(--fic) center/contain no-repeat}
+/* 絵のある札：縁のにじみを細い線に */
+html.deco.d-fac .card.full:not(.back) .art::after{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px color-mix(in srgb,var(--fd) 85%,transparent)}
+/* 支配力の数：光る玉をやめ、暗い円に勢力の色の細い縁と骨色の数字（強化・弱体の輪はそのまま） */
+html.deco.d-fac .card:not(.deity) .pw{background:#120c0a;border:1.5px solid var(--fm);color:#efe0bf;text-shadow:0 1px 0 #000}
+html.deco.d-fac .card:not(.deity) .pw:not(.up):not(.dn){box-shadow:0 0 0 1px #000}
+/* 司祭の札：にじむ光と文字の光をやめる */
+html.deco.d-fac .prn.on{box-shadow:0 0 0 1px #000,inset 0 0 0 1px color-mix(in srgb,var(--c1) 40%,transparent)}
+html.deco.d-fac .prn .pg{text-shadow:0 1px 0 #000}
+/* 勢力を選ぶ板（司祭など）：選んだときのにじむ光を、細い線に */
+html.deco.d-fac .fac.on{box-shadow:0 0 0 1px var(--fc),inset 0 0 0 1px var(--fc),inset 0 2px 6px #000a}
+</style>
 <script id="sfx">
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
@@ -2632,10 +2670,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く']];
+const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
