@@ -6,13 +6,15 @@
 <title>四苦の祭壇 試作版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<!-- 数字のフォント（設定で選ぶ）：数字と記号だけを読み込むので軽い -->
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;800&family=Cormorant+Garamond:wght@500;700&family=Marcellus&family=IM+Fell+English+SC&display=swap&text=0123456789-%2B%2F" rel="stylesheet">
 <style>
 /* VOICE: 冷たく儀式的。短い宣告の言葉。
    IDEA: 黒い石の祭壇に札を供える夜の儀式。
    PICTURE: 盤面そのもの。上に天秤と悪神の腹、中央に祭壇、下に手札。
    COLOUR and TYPE: 夜の黒赤、骨色の文字、勢力色4つ。明朝の見出し＋ゴシック本文。
    LAYOUT: 縦一列、iPadで一画面に収まる幅900pxの卓。 */
-:root{color-scheme:dark;--font-title:"Shippori Mincho B1","Hiragino Mincho ProN",serif;--font-body:"Zen Kaku Gothic New",system-ui,sans-serif;--table-w:900px;--bg:#120c0d;--bg2:#1c1416;--ink:#efe3d3;--mute:#a99787;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;--sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd}
+:root{color-scheme:dark;--font-num:"Cinzel";--font-title:var(--font-num),"Shippori Mincho B1","Hiragino Mincho ProN",serif;--font-body:var(--font-num),"Zen Kaku Gothic New",system-ui,sans-serif;--table-w:900px;--bg:#120c0d;--bg2:#1c1416;--ink:#efe3d3;--mute:#a99787;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;--sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse 90% 60% at 50% 42%,#2c1517 0,#120c0d 72%) fixed var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.mn{font-family:var(--font-title);font-weight:800;margin:0}
@@ -626,6 +628,22 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .tmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .tmenu .btn{min-height:46px;padding:0 6px;font-size:15px;white-space:nowrap}
 @media(max-width:380px){.tmenu .btn{font-size:13px}}
+/* ===== 設定画面 ===== */
+.setp{max-width:720px;margin:0 auto}
+.setp .sbox .m{color:var(--mute);font-size:13px}
+.nfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:480px){.nfg{grid-template-columns:1fr}}
+.nfo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#ffffff05;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.nfo.on{border-color:var(--gold);background:#d2ad6214;box-shadow:0 0 0 1px var(--gold) inset}
+.nfo .nfs{font-size:34px;line-height:1.15;color:#f6e7c8;letter-spacing:.04em;display:flex;gap:14px;align-items:baseline}
+.nfo .nfs i{font-style:normal;color:#ff8a70}
+.nfo b{font-size:14px}.nfo b small{font-weight:400;color:var(--mute);font-size:12px}
+.nfo .m{font-size:12px}
+.volr{display:flex;align-items:center;gap:10px;min-width:200px;flex:1;max-width:320px}
+.volr input{flex:1;accent-color:var(--gold);min-height:32px}
+.volr output{min-width:2.5em;text-align:right;font-size:16px}
+.setsum{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.setsum h3{margin:0 0 2px}.setsum .m{color:var(--mute);font-size:13px}
 /* ===== 場面の強化（判定・顕現・決着） ===== */
 /* 宣告の文字：弾まずに、上から重く押される（以前は大きく出て少し縮みすぎて戻る、わずかに弾む動きだった）。
    同じ名前の @keyframes は後に書いたほうが効くので、ここで pop を上書きする */
@@ -704,15 +722,19 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
    音の性格：低く、重く、長く響く。高い音は丸めて、寺院の奥で鳴っているように聞かせる。 */
 const SFX=(()=>{
   let on=false;try{on=localStorage.getItem('shiku.sound')==='1'}catch(e){}
-  let ctx=null,out=null,wet=null;
+  // 音量（0〜100、設定画面で変える。shiku.vol に保存）
+  let vol=80;try{const v=parseInt(localStorage.getItem('shiku.vol'),10);if(v>=0&&v<=100)vol=v}catch(e){}
+  let ctx=null,out=null,wet=null,mv=null;
+  const volGain=()=>Math.pow(vol/100,1.6);
   const ensure=()=>{
     if(ctx)return ctx;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
     ctx=new AC();
-    // 出口：高い音を丸める → 音割れ防止 → スピーカー
+    // 出口：高い音を丸める → 音割れ防止 → 音量 → スピーカー
     const tame=ctx.createBiquadFilter();tame.type='lowpass';tame.frequency.value=5200;tame.Q.value=.5;
     out=ctx.createDynamicsCompressor();out.threshold.value=-20;out.knee.value=12;out.ratio.value=5;
-    tame.connect(out);out.connect(ctx.destination);
+    mv=ctx.createGain();mv.gain.value=volGain();
+    tame.connect(out);out.connect(mv);mv.connect(ctx.destination);
     // 石の堂の残響（3.8秒、低い音ほど長く残るように少し暗くする）
     const len=Math.floor(ctx.sampleRate*3.8),ir=ctx.createBuffer(2,len,ctx.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp=lp*.6+(Math.random()*2-1)*.4;d[i]=lp*Math.pow(1-i/len,2.6)}}
@@ -839,15 +861,20 @@ const SFX=(()=>{
   const set=v=>{on=!!v;try{localStorage.setItem('shiku.sound',on?'1':'0')}catch(e){}
     document.querySelectorAll('[data-a="snd"]').forEach(b=>{b.textContent=label();b.setAttribute('aria-pressed',on)});
     if(on)play('tick')};
-  // 「音」ボタン（ゲーム本体の処理より先に受け取る）
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="snd"]');if(b){e.stopPropagation();set(!on)}},true);
+  const setVol=v=>{vol=Math.max(0,Math.min(100,Math.round(+v)||0));try{localStorage.setItem('shiku.vol',vol)}catch(e){}
+    if(mv&&ctx)mv.gain.setTargetAtTime(volGain(),ctx.currentTime,.03)};
+  // 「音」ボタン（ゲーム本体の処理より先に受け取る）。data-v があれば入/切を指定、なければ切り替え
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-a="snd"]');if(b){e.stopPropagation();set(b.dataset.v!=null?b.dataset.v==='1':!on);if(typeof render==='function')render()}},true);
+  // 設定画面の音量のつまみ：動かしている間は音量だけ変え、離したら確かめの音を鳴らす
+  document.addEventListener('input',e=>{if(e.target.id==='sndvol'){setVol(e.target.value);const o=document.getElementById('sndvolv');if(o)o.textContent=vol}});
+  document.addEventListener('change',e=>{if(e.target.id==='sndvol'&&on)play('gou')});
   // 札を選んだときの小さな音
   document.addEventListener('click',e=>{const b=e.target.closest('[data-a="sel"]');if(b&&!b.disabled)play('tick')},true);
   // 音が「入」のときは、画面に触れた時点で音の準備をする（iPad の Safari 対策）
   document.addEventListener('pointerdown',()=>{if(on&&ensure()&&ctx.state==='suspended')ctx.resume()},true);
   // 画面を隠したら音を止め、戻ったら再開する
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(on)ctx.resume()});
-  return{play,tick,label,get on(){return on},set};
+  return{play,tick,label,get on(){return on},set,get vol(){return vol},setVol};
 })();
 </script>
 <script id="game">
@@ -1948,9 +1975,31 @@ function cardList(){
   <div class="tabs">${tabs}</div>${UI.lfac==='sp'?'':`<div class="tabs">${grs}</div><details class="tgbox" ${UI.ltags.length?'open':''}><summary>効果で絞り込む${UI.ltags.length?`（${UI.ltags.join('・')}）`:''}</summary><div class="tg">${tags}</div>${UI.ltags.length?'<button class="btn ghost" data-a="lclear" style="margin-top:8px">絞り込みを外す</button>':''}</details>`}
   <div id="lres">${listResults()}</div>`;
 }
+// ===== 設定 =====
+// 数字のフォント：数字と記号だけをこのフォントにする（日本語はそのまま）。shiku.numfont に保存
+const NUMF=[
+  {id:'cinzel',ff:'"Cinzel"',name:'Cinzel',ja:'シンゼル',d:'古代ローマの石碑の文字。刻まれたような重さ'},
+  {id:'cormorant',ff:'"Cormorant Garamond"',name:'Cormorant Garamond',ja:'コーモラント',d:'細く鋭い古典の書体。数字の高さが不ぞろいで古書のよう'},
+  {id:'marcellus',ff:'"Marcellus"',name:'Marcellus',ja:'マーセラス',d:'石に彫ったような文字。落ち着いて読みやすい'},
+  {id:'fell',ff:'"IM Fell English SC"',name:'IM Fell English',ja:'フェル',d:'17世紀の活版印刷の文字。かすれた呪文書のよう'}];
+let numFont=(()=>{try{const v=localStorage.getItem('shiku.numfont');if(NUMF.some(f=>f.id===v))return v}catch(e){}return'cinzel'})();
+const applyNumFont=()=>{const f=NUMF.find(x=>x.id===numFont)||NUMF[0];document.documentElement.style.setProperty('--font-num',f.ff)};
+applyNumFont();
+function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'on':''}" data-a="${a}" data-v="${v}"${ex}>${l}</button>`;
+  return`<div class="bhead"><div><span class="cnt">設定</span></div><div class="r"><button class="btn ghost" data-a="back">戻る</button></div></div>
+  <div class="setp">
+  <section class="sbox"><h3>数字のフォント</h3><div class="m">札の支配力、判定の点数など、ゲームの中の数字すべてに使う。日本語の文字は変わらない。</div>
+   <div class="nfg">${NUMF.map(f=>`<button class="nfo ${numFont===f.id?'on':''}" data-a="numf" data-v="${f.id}" aria-pressed="${numFont===f.id}"><span class="nfs" style="font-family:${f.ff.replace(/"/g,"'")},serif">29<i>-4</i>13</span><b>${f.name}<small>（${f.ja}）</small></b><span class="m">${f.d}</span></button>`).join('')}</div></section>
+  <section class="sbox"><h3>音</h3>
+   <div class="optr"><div><b>効果音</b><div class="m">札を出す・判定・顕現などの音。最初は「切」</div></div><div class="tabs">${tab(SFX.on,'snd','1','入')}${tab(!SFX.on,'snd','0','切')}</div></div>
+   <div class="optr"><div><b>音量</b><div class="m">つまみを離すと確かめの音が鳴る</div></div><div class="volr"><input type="range" id="sndvol" min="0" max="100" step="5" value="${SFX.vol}" aria-label="音量" ${SFX.on?'':'disabled'}><output id="sndvolv">${SFX.vol}</output></div></div>
+   <div class="optr"><div><b>BGM</b><div class="m">まだない（作ったらここで入/切・音量を変える）</div></div></div></section>
+  <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>tab(UI.lvl===v,'lvl',v,l)).join('')}</div></section>
+  <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央に「今のまま判定すると」どちらが何点上回るか、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'表示する',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'隠す',` data-k="${k}"`)}</div></div>`).join('')}</section>
+  </div>`}
 function title(){
   const sv=svRead(SV_CUR,null),canResume=sv&&sv.G&&!sv.G.over;
-  return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="snd" aria-pressed="${SFX.on}">${SFX.label()}</button></div>
+  return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="nav" data-s="settings">設定</button></div>
   <p>生・老・病・死の苦しみを祭壇に捧げ、支配力で相手を上回れ。勝った者は、両者が捧げたすべてを己の供物として悪神に差し出せる。悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。</p>
   <div class="startbox menu3">
    ${canResume?`<button class="btn mbtn" data-a="resume"><span>続きから</span><small>${esc(sv.label||'')}</small></button>`:''}
@@ -1994,8 +2043,7 @@ function setupScreen(){const S=UI.setup,sp=S.me,ids=mySpecIds(sp),ok=ids&&ids.le
   <section class="sbox"><h3>儀式の終わり方</h3><div class="tabs"><button class="tab ${!S.endless?'on':''}" data-a="endless" data-v="0">顕現の儀で決着</button><button class="tab ${S.endless?'on':''}" data-a="endless" data-v="1">果てしない祀戰</button></div><div class="m">${S.endless?'顕現の儀は来ない。儀式がくり返され、5回の儀式ごとに両者のトラッシュと除外が山札に戻って切り直される（仕切り直し）。カードの効果やコンボ、デッキの動きを何度も試すための形式。儀式の判定のあとに「ここで決着」を選ぶと終わる。':'悪神の腹が満ちると最後の儀式「顕現の儀」が始まり、そこで決着する。'}</div></section>
   ${S.endless?'':`<section class="sbox"><h3>悪神の満腹</h3><div class="tabs">${[50,100,150,200].map(v=>`<button class="tab ${S.belly===v?'on':''}" data-a="belly" data-v="${v}">${v}</button>`).join('')}</div><div class="m">満腹に達するか、儀式が${Math.round(S.belly/10)}回に達すると顕現の儀が始まる</div></section>`}
   <section class="sbox"><h3>顕現の儀（悪神の相）</h3><div class="tabs"><button class="tab ${S.aspect==='random'?'on':''}" data-a="aspect" data-v="random">ランダム</button>${Object.entries(ASPECTS).map(([k,a])=>`<button class="tab ${S.aspect===k?'on':''}" data-a="aspect" data-v="${k}">${a.name}</button>`).join('')}</div>${S.aspect!=='random'?`<div class="m">${esc(ASPECTS[S.aspect].text)}</div>`:''}</section>
-  <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>`<button class="tab ${UI.lvl===v?'on':''}" data-a="lvl" data-v="${v}">${l}</button>`).join('')}</div></section>
-  <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央に「今のまま判定すると」どちらが何点上回るか、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs"><button class="tab ${OPT[k]?'on':''}" data-a="opt" data-k="${k}" data-v="1">表示する</button><button class="tab ${OPT[k]?'':'on'}" data-a="opt" data-k="${k}" data-v="0">隠す</button></div></div>`).join('')}</section>
+  <section class="sbox setsum"><div><h3>敵のレベル・手がかり</h3><div class="m">敵のレベル${UI.lvl}・判定の見通し：${OPT.olk?"表示":"隠す"}・出したときの効果：${OPT.pv?"表示":"隠す"}</div></div><button class="btn ghost" data-a="nav" data-s="settings">設定で変える</button></section>
   <div class="startbox"><button class="btn ${ok&&(foe.mode==='random'||foe.themes.length)?'glow':''}" data-a="begin" ${ok&&(foe.mode==='random'||foe.themes.length)?'':'disabled'}><span>儀式を始める</span></button></div></div>`}
 // ===== 軍勢を組織する =====
 function deckRows(withUse){return UI.decks.length?UI.decks.map(d=>`<div class="drow"><div><b>${esc(d.name)}</b><span class="m">${esc(d.date||'')}</span>${facBar(d.ids)}</div><div class="dbtn"><button class="btn sm" data-a="editdeck" data-id="${d.id}">編集</button>${withUse?`<button class="btn sm" data-a="usedeck" data-id="${d.id}">これで戦う</button>`:''}<button class="btn ghost sm" data-a="expdeck" data-id="${d.id}">書き出す</button><button class="btn ghost sm" data-a="deldeck" data-id="${d.id}">削除</button></div></div>`).join(''):'<p class="note">保存したデッキはまだありません。</p>'}
@@ -2257,7 +2305,7 @@ function board(){
   const fxOld=s=>{const F=G.F[s],P=G.P[s],a=[];if(P.f)a.push(`司祭 ${PRIESTS[P.f].name}（${priestPow(G,s)}）`);else if(P.streak>=2)a.push(`${FAC[P.streakF].k}連続 ${P.streak}/5`);if(F.passion)a.push(`激情 ${F.passion}`);if(F.pen)a.push(`減衰 −${F.pen}`);if(F.curse)a.push(`呪い −${F.curse}`);if(F.nextPen)a.push(`次の儀式 −${F.nextPen}`);if(F.immune)a.push('皮膚');return a.length?`<span class="fxs">${a.join(' ・ ')}</span>`:''};
   const rv=s=>{const r0=UI.rev&&UI.rev[s],r=r0&&D[r0.id].kw==='怨'?{...r0,hid:true}:r0;return`<div class="slot">${s==='c'?'敵':'あなた'}${r?cardHTML(r,UI.rev.fresh?'flip':'','sel'):'<div class="ph">伏せ札</div>'}</div>`};
   const ex=s=>S[s].exile.length?` ・ 除外 ${S[s].exile.length}`:'';
-  return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}"><svg class="eye" viewBox="-52 -30 304 170" aria-hidden="true"><defs><radialGradient id="ir3" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir3)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g><g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#12060a"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#e0553a" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#7a1a10" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#e0553a" stroke-width="3" stroke-linecap="round"/></g></svg><p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1><div class="rd">${G.manifest?'顕現の儀':`第${G.round}の儀式`} ・ 献納 ${Math.min(G.step+1,G.steps)}/${G.steps}${G.pot?` ・ 持ち越し ${G.pot}`:''}</div></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="snd" aria-pressed="${SFX.on}">${SFX.label()}</button></div></div>
+  return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}"><svg class="eye" viewBox="-52 -30 304 170" aria-hidden="true"><defs><radialGradient id="ir3" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir3)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g><g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#12060a"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#e0553a" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#7a1a10" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#e0553a" stroke-width="3" stroke-linecap="round"/></g></svg><p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1><div class="rd">${G.manifest?'顕現の儀':`第${G.round}の儀式`} ・ 献納 ${Math.min(G.step+1,G.steps)}/${G.steps}${G.pot?` ・ 持ち越し ${G.pot}`:''}</div></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="nav" data-s="settings">設定</button></div></div>
   <div class="meters g-met"><div class="m"><div class="lb"><span>敵</span><b>寵愛の天秤：${lean}</b><span>あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
   <div class="m">${G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
   <div class="side g-opp"><div class="sh"><div class="shl"><span class="who">敵 Lv${UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}</div><div class="shr">${fx('c')}<span class="tot">支配力<b>${total(G,'c')}</b>${totFloat('c')}</span></div></div><div class="alt">${alt('c')}</div></div>
@@ -2386,7 +2434,7 @@ function cardFx(){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce
 function render(){
   const hr=$app.querySelector('.hrow'),sl=hr?hr.scrollLeft:0,lg=$app.querySelector('.log'),ls=lg?lg.scrollTop:0;
   document.body.classList.toggle('ingame',UI.screen==='game'&&!!G);document.body.classList.toggle('induo',UI.screen==='duo');if(UI.screen!=='duo'){SN.p='あなた';SN.c='敵'}
-  $app.innerHTML=(UI.screen==='game'&&G?board():UI.screen==='restore'?restoreScreen():UI.screen==='setup'?setupScreen():UI.screen==='army'?armyScreen():UI.screen==='records'?recordsScreen():UI.screen==='sim'?simScreen():UI.screen==='duosetup'?duoSetup():UI.screen==='duo'&&G?duoBoard():UI.screen==='build'?builder():UI.screen==='list'?cardList():UI.screen==='gloss'?gloss():title())+overlay();
+  $app.innerHTML=(UI.screen==='game'&&G?board():UI.screen==='restore'?restoreScreen():UI.screen==='setup'?setupScreen():UI.screen==='army'?armyScreen():UI.screen==='records'?recordsScreen():UI.screen==='sim'?simScreen():UI.screen==='duosetup'?duoSetup():UI.screen==='duo'&&G?duoBoard():UI.screen==='build'?builder():UI.screen==='list'?cardList():UI.screen==='gloss'?gloss():UI.screen==='settings'?settingsScreen():title())+overlay();
   const h2=$app.querySelector('.hrow');if(h2){fitHand(h2);h2.scrollLeft=sl}const l2=$app.querySelector('.log');if(l2)l2.scrollTop=ls;
   if(UI.rev)UI.rev.fresh=false;
   try{autosave()}catch(e){}
@@ -2562,6 +2610,7 @@ document.addEventListener('click',e=>{
   else if(a==='theme'){const t=THEMES.find(x=>x.id===b.dataset.id);if(t){UI.deck=themeIds(t);UI.thOpen=false;UI.bview='deck';saveDeck();render();window.scrollTo(0,0)}}
   else if(a==='recfill'){const fs=[...new Set(UI.deck.map(id=>D[id].f))];if(fs.length){UI.deck=recDeck(fs);saveDeck();render()}}
   else if(a==='clear'){UI.deck=[];saveDeck();render()}
+  else if(a==='numf'){numFont=b.dataset.v;try{localStorage.setItem('shiku.numfont',numFont)}catch(e){}applyNumFont();render()}
   else if(a==='lvl'){UI.lvl=+b.dataset.v;try{localStorage.setItem('shiku.lvl',UI.lvl)}catch(e){}render()}
   else if(a==='list')nav('list');
   else if(a==='nav'){if(b.dataset.s==='gloss')UI.gterm=null;nav(b.dataset.s)}
