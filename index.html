@@ -389,7 +389,7 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 .pan-manifest{position:relative}
 .pan-manifest{background:#12060acc;border-color:#e0553a;box-shadow:0 0 60px #b8291f88;text-align:center;animation:shake .5s .2s 3}
 @keyframes shake{25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,-2px)}}
-.eye{width:min(274px,68%);overflow:visible;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 18px #e0553a)}
+.eye{width:min(365px,91%);overflow:visible;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 18px #e0553a)}
 .eye .lid{transform-origin:100px 55px;animation:eyeo 1.4s .5s cubic-bezier(.3,1.4,.4,1) both}
 @keyframes eyeo{from{transform:scaleY(.02)}}
 .eye .pup{transform-origin:100px 55px;animation:pupl 3s 2s infinite alternate}
@@ -417,12 +417,12 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 .ov-end{background:radial-gradient(circle at 50% 40%,#3a2408 0,#050203 75%)}
 .pan-end{text-align:center;animation:vin .5s both}.pan-end h2{animation:pop .9s .3s both;text-shadow:0 0 26px #d2ad62}
 .pan-end .row{justify-content:center}
-@media (max-height:500px) and (orientation:landscape){.vd .vs b{font-size:30px}.vd .vs{margin:6px 0}.vdw{font-size:22px;margin:0 0 6px}.eye{width:138px}.pan-manifest .mf2{font-size:36px}.pan-manifest .asp{padding:8px;margin:6px 0}.pan-manifest .asp .k{font-size:26px}.mf3{display:none}}
+@media (max-height:500px) and (orientation:landscape){.vd .vs b{font-size:30px}.vd .vs{margin:6px 0}.vdw{font-size:22px;margin:0 0 6px}.eye{width:184px}.pan-manifest .mf2{font-size:36px}.pan-manifest .asp{padding:8px;margin:6px 0}.pan-manifest .asp .k{font-size:26px}.mf3{display:none}}
 </style>
 <style>
 /* 悪神に喰らわれる */
 .dveye{position:fixed;left:50%;top:4%;transform:translateX(-50%);z-index:8;text-align:center;pointer-events:none;width:min(342px,80vw);animation:dvin .8s both}
-.dveye .eye{width:100%;filter:drop-shadow(0 0 30px #e0553a)}
+.dveye .eye{width:133.4%;margin-left:-16.7%;margin-right:-16.7%;filter:drop-shadow(0 0 30px #e0553a)}
 .dveye p{margin:0;font-family:var(--font-title);font-weight:800;font-size:clamp(22px,6vw,32px);color:#ffcbb5;text-shadow:0 0 20px #b8291f,0 0 4px #000;animation:pop .8s .6s both}
 .dveye .grin{opacity:0;transform-origin:100px 55px;transform:scaleY(.2);transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1)}.dveye.grin .grin{opacity:1;transform:none}.dveye.grin .lid{opacity:0;transition:opacity .2s}.dveye.grin .eye{filter:drop-shadow(0 0 34px #ff3a1a)}
 .dveye .pup{transition:transform .6s ease-in-out;transform-origin:100px 55px}.dveye.down .pup{transform:translateY(14px) scaleY(.62)}.dveye.down .lid{transition:transform .6s;transform:translateY(3px)}
@@ -476,7 +476,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .fnt{font-family:var(--font-title);font-weight:800;font-size:clamp(20px,5.4vw,28px);margin:0;animation:fadeu .6s 2.2s both}
 .fn-p .fnt{color:#f6d98a}.fn-c .fnt{color:#ff8a70}
 .pan-fin .row{justify-content:center}
-@media (max-height:500px) and (orientation:landscape){.pan-fin .eye{width:126px}.fn .mf2{font-size:38px}.pan-fin .mf3{display:none}.pan-fin .vs{margin:6px 0}.pan-fin .vs b{font-size:22px}.dveye{width:228px;top:1%}}
+@media (max-height:500px) and (orientation:landscape){.pan-fin .eye{width:168px}.fn .mf2{font-size:38px}.pan-fin .mf3{display:none}.pan-fin .vs{margin:6px 0}.pan-fin .vs b{font-size:22px}.dveye{width:228px;top:1%}}
 </style>
 <style>
 /* 儀式の始まり */
@@ -618,6 +618,14 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 <style>
 /* 調整：見やすさ・押しやすさ（2026-12 見直し）
    iPad以上の画面だけに効かせる。スマホと、高さの低い横向き画面はこれまでどおり。 */
+/* タイトル画面：幅560pxの柱にまとめて画面の中央へ。小さいボタンは3列×2行で同じ大きさに */
+.tscr{max-width:560px;margin:0 auto;min-height:calc(100vh - 34px);min-height:calc(100dvh - 34px);display:flex;flex-direction:column;justify-content:center;padding:24px 4px}
+.tscr .thd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tscr .sndb{flex:none;min-height:40px;padding:0 14px;font-size:14px;margin-top:6px}
+.tscr .startbox{max-width:none}
+.tmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.tmenu .btn{min-height:46px;padding:0 6px;font-size:15px;white-space:nowrap}
+@media(max-width:380px){.tmenu .btn{font-size:13px}}
 /* 勢力色の上の白い数字を、明るい色の上でも読めるように縁取る */
 .pw,.ik,.crow .k{text-shadow:0 0 2px #000,0 1px 3px #000}
 @media (min-width:601px) and (min-height:501px){
@@ -656,7 +664,8 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
    最初は音なし。「音」ボタンで入/切を切り替え、選んだ状態は shiku.sound に保存する。
-   iPad の Safari の制限があるため、AudioContext はプレイヤーが画面を押したあとに作る。 */
+   iPad の Safari の制限があるため、AudioContext はプレイヤーが画面を押したあとに作る。
+   音の性格：低く、重く、長く響く。高い音は丸めて、寺院の奥で鳴っているように聞かせる。 */
 const SFX=(()=>{
   let on=false;try{on=localStorage.getItem('shiku.sound')==='1'}catch(e){}
   let ctx=null,out=null,wet=null;
@@ -664,58 +673,103 @@ const SFX=(()=>{
     if(ctx)return ctx;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
     ctx=new AC();
-    // 全体の音量と、寺院のような残響（雑音から作った2.4秒の響き）
-    out=ctx.createDynamicsCompressor();out.threshold.value=-18;out.ratio.value=4;out.connect(ctx.destination);
-    const len=Math.floor(ctx.sampleRate*2.4),ir=ctx.createBuffer(2,len,ctx.sampleRate);
-    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
-    const rv=ctx.createConvolver();rv.buffer=ir;wet=ctx.createGain();wet.gain.value=.32;wet.connect(rv);rv.connect(out);
-    return ctx};
-  const bus=()=>{const g=ctx.createGain();g.gain.value=.55;g.connect(out);g.connect(wet);return g};
-  // 部品：正弦波などの音（音の高さを滑らかに変えられる）
+    // 出口：高い音を丸める → 音割れ防止 → スピーカー
+    const tame=ctx.createBiquadFilter();tame.type='lowpass';tame.frequency.value=5200;tame.Q.value=.5;
+    out=ctx.createDynamicsCompressor();out.threshold.value=-20;out.knee.value=12;out.ratio.value=5;
+    tame.connect(out);out.connect(ctx.destination);
+    // 石の堂の残響（3.8秒、低い音ほど長く残るように少し暗くする）
+    const len=Math.floor(ctx.sampleRate*3.8),ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);let lp=0;for(let i=0;i<len;i++){lp=lp*.6+(Math.random()*2-1)*.4;d[i]=lp*Math.pow(1-i/len,2.6)}}
+    const rv=ctx.createConvolver();rv.buffer=ir;wet=ctx.createGain();wet.gain.value=.5;wet.connect(rv);rv.connect(tame);
+    out._in=tame;return ctx};
+  const bus=(v=.6)=>{const g=ctx.createGain();g.gain.value=v;g.connect(out._in);g.connect(wet);return g};
+
+  // ── 部品 ──
+  const env=(g,t,vol,att,dur)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur)};
+  // 音程のある音
   const tone=(t,{f=220,f2,type='sine',dur=.6,vol=.3,att=.005,dest})=>{
     const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
     if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.9);
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)};
-  // 部品：雑音（ひび割れ・砂・風）
+    env(g,t,vol,att,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)};
+  // 雑音（ひび割れ・砂・風・地鳴り）
   let nbuf=null;
   const noise=(t,{dur=.3,vol=.3,type='lowpass',f=800,f2,q=.8,att=.003,dest})=>{
-    if(!nbuf){nbuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-    const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nbuf;
+    if(!nbuf){nbuf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nbuf;s.loop=true;
     fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    s.connect(fl);fl.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)};
-  // 部品：鐘（整数倍でない倍音を重ねて、金属らしい響きにする）
-  const bell=(t,f,{dur=2,vol=.22,dest})=>{[[1,1],[2.76,.5],[5.4,.25],[8.93,.12]].forEach(([m,v],i)=>tone(t,{f:f*m,dur:dur/(1+i*.6),vol:vol*v,att:.002,dest}))};
-  // 部品：低い衝撃（重く沈む）
-  const thud=(t,{f=95,vol=.5,dur=.35,dest})=>{tone(t,{f,f2:f*.55,dur,vol,att:.004,dest});noise(t,{dur:dur*.5,vol:vol*.35,f:380,dest})};
+    env(g,t,vol,att,dur);s.connect(fl);fl.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.05)};
+  // 鐘（整数倍でない倍音。打ってから少し遅れて低い唸りが残る）
+  const bell=(t,f,{dur=3,vol=.22,dest})=>{
+    [[1,1],[2.76,.42],[5.4,.18],[8.93,.07]].forEach(([m,v],i)=>tone(t,{f:f*m,dur:dur/(1+i*.7),vol:vol*v,att:.004,dest}));
+    tone(t,{f:f*.5,dur:dur*1.2,vol:vol*.55,att:.08,dest})};
+  // 銅鑼（どら）：ゆっくり膨らんで、長く唸る
+  const gong=(t,f,{dur=6,vol=.35,dest})=>{
+    [[1,1],[1.48,.5],[2.13,.35],[2.9,.2],[3.7,.12]].forEach(([m,v],i)=>tone(t,{f:f*m*(1+(Math.random()-.5)*.004),dur:dur/(1+i*.35),vol:vol*v,att:.02+i*.05,dest}));
+    tone(t,{f:f*.5,dur:dur,vol:vol*.7,att:.3,dest});noise(t,{dur:.5,vol:vol*.25,f:300,dest})};
+  // 低い衝撃（重く沈む）：本体＋さらに1オクターブ下の地響き
+  const thud=(t,{f=80,vol=.5,dur=.5,dest})=>{
+    tone(t,{f,f2:f*.5,dur,vol,att:.004,dest});tone(t,{f:f*.5,f2:f*.3,dur:dur*1.4,vol:vol*.7,att:.01,dest});
+    noise(t,{dur:dur*.4,vol:vol*.3,f:260,dest})};
+  // 太鼓
+  const drum=(t,{f=62,vol=.45,dest})=>{tone(t,{f:f*1.6,f2:f,dur:.7,vol,att:.002,dest});noise(t,{dur:.12,vol:vol*.4,f:900,dest})};
+  // 合唱のような低いうなり（声の響きに近い帯域だけ通す）
+  const pad=(t,fs,{dur=4,vol=.12,att=1.2,dest,dark})=>{
+    fs.forEach(f=>[-.006,0,.006].forEach(dt=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f*(1+dt);
+      const a=ctx.createBiquadFilter(),b=ctx.createBiquadFilter();a.type=b.type='bandpass';a.frequency.value=dark?420:650;b.frequency.value=dark?820:1080;a.Q.value=b.Q.value=4;
+      env(g,t,vol/3,att,dur);o.connect(a);o.connect(b);a.connect(g);b.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}))};
+  // 地鳴り（だんだん大きく、音の幕が開いていく）
+  const rumble=(t,{dur=3,vol=.3,dest})=>{
+    const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();if(!nbuf)noise(t,{dur:.01,vol:0,dest});s.buffer=nbuf;s.loop=true;
+    fl.type='lowpass';fl.frequency.setValueAtTime(70,t);fl.frequency.exponentialRampToValueAtTime(420,t+dur);fl.Q.value=1.5;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.08);
+    s.connect(fl);fl.connect(g);g.connect(dest);s.start(t);s.stop(t+dur+.1);
+    [31,33].forEach(f=>{const o=ctx.createOscillator(),og=ctx.createGain();o.type='sawtooth';o.frequency.value=f;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=160;
+      og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(vol*.5,t+dur);og.gain.linearRampToValueAtTime(0,t+dur+.08);o.connect(lp);lp.connect(og);og.connect(dest);o.start(t);o.stop(t+dur+.1)})};
+  // 鼓動：間隔をだんだん詰めながら、だんだん強く
+  const heartbeat=(t,{dur=2.6,from=.75,to=.22,dest})=>{let x=0,k=0;while(x<dur-.1){const p=x/dur,v=.18+.32*p;drum(t+x,{f:48,vol:v,dest});drum(t+x+.16,{f:44,vol:v*.6,dest});x+=from+(to-from)*p;k++}};
 
-  // 場面ごとの音
+  // ── 場面ごとの音 ──
   const S={
-    tick:(t,d)=>{tone(t,{f:1800,f2:1500,dur:.05,vol:.05,dest:d})},
-    zoku:(t,d)=>{thud(t,{f:110,vol:.32,dur:.28,dest:d})},
-    gou:(t,d)=>{thud(t,{f:90,vol:.42,dest:d});bell(t+.04,220,{dur:1.6,vol:.16,dest:d})},
-    kin:(t,d)=>{thud(t,{f:52,vol:.7,dur:1.1,dest:d});noise(t,{dur:1.2,vol:.22,f:2400,f2:300,dest:d});
-      bell(t+.08,155,{dur:2.6,vol:.2,dest:d});bell(t+.08,219,{dur:2.6,vol:.14,dest:d})},
-    up:(t,d)=>{tone(t,{f:520,f2:780,dur:.35,vol:.08,dest:d});tone(t+.06,{f:780,f2:1170,dur:.4,vol:.05,dest:d})},
-    dn:(t,d)=>{tone(t,{f:330,f2:196,dur:.4,vol:.09,type:'triangle',dest:d})},
-    steal:(t,d)=>{noise(t,{dur:.45,vol:.16,type:'bandpass',f:500,f2:2600,q:3,att:.12,dest:d});tone(t+.3,{f:415,f2:277,dur:.35,vol:.07,dest:d})},
-    die:(t,d)=>{noise(t,{dur:.18,vol:.4,type:'highpass',f:1800,dest:d});thud(t+.02,{f:70,vol:.4,dur:.5,dest:d});
-      for(let i=0;i<4;i++)noise(t+.08+i*.07+Math.random()*.04,{dur:.05,vol:.12,type:'bandpass',f:3000+Math.random()*2500,q:6,dest:d})},
-    open:(t,d)=>{bell(t,110,{dur:3.2,vol:.26,dest:d})},
-    win:(t,d)=>{bell(t,165,{dur:2.4,vol:.2,dest:d});bell(t+.35,247.5,{dur:2.4,vol:.15,dest:d})},
-    lose:(t,d)=>{bell(t,147,{dur:2.4,vol:.2,dest:d});bell(t+.35,139,{dur:2.4,vol:.15,dest:d})},
-    draw:(t,d)=>{bell(t,147,{dur:1.6,vol:.16,dest:d})},
-    manifest:(t,d)=>{thud(t,{f:45,vol:.7,dur:1.6,dest:d});
-      [41,43.5].forEach(f=>{const o=ctx.createOscillator(),fl=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;fl.type='lowpass';fl.frequency.setValueAtTime(120,t);fl.frequency.exponentialRampToValueAtTime(600,t+1.8);fl.frequency.exponentialRampToValueAtTime(90,t+3.4);
-        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+3.6);o.connect(fl);fl.connect(g);g.connect(d);o.start(t);o.stop(t+3.7)})},
-    devour:(t,d)=>{noise(t,{dur:2.2,vol:.25,f:200,f2:60,att:.6,dest:d});thud(t+.9,{f:40,vol:.7,dur:1.4,dest:d})},
-    victory:(t,d)=>{[110,165,220,330].forEach((f,i)=>bell(t+i*.32,f,{dur:3,vol:.17,dest:d}))},
-    defeat:(t,d)=>{[147,139,104].forEach((f,i)=>bell(t+i*.45,f,{dur:3,vol:.17,dest:d}));noise(t+.9,{dur:2.4,vol:.12,f:900,f2:120,att:.5,dest:d})}
+    tick:(t,d)=>{tone(t,{f:520,f2:440,dur:.09,vol:.06,type:'triangle',dest:d})},
+    zoku:(t,d)=>{thud(t,{f:72,vol:.42,dur:.55,dest:d})},
+    gou:(t,d)=>{thud(t,{f:58,vol:.5,dur:.8,dest:d});bell(t+.05,131,{dur:3.4,vol:.16,dest:d})},
+    kin:(t,d)=>{thud(t,{f:38,vol:.8,dur:2,dest:d});noise(t,{dur:2,vol:.2,f:1200,f2:90,dest:d});
+      bell(t+.1,98,{dur:4.5,vol:.2,dest:d});bell(t+.1,138.6,{dur:4.5,vol:.13,dest:d});pad(t+.2,[49,69.3],{dur:3.5,vol:.12,att:.6,dest:d,dark:1})},
+    up:(t,d)=>{tone(t,{f:294,f2:392,dur:.6,vol:.08,dest:d});bell(t+.08,196,{dur:1.6,vol:.06,dest:d})},
+    dn:(t,d)=>{tone(t,{f:196,f2:110,dur:.8,vol:.1,type:'triangle',dest:d});noise(t,{dur:.6,vol:.05,f:300,f2:90,dest:d})},
+    steal:(t,d)=>{noise(t,{dur:.7,vol:.16,type:'bandpass',f:260,f2:1300,q:3,att:.25,dest:d});tone(t+.4,{f:233,f2:147,dur:.6,vol:.08,dest:d})},
+    die:(t,d)=>{noise(t,{dur:.25,vol:.35,type:'highpass',f:1100,dest:d});thud(t+.02,{f:50,vol:.55,dur:.9,dest:d});
+      for(let i=0;i<5;i++)noise(t+.1+i*.08+Math.random()*.05,{dur:.07,vol:.1,type:'bandpass',f:1500+Math.random()*1800,q:6,dest:d})},
+    open:(t,d)=>{thud(t,{f:46,vol:.35,dur:1,dest:d});bell(t+.05,73.4,{dur:5,vol:.28,dest:d})},
+    win:(t,d)=>{bell(t,98,{dur:3.6,vol:.2,dest:d});bell(t+.45,146.8,{dur:3.6,vol:.15,dest:d})},
+    lose:(t,d)=>{bell(t,87.3,{dur:3.6,vol:.2,dest:d});bell(t+.45,82.4,{dur:3.6,vol:.16,dest:d})},
+    draw:(t,d)=>{bell(t,87.3,{dur:2.6,vol:.16,dest:d})},
+    manifest:(t,d)=>{rumble(t,{dur:1.6,vol:.28,dest:d});thud(t+1.6,{f:34,vol:.85,dur:2.4,dest:d});gong(t+1.62,55,{dur:7,vol:.32,dest:d});pad(t+1.9,[36.7,55],{dur:5,vol:.12,att:1.4,dest:d,dark:1})},
+    // 顕現の儀の最後の判定：太鼓の連打 → 銅鑼
+    finalJudge:(t,d,win)=>{for(let i=0;i<7;i++)drum(t+i*.13*(1-i*.06),{f:56,vol:.22+i*.05,dest:d});
+      thud(t+.9,{f:36,vol:.8,dur:2,dest:d});gong(t+.92,win==='p'?61.7:win==='c'?55:58.3,{dur:7,vol:.34,dest:d});
+      if(win==='p')bell(t+1.5,123.5,{dur:4,vol:.14,dest:d});else if(win==='c')bell(t+1.5,116.5,{dur:4,vol:.14,dest:d})},
+    // 悪神に喰らわれる：時間は画面の演出に合わせる（あなたの勝ち：灰2.6秒・決着10.1秒／負け：灰3.0秒・決着6.4秒）
+    devour:(t,d,lo)=>{
+      const ash=lo==='c'?2.6:lo==='p'?3:1.2;
+      rumble(t,{dur:ash,vol:.32,dest:d});heartbeat(t+.2,{dur:ash-.2,dest:d});pad(t+.3,[36.7,38.9],{dur:ash+.4,vol:.11,att:ash*.8,dest:d,dark:1});
+      // 灰になる瞬間の一撃
+      thud(t+ash,{f:30,vol:.95,dur:2.6,dest:d});noise(t+ash,{dur:3.2,vol:.26,f:2600,f2:140,dest:d});gong(t+ash+.02,49,{dur:6,vol:.3,dest:d});
+      if(lo==='c'){ // 青錆びた銅貨が降る：鈍い銅の音がまばらに
+        for(let i=0;i<22;i++){const x=ash+.8+Math.random()*5.6,f=330+Math.random()*260;tone(t+x,{f,dur:.5,vol:.035+Math.random()*.03,att:.002,dest:d});tone(t+x,{f:f*2.76,dur:.25,vol:.012,att:.002,dest:d})}
+        pad(t+ash+.6,[73.4,110],{dur:6,vol:.08,att:2.5,dest:d})}
+      else if(lo==='p'){ // 崩れて焼ける
+        noise(t+ash+.3,{dur:2.8,vol:.14,type:'bandpass',f:900,f2:200,q:1.2,att:.4,dest:d})}},
+    // 最終決着
+    victory:(t,d)=>{gong(t,55,{dur:8,vol:.3,dest:d});pad(t+.2,[55,82.4,110],{dur:7,vol:.13,att:2,dest:d});
+      [110,146.8,164.8,220].forEach((f,i)=>bell(t+.6+i*.55,f,{dur:5,vol:.15,dest:d}));thud(t+2.85,{f:36,vol:.6,dur:2,dest:d})},
+    defeat:(t,d)=>{gong(t,49,{dur:8,vol:.3,dest:d});pad(t+.2,[49,58.3,73.4],{dur:7,vol:.13,att:2,dest:d,dark:1});
+      [116.5,103.8,87.3,73.4].forEach((f,i)=>bell(t+.6+i*.7,f,{dur:5,vol:.15,dest:d}));noise(t+1.4,{dur:4,vol:.1,f:700,f2:90,att:1,dest:d})}
   };
-  const play=(name,delay=0)=>{
+  const reduced=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}};
+  const play=(name,delay=0,arg)=>{
     if(!on||!S[name])return;if(!ensure())return;if(ctx.state==='suspended')ctx.resume();
-    try{S[name](ctx.currentTime+.01+delay,bus())}catch(e){}};
+    try{S[name](ctx.currentTime+.02+delay,bus(),arg)}catch(e){console.warn('SFX',name,e)}};
 
   // 画面の状態から「いま鳴らす音」を決める（render() の最後に毎回呼ばれる）
   let seen=new Set(),lastOv=null,lastDev=null;
@@ -725,13 +779,14 @@ const SFX=(()=>{
     if(ov&&ov!==lastOv){
       const t=ov.t;
       if(t==='open')play('open');
-      else if(t==='verdict'){const w=UI.review&&UI.review.win;play(w==='p'?'win':w==='c'?'lose':'draw',.25)}
+      else if(t==='verdict'){const w=UI.review&&UI.review.win;if(G&&G.manifest)play('finalJudge',.2,w);else play(w==='p'?'win':w==='c'?'lose':'draw',.25)}
       else if(t==='manifest')play('manifest');
       else if(t==='fin'){const l=UI.devour&&UI.devour.loser;play(l==='c'?'victory':l==='p'?'defeat':'draw')}
       else if(t==='end'){const b=G?G.bal:0;play(b>0?'victory':b<0?'defeat':'draw')}
     }
     lastOv=ov||null;
-    if(UI.devour&&UI.devour!==lastDev&&!UI.devour.done)play('devour');
+    // 「動きを減らす」設定では喰らわれる場面がすぐ終わるので、一撃だけにする
+    if(UI.devour&&UI.devour!==lastDev&&!UI.devour.done){if(reduced())play('die');else play('devour',0,UI.devour.loser)}
     lastDev=UI.devour||null;
     if(!UI.fx||!app)return;
     // 祭壇の札の演出に合わせて鳴らす。同じ種類は1回の描画で1回だけ（重ならないように）
@@ -1858,14 +1913,16 @@ function cardList(){
   <div id="lres">${listResults()}</div>`;
 }
 function title(){
-  return`<div class="intro"><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div>
+  const sv=svRead(SV_CUR,null),canResume=sv&&sv.G&&!sv.G.over;
+  return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="snd" aria-pressed="${SFX.on}">${SFX.label()}</button></div>
   <p>生・老・病・死の苦しみを祭壇に捧げ、支配力で相手を上回れ。勝った者は、両者が捧げたすべてを己の供物として悪神に差し出せる。悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。</p>
   <div class="startbox menu3">
+   ${canResume?`<button class="btn mbtn" data-a="resume"><span>続きから</span><small>${esc(sv.label||'')}</small></button>`:''}
    <button class="btn glow" data-a="goto" data-s="setup"><span>悪神に捧げる</span><small>デッキと相手を選んで儀式を始める</small></button>
    <button class="btn mbtn" data-a="goto" data-s="army"><span>軍勢を組織する</span><small>デッキを組む・保存する（${UI.decks.length}/5）</small></button>
    <button class="btn mbtn" data-a="goto" data-s="records"><span>記録を見る</span><small>試合の記録・保存した試合とデッキ</small></button>
-  </div>${(()=>{const c=svRead(SV_CUR,null);return`<div class="pickrow">${c&&c.G&&!c.G.over?`<button class="btn" data-a="resume">続きから<small style="display:block;font-size:11px;opacity:.8">${esc(c.label||'')}</small></button>`:''}<button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div>`})()}
-  <div class="pickrow"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="snd" aria-pressed="${SFX.on}">${SFX.label()}</button></div>
+  </div>
+  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div>
   <p class="note">デッキは40枚。同じカードは俗3枚・業2枚まで、禁忌は1枚ずつ・合計3枚まで。カード中央の枠は、あとであなたのイラストに置き換える場所。数値はすべて仮のもの。</p></div>`;
 }
 // ===== デッキの保存・テーマから組む =====
@@ -2164,7 +2221,7 @@ function board(){
   const fxOld=s=>{const F=G.F[s],P=G.P[s],a=[];if(P.f)a.push(`司祭 ${PRIESTS[P.f].name}（${priestPow(G,s)}）`);else if(P.streak>=2)a.push(`${FAC[P.streakF].k}連続 ${P.streak}/5`);if(F.passion)a.push(`激情 ${F.passion}`);if(F.pen)a.push(`減衰 −${F.pen}`);if(F.curse)a.push(`呪い −${F.curse}`);if(F.nextPen)a.push(`次の儀式 −${F.nextPen}`);if(F.immune)a.push('皮膚');return a.length?`<span class="fxs">${a.join(' ・ ')}</span>`:''};
   const rv=s=>{const r0=UI.rev&&UI.rev[s],r=r0&&D[r0.id].kw==='怨'?{...r0,hid:true}:r0;return`<div class="slot">${s==='c'?'敵':'あなた'}${r?cardHTML(r,UI.rev.fresh?'flip':'','sel'):'<div class="ph">伏せ札</div>'}</div>`};
   const ex=s=>S[s].exile.length?` ・ 除外 ${S[s].exile.length}`:'';
-  return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}"><svg class="eye" viewBox="-14 -30 228 170" aria-hidden="true"><defs><radialGradient id="ir3" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir3)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g><g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#12060a"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#e0553a" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#7a1a10" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#e0553a" stroke-width="3" stroke-linecap="round"/></g></svg><p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1><div class="rd">${G.manifest?'顕現の儀':`第${G.round}の儀式`} ・ 献納 ${Math.min(G.step+1,G.steps)}/${G.steps}${G.pot?` ・ 持ち越し ${G.pot}`:''}</div></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="snd" aria-pressed="${SFX.on}">${SFX.label()}</button></div></div>
+  return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}"><svg class="eye" viewBox="-52 -30 304 170" aria-hidden="true"><defs><radialGradient id="ir3" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir3)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g><g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#12060a"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#e0553a" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#7a1a10" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#e0553a" stroke-width="3" stroke-linecap="round"/></g></svg><p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1><div class="rd">${G.manifest?'顕現の儀':`第${G.round}の儀式`} ・ 献納 ${Math.min(G.step+1,G.steps)}/${G.steps}${G.pot?` ・ 持ち越し ${G.pot}`:''}</div></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="snd" aria-pressed="${SFX.on}">${SFX.label()}</button></div></div>
   <div class="meters g-met"><div class="m"><div class="lb"><span>敵</span><b>寵愛の天秤：${lean}</b><span>あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
   <div class="m">${G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
   <div class="side g-opp"><div class="sh"><div class="shl"><span class="who">敵 Lv${UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}</div><div class="shr">${fx('c')}<span class="tot">支配力<b>${total(G,'c')}</b>${totFloat('c')}</span></div></div><div class="alt">${alt('c')}</div></div>
@@ -2194,7 +2251,7 @@ function overlay(){
   if(o.t==='rules')h=`${RULES}<div class="row"><button class="btn ghost" data-a="nav" data-s="gloss">用語集を開く</button><button class="btn" data-a="close">閉じる</button></div>`;
   if(o.t==='judge'){const r=o.r;const msg=r.win==='p'?`あなたが上回った。寵愛が <b>${r.amount}</b> あなたへ傾く。`:r.win==='c'?`敵が上回った。寵愛が <b>${r.amount}</b> 敵へ傾く。`:`同点。悪神は決着を見送った。供物 ${r.offered} は次の儀式へ持ち越される。`;
     h=`<h2>${G.manifest?'顕現の儀の判定':'判定'}</h2><div class="vs"><div class="${r.win==='c'?'w':''}">敵<b>${r.ct}</b></div><div class="${r.win==='p'?'w':''}">あなた<b>${r.pt}</b></div></div>${G.manifest&&G.aspect==='scorn'?'<p>嘲笑の相：低い方が勝つ。</p>':''}<p>${msg}</p>${G.manifest||G.endless?'':`<p class="note">悪神の腹 ${Math.min(G.belly,BM(G))} / ${BM(G)}</p>`}<div class="row"><button class="btn" data-a="next">続ける</button></div>`}
-  if(o.t==='manifest'){const a=ASPECTS[G.aspect];h=`<div class="mfx"><svg class="eye" viewBox="-14 -30 228 170" aria-hidden="true"><defs><radialGradient id="ir" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g></svg>
+  if(o.t==='manifest'){const a=ASPECTS[G.aspect];h=`<div class="mfx"><svg class="eye" viewBox="-52 -30 304 170" aria-hidden="true"><defs><radialGradient id="ir" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g></svg>
   <p class="mf1">悪神の腹は満たされた</p><h2 class="mf2">顕　現</h2><p class="mf3">祭壇の上に、悪神がその姿を現す。これが最後の儀式となる。</p>
   <div class="asp"><div class="k">${a.name}</div><p>${a.text}</p></div><p class="note mf4">カードの【顕現】の効果が、この儀式でだけ働く。</p><div class="row mf4"><button class="btn" data-a="go">顕現の儀を始める</button></div></div>`}
   if(o.t==='end'){const w=G.bal>0?'p':G.bal<0?'c':null;
@@ -2225,7 +2282,7 @@ function overlay(){
     ${carry.length?`<ul class="opc">${carry.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     <p class="op4">画面を押して始める</p></div>`}
   if(o.t==='fin'){const b=UI.review?UI.review.bal:G.bal,w=b>0?'p':b<0?'c':'t',F=FIN(b),big=w==='p'?'寵　愛':w==='c'?'供　物':'虚　無';
-    h=`<div class="fn fn-${w}"><svg class="eye" viewBox="-14 -30 228 170" aria-hidden="true"><defs><radialGradient id="ir2" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir2)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g></svg><p class="mf1">${G.endless?'果てしない祀戰　決着':'顕現の儀　決着'}</p><h2 class="mf2">${big}</h2><p class="fnt">${F[0]}</p><p class="mf3">${F[1]}</p>
+    h=`<div class="fn fn-${w}"><svg class="eye" viewBox="-52 -30 304 170" aria-hidden="true"><defs><radialGradient id="ir2" cx="50%" cy="50%"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#e0553a"/><stop offset="1" stop-color="#5a0d08"/></radialGradient></defs><g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#12060a" stroke="#e0553a" stroke-width="2"/><circle cx="100" cy="55" r="34" fill="url(#ir2)"/><ellipse class="pup" cx="100" cy="55" rx="7" ry="30" fill="#0a0304"/></g></svg><p class="mf1">${G.endless?'果てしない祀戰　決着':'顕現の儀　決着'}</p><h2 class="mf2">${big}</h2><p class="fnt">${F[0]}</p><p class="mf3">${F[1]}</p>
     <div class="vs mf4"><div>最終の天秤<b>${b>0?'あなたへ ':b<0?'敵へ ':''}${Math.abs(b)}</b></div><div>儀式の数<b>${G.round}</b></div></div>
     <div class="row mf4"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div></div>`}
   return`<div class="ov ov-${o.t}"><div class="pan pan-${o.t}">${h}</div></div>`;
