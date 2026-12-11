@@ -626,6 +626,14 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .tmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .tmenu .btn{min-height:46px;padding:0 6px;font-size:15px;white-space:nowrap}
 @media(max-width:380px){.tmenu .btn{font-size:13px}}
+/* 「動きを減らす」設定の人向けの合図（rmMark）：動かない色の枠と印 */
+.rmk{position:absolute;border:2px solid var(--c);border-radius:10px;box-shadow:0 0 16px var(--c),inset 0 0 14px color-mix(in srgb,var(--c) 45%,transparent);display:grid;place-items:center;opacity:0}
+.rmk.big{border-width:3px;box-shadow:0 0 28px var(--c),inset 0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
+.rmk b{font-family:var(--font-title);font-weight:800;font-size:28px;line-height:1;color:#fff4e8;text-shadow:0 0 10px var(--c),0 0 3px #000,0 1px 3px #000;letter-spacing:.06em}
+.rmk.big b{font-size:24px;padding:4px 6px;background:#0a0304cc;border:1px solid var(--c);border-radius:4px}
+.rmdim{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#00000055,#000000aa 70%);opacity:0}
+/* 「動きを減らす」設定では演出の層（#fxl）ごと隠していたので、この静かな合図だけは見せる */
+@media (prefers-reduced-motion:reduce){#fxl{display:block}#fxl>:not(.rmk):not(.rmdim){display:none}}
 /* 勢力色の上の白い数字を、明るい色の上でも読めるように縁取る */
 .pw,.ik,.crow .k{text-shadow:0 0 2px #000,0 1px 3px #000}
 @media (min-width:601px) and (min-height:501px){
@@ -2296,7 +2304,25 @@ function burst(r,o){const l=FXL(),cx=r.left+r.width/2,cy=r.top+r.height/2,box=do
   for(let i=0;i<(o.n||0);i++){const a=Math.random()*Math.PI*2,d=(o.d||50)*(.5+Math.random()*.8),sz=(o.sz||4)*(.6+Math.random()*.8);h+=`<i class="pt ${o.shard?'sh':''}" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+(o.fall||0)}px;--r:${Math.round(Math.random()*720-360)}deg;width:${sz}px;height:${o.shard?sz*1.6:sz}px;animation-delay:${Math.round(Math.random()*(o.jit||80))}ms;animation-duration:${(o.dur||700)+Math.round(Math.random()*300)}ms"></i>`}
   box.innerHTML=h;l.appendChild(box);setTimeout(()=>box.remove(),(o.dur||700)+1400)}
 let fxSeen=new Set();
-function cardFx(){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}if(rm||!UI.fx)return;const key=G?G.round+'/'+G.step:'';
+/* 「動きを減らす」設定の人向け：動かさず、札の周りに色の枠と印をふわっと灯して消す。
+   揺れ・飛び散り・点滅・画面の閃光は出さない。濃さ（opacity）を変えるだけ。
+   CSS の animation は全体で止めてあるので、Web Animations API（el.animate）で濃さだけを変える。 */
+function rmMark(r,{c,mark,dur=900,big}){const l=FXL(),b=document.createElement('div');b.className='rmk'+(big?' big':'');
+  b.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--c:${c}`;if(mark)b.innerHTML=`<b>${mark}</b>`;l.appendChild(b);
+  try{b.animate([{opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.55},{opacity:0}],{duration:dur,easing:'ease-out',fill:'forwards'})}catch(e){}
+  setTimeout(()=>b.remove(),dur+80)}
+function rmCardFx(){const key=G?G.round+'/'+G.step:'';
+  $app.querySelectorAll('.gm .alt .card').forEach(el=>{const u=el.dataset.u;const f=UI.fx[u];if(!f)return;const k='rm:'+key+':'+u+':'+f.cls;if(fxSeen.has(k))return;fxSeen.add(k);const r=el.getBoundingClientRect();if(!r.width)return;
+    const kin=el.classList.contains('kin'),gou=el.classList.contains('gou'),has=s=>f.cls.includes(s);
+    if(has('fx-die'))rmMark(r,{c:'#ff3a2a',mark:'破',dur:1200});
+    else if(has('fx-steal'))rmMark(r,{c:'#b58cff',mark:'奪',dur:1000});
+    else if(has('fx-dn'))rmMark(r,{c:'#e0553a',mark:'▼',dur:900});
+    else if(has('fx-up'))rmMark(r,{c:'#7fd08a',mark:'▲',dur:900});
+    else if(has('fx-in')){
+      if(kin){rmMark(r,{c:'#d8202e',mark:'禁忌',dur:1500,big:1});const d=document.createElement('div');d.className='rmdim';FXL().appendChild(d);try{d.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,easing:'ease-in-out',fill:'forwards'})}catch(e){}setTimeout(()=>d.remove(),1580)}
+      else if(gou)rmMark(r,{c:'#d2ad62',dur:1000});
+      else rmMark(r,{c:'#e8dcc4',dur:700})}})}
+function cardFx(){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}if(!UI.fx)return;if(rm){rmCardFx();return}const key=G?G.round+'/'+G.step:'';
   $app.querySelectorAll('.gm .alt .card').forEach(el=>{const u=el.dataset.u;const f=UI.fx[u];if(!f)return;const k=key+':'+u+':'+f.cls;if(fxSeen.has(k))return;fxSeen.add(k);if(fxSeen.size>400)fxSeen=new Set([...fxSeen].slice(-200));const r=el.getBoundingClientRect();if(!r.width)return;
     const kin=el.classList.contains('kin'),gou=el.classList.contains('gou');
     if(f.cls.includes('fx-in')){

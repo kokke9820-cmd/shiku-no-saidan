@@ -73,8 +73,13 @@ description: 「四苦の祭壇」（index.html）の演出・エフェクト・
 
 ### 「動きを減らす」設定（必ず守る）
 - CSS：全体に `@media (prefers-reduced-motion:reduce)` で動きを止める指定がすでにある。新しい演出が `animation` 以外の方法（JS で動かすなど）で動く場合は、個別に止める。
-- JS：`cardFx()` と同じように、`matchMedia('(prefers-reduced-motion:reduce)').matches` が true のときは演出を出さない。
+- JS：`matchMedia('(prefers-reduced-motion:reduce)').matches` が true のときは、動く演出（`burst` など）を出さない。
+- **ただし、何も出さないのはだめ**。手応えがまったくなくなるので、代わりに「動かない合図」を出す。`cardFx()` はこの設定のとき `rmCardFx()` を呼び、`rmMark(rect,{c:色,mark:印,dur:ミリ秒,big})` で札の周りに色の枠と印を出す。
+  - 変えてよいのは濃さ（opacity）だけ。位置・大きさ・回転は変えない。CSS の animation は全体で止めてあるので、`el.animate()`（Web Animations API）で濃さを変える。
+  - 色と印：俗＝骨色の枠、業＝金の枠、禁忌＝深紅の太い枠＋「禁忌」＋画面がゆっくり暗くなる（閃光ではない）、強化＝緑＋▲、弱体＝赤＋▼、奪取＝紫＋「奪」、破壊＝赤＋「破」。
+  - この設定では `#fxl` の層の中で `.rmk` と `.rmdim` だけを表示し、それ以外は隠している。
 - 揺れ・点滅・画面全体の閃光は、この設定のとき必ず出さない。点滅は1秒に3回を超えない（光に敏感な人への配慮）。
+- このパソコンのブラウザは「動きを減らす」設定がオンなので、普通の演出を確かめるときは、テスト用に `prefers-reduced-motion` の CSS ルールを消して `matchMedia` を差し替える必要がある。
 
 ### 画面サイズ
 - 演出は札の位置（`getBoundingClientRect()`）を基準に出す。画面サイズに合わせて自動でずれないようにする。
