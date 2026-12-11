@@ -858,6 +858,33 @@ html.nosynth{font-synthesis:none}
 /* 勢力の印（一覧の左・詳細の左）：塗りつぶしをやめ、暗い板に勢力の色がにじむ形 */
 .crow .k,.ik{border-radius:3px;color:color-mix(in srgb,var(--fc,#a8603a) 45%,#fff);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fc,#a8603a) 55%,transparent),#120c0d 74%);box-shadow:inset 0 0 0 1px var(--fc,#a8603a),inset 0 0 0 3px #0008,0 0 0 1px #000a}
 .crow .k.ek,.ik.ek{--fc:#a8603a;background:radial-gradient(circle at 50% 40%,#a8603a88,#120c0d 74%)}
+
+/* ===== 小さなボタン・細かい部品も同じテイストに：角を落とした暗い小板、細い青銅の縁、選ぶと錆びた赤の帯 ===== */
+.tab,.tagb,.kwsel,.tch,.pvt,.qty button,.pile,.btn.sm,.btn.sm2,.dx{border-radius:0;clip-path:var(--notch5);background:linear-gradient(#251a18,#130d0c);border:1px solid #7a5a3e;box-shadow:none;color:#ecd6bc;font-family:var(--font-title);letter-spacing:.03em;text-shadow:0 1px 0 #000;transform:none}
+.tab.on,.tagb.on,.tch.on{background:var(--sel);border-color:#c0704a;color:#fff1dc;box-shadow:none;transform:none}
+.tab:active:not(:disabled),.tagb:active,.tch:active,.qty button:active,.pile:active,.btn.sm:active:not(:disabled),.btn.sm2:active:not(:disabled),.dx:active{transform:translateY(1px);box-shadow:none}
+.tab:not(.on):hover,.tagb:not(.on):hover,.tch:not(.on):hover,.pile:hover,.qty button:hover{background:linear-gradient(#2e211e,#181110)}
+.tagb.cc{border-color:color-mix(in srgb,var(--fc) 55%,#7a5a3e)}
+.tch.on{box-shadow:none}
+.pile{color:var(--mute)}.pile b{color:#f2e4cc}
+.pvt{color:#f2d48a;border-color:#8a6a3a}
+.dx{width:38px;height:38px;font-family:var(--font-body)}
+.btn.sm.gold,.btn.sm.glow{background:var(--sel);border-color:#c0704a}
+/* 進み具合の点：丸をやめ、小さな菱形に */
+.pips i{border-radius:0;width:9px;height:9px;transform:rotate(45deg);margin:0 2px}
+/* 支配力の数字：塗りの丸をやめ、勢力の色がにじむ暗い銅貨に */
+.pw{background:radial-gradient(circle at 42% 34%,color-mix(in srgb,var(--fc,#8a3a2a) 80%,#fff 8%),color-mix(in srgb,var(--fc,#8a3a2a) 55%,#000) 78%);border:1px solid color-mix(in srgb,var(--fc,#8a3a2a) 45%,#f3d48a);color:#fff7ea}
+.prn .pp{border-radius:0;clip-path:var(--notch);border:1px solid #0008}
+.pcell .pn{border-radius:0;clip-path:var(--notch);background:linear-gradient(#f3d48a,#b8862e)}
+/* 勢力の小さな印（テーマの選びの左など） */
+.tgr>.k,.thf>.k{border-radius:3px;border:0;color:color-mix(in srgb,var(--fc,#a8603a) 45%,#fff);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--fc,#a8603a) 50%,transparent),#120c0d 76%);box-shadow:inset 0 0 0 1px var(--fc,#a8603a);font-family:var(--font-title)}
+/* 入れ物の角：丸みを減らし、石板と同じ少し角ばった形に */
+.det,.alt,.rev,.log,.meters,.dybar,.asp,.iobox,.rvp,.pan,.dbox,.olk,.term,.thb,.thhead,.crow,.dinfo,.dchoice,.simd,.bview,.vs div,.drev .ph,.rev .ph,.fbar,.lq,#svtext,.iobox textarea,.sbox{border-radius:4px}
+.dchoice.on,.thb.on{background:color-mix(in srgb,#7e2c1a 55%,var(--bg2));border-color:#c0704a;box-shadow:inset 0 0 0 1px #c0704a}
+.dbox{border-color:#a8844a;box-shadow:0 0 0 1px #000,0 20px 60px #000c}
+.lq:focus{outline:1px solid var(--gold)}
+/* 敵が考えているときの札：丸い小判をやめ、上下に細い線の暗い帯に */
+.thinking{border-radius:0;border-left:0;border-right:0;border-color:var(--rule);background:linear-gradient(90deg,transparent,#000000e6 18%,#000000ee 50%,#000000e6 82%,transparent);padding:10px 48px;font-family:var(--font-title)}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
