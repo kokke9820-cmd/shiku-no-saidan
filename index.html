@@ -551,7 +551,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .btn.glow{position:relative;overflow:hidden;border-color:#f0cf86;box-shadow:0 0 0 1px #f0cf8655,0 0 18px #d2ad6255;animation:glowp 2.6s ease-in-out infinite}
 .btn.glow::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff3 50%,transparent 70%);transform:translateX(-120%);animation:sweep 3.2s ease-in-out infinite}
 .startbox .btn.glow{min-height:74px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:var(--font-title);letter-spacing:.08em}
-.startbox .btn.glow small{font-family:system-ui,sans-serif;font-size:13px;font-weight:400;letter-spacing:0;color:#f4dcae}
+.startbox .btn.glow small{font-family:var(--font-body);font-size:13px;font-weight:400;letter-spacing:0;color:#f4dcae}
 @keyframes glowp{0%,100%{box-shadow:0 0 0 1px #f0cf8655,0 0 14px #d2ad6244}50%{box-shadow:0 0 0 1px #f0cf86aa,0 0 30px #e8b65a88}}
 @keyframes sweep{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.btn.glow,.btn.glow::after{animation:none}}
@@ -585,7 +585,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .tot{position:relative}.tflt{position:absolute;right:0;top:-14px;font-weight:800;font-size:14px;animation:flt2 1.5s ease-out both}.tflt.up{color:#9ff0a8}.tflt.dn{color:#ff8a78}@keyframes flt2{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
 @media (prefers-reduced-motion:reduce){.card.fx-in,.card.fx-up,.card.fx-dn,.card.fx-steal,.card .flt{animation-duration:.01s}}
 .kw.mk{background:#5a1a16;color:#ffc9b8;border-color:#a8442e}
-.menu3 .btn{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;font-family:var(--font-title);letter-spacing:.06em}.menu3 .btn small{font-family:system-ui,sans-serif;font-size:12px;letter-spacing:0;color:var(--mute)}.menu3 .btn.glow small{color:#f4dcae}
+.menu3 .btn{min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:20px;font-family:var(--font-title);letter-spacing:.06em}.menu3 .btn small{font-family:var(--font-body);font-size:12px;letter-spacing:0;color:var(--mute)}.menu3 .btn.glow small{color:#f4dcae}
 .scr{max-width:calc(var(--table-w) - 40px);margin:0 auto;padding:4px 0 40px}.shead{display:flex;align-items:center;gap:12px;margin:6px 0 10px}.shead h2{margin:0;font-family:var(--font-title)}
 .sbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:#ffffff05}.sbox h3{margin:0 0 6px;font-size:16px}.sbox .m,.scr .m{font-size:12px;color:var(--mute);margin:4px 0}
 .tgrid{display:flex;flex-direction:column;gap:6px}.tgr{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:6px;align-items:stretch}.tgr>.k{display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px}
@@ -646,6 +646,8 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 /* 数字は「高さのそろった字形」を使う（Cormorant の数字は、これがないと高さが不ぞろいになる）。
    font の一括指定で打ち消されないよう !important を付ける */
 *{font-variant-numeric:lining-nums!important}
+/* 入力欄・選択リスト・貼り付け欄は、ブラウザの標準ではフォントを受け継がないので、本文のフォントに合わせる */
+input,select,textarea,option{font-family:var(--font-body)}
 /* ===== 設定画面 ===== */
 .setp{max-width:720px;margin:0 auto}
 .setp .sbox .m{color:var(--mute);font-size:13px}
