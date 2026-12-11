@@ -23,7 +23,7 @@
    PICTURE: 盤面そのもの。上に天秤と悪神の腹、中央に祭壇、下に手札。
    COLOUR and TYPE: 夜の黒赤、骨色の文字、勢力色4つ。明朝の見出し＋ゴシック本文。
    LAYOUT: 縦一列、iPadで一画面に収まる幅900pxの卓。 */
-:root{color-scheme:dark;--font-num:"Shiku Cinzel";--font-title:var(--font-num),"Shippori Mincho B1","Hiragino Mincho ProN",serif;--font-body:var(--font-num),"Zen Kaku Gothic New",system-ui,sans-serif;--table-w:900px;--bg:#120c0d;--bg2:#1c1416;--ink:#efe3d3;--mute:#a99787;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;--sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd}
+:root{color-scheme:dark;--font-num:"Shiku Cinzel";--font-jt:"Shippori Mincho B1";--font-jb:"Zen Kaku Gothic New";--font-title:var(--font-num),var(--font-jt),"Hiragino Mincho ProN",serif;--font-body:var(--font-num),var(--font-jb),"Hiragino Sans",system-ui,sans-serif;--table-w:900px;--bg:#120c0d;--bg2:#1c1416;--ink:#efe3d3;--mute:#a99787;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;--sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse 90% 60% at 50% 42%,#2c1517 0,#120c0d 72%) fixed var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.mn{font-family:var(--font-title);font-weight:800;margin:0}
@@ -660,6 +660,11 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .volr{display:flex;align-items:center;gap:10px;min-width:200px;flex:1;max-width:320px}
 .volr input{flex:1;accent-color:var(--gold);min-height:32px}
 .volr output{min-width:2.5em;text-align:right;font-size:16px}
+.jfo .jfs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;color:#f6e7c8;line-height:1.3;margin-bottom:2px}
+.jfo .jt1{font-size:26px;letter-spacing:.08em;font-weight:800}
+.jfo .jt2{font-size:30px;letter-spacing:.2em;color:#ffcfb0;text-shadow:0 0 12px #e0553a88;font-weight:800}
+.jfo .jb1{font-size:15px;line-height:1.6;color:var(--ink)}
+html.nosynth{font-synthesis:none}
 .setsum{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
 .setsum h3{margin:0 0 2px}.setsum .m{color:var(--mute);font-size:13px}
 /* ===== 場面の強化（判定・顕現・決着） ===== */
@@ -2017,9 +2022,37 @@ const NUMF=[
 let numFont=(()=>{try{const v=localStorage.getItem('shiku.numfont');if(NUMF.some(f=>f.id===v))return v}catch(e){}return'cinzel'})();
 const applyNumFont=()=>{const f=NUMF.find(x=>x.id===numFont)||NUMF[0];document.documentElement.style.setProperty('--font-num',f.ff)};
 applyNumFont();
+// 日本語のフォント：題字（タイトル・宣告・札の名前）と本文（説明・ボタン・記録）。shiku.jt / shiku.jb に保存
+// 最初の2つ（しっぽり明朝 B1・禅角ゴシック New）は <head> で読み込み済み。ほかは選んだとき（と設定画面を開いたとき）に読み込む。
+// Google Fonts は日本語を細かく分けて配っているので、画面に出る文字の分だけが届く
+const JT=[
+  {id:'shippori',ff:'"Shippori Mincho B1"',name:'しっぽり明朝 B1',d:'端正な明朝体。冷たく品がある',css:''},
+  {id:'antique',ff:'"Zen Antique"',name:'禅アンティーク',d:'古い活版の明朝体。くすんだ古書の手ざわり',css:'Zen+Antique'},
+  {id:'hina',ff:'"Hina Mincho"',name:'ひな明朝',d:'細く少し丸みのある明朝体。妖しく静か',css:'Hina+Mincho'},
+  {id:'syuku',ff:'"Yuji Syuku"',name:'佑字 肅',d:'筆で書いた楷書。お札や経文のよう',css:'Yuji+Syuku'}];
+const JB=[
+  {id:'zenkaku',ff:'"Zen Kaku Gothic New"',name:'禅角ゴシック New',d:'癖が少なく、小さくても読みやすい',css:''},
+  {id:'oldmin',ff:'"Zen Old Mincho"',name:'禅オールド明朝',d:'本文も明朝体に。儀式の書を読むよう',css:'Zen+Old+Mincho:wght@400;700'},
+  {id:'noto',ff:'"Noto Serif JP"',name:'Noto 明朝',d:'端正な明朝体。小さくても読みやすい',css:'Noto+Serif+JP:wght@500;700'},
+  {id:'klee',ff:'"Klee One"',name:'クレー',d:'鉛筆の手書き風。祭司の覚え書きのよう',css:'Klee+One:wght@400;600'}];
+const jfLoaded=new Set();
+const loadJF=f=>{if(!f.css||jfLoaded.has(f.css))return;jfLoaded.add(f.css);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${f.css}&display=swap`;document.head.appendChild(l)};
+const pickFont=(list,key)=>{try{const v=localStorage.getItem(key);if(list.some(f=>f.id===v))return v}catch(e){}return list[0].id};
+let jtFont=pickFont(JT,"shiku.jt"),jbFont=pickFont(JB,"shiku.jb");
+const applyJF=()=>{const t=JT.find(x=>x.id===jtFont)||JT[0],b=JB.find(x=>x.id===jbFont)||JB[0];loadJF(t);loadJF(b);
+  const r=document.documentElement.style;r.setProperty('--font-jt',t.ff);r.setProperty('--font-jb',b.ff)};
+applyJF();
+// 太さが1つしかない題字フォントは、太字をにせもので作ると筆や活版の味がつぶれるので、太らせない
+const syncSynth=()=>document.documentElement.classList.toggle('nosynth',jtFont!=='shippori');syncSynth();
 function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'on':''}" data-a="${a}" data-v="${v}"${ex}>${l}</button>`;
+  [...JT,...JB].forEach(loadJF);
+  const opt=(f,a,on,sample)=>`<button class="nfo jfo ${on?'on':''}" data-a="${a}" data-v="${f.id}" aria-pressed="${on}"><span class="jfs" style="font-family:${f.ff.replace(/"/g,"'")},serif">${sample}</span><b>${f.name}</b><span class="m">${f.d}</span></button>`;
   return`<div class="bhead"><div><span class="cnt">設定</span></div><div class="r"><button class="btn ghost" data-a="back">戻る</button></div></div>
   <div class="setp">
+  <section class="sbox"><h3>題字のフォント</h3><div class="m">タイトル、宣告の文字（顕現・寵愛など）、札の名前、儀式の名前に使う。</div>
+   <div class="nfg">${JT.map(f=>opt(f,'jtf',jtFont===f.id,'<span class="jt1">四苦の祭壇</span><span class="jt2">顕現</span>')).join('')}</div></section>
+  <section class="sbox"><h3>本文のフォント</h3><div class="m">ルールの説明、ボタン、記録、札の効果文に使う。</div>
+   <div class="nfg">${JB.map(f=>opt(f,'jbf',jbFont===f.id,'<span class="jb1">祭壇に苦しみを捧げ、支配力で相手を上回れ。</span>')).join('')}</div></section>
   <section class="sbox"><h3>数字のフォント</h3><div class="m">札の支配力、判定の点数など、ゲームの中の数字すべてに使う。日本語の文字は変わらない。</div>
    <div class="nfg">${NUMF.map(f=>`<button class="nfo ${numFont===f.id?'on':''}" data-a="numf" data-v="${f.id}" aria-pressed="${numFont===f.id}"><span class="nfs" style="font-family:${f.ff.replace(/"/g,"'")},serif">29<i>-4</i>13</span><b>${f.name}<small>（${f.ja}）</small></b><span class="m">${f.d}</span></button>`).join('')}</div></section>
   <section class="sbox"><h3>音</h3>
@@ -2647,6 +2680,8 @@ document.addEventListener('click',e=>{
   else if(a==='theme'){const t=THEMES.find(x=>x.id===b.dataset.id);if(t){UI.deck=themeIds(t);UI.thOpen=false;UI.bview='deck';saveDeck();render();window.scrollTo(0,0)}}
   else if(a==='recfill'){const fs=[...new Set(UI.deck.map(id=>D[id].f))];if(fs.length){UI.deck=recDeck(fs);saveDeck();render()}}
   else if(a==='clear'){UI.deck=[];saveDeck();render()}
+  else if(a==='jtf'){jtFont=b.dataset.v;try{localStorage.setItem('shiku.jt',jtFont)}catch(e){}applyJF();syncSynth();render()}
+  else if(a==='jbf'){jbFont=b.dataset.v;try{localStorage.setItem('shiku.jb',jbFont)}catch(e){}applyJF();render()}
   else if(a==='numf'){numFont=b.dataset.v;try{localStorage.setItem('shiku.numfont',numFont)}catch(e){}applyNumFont();render()}
   else if(a==='lvl'){UI.lvl=+b.dataset.v;try{localStorage.setItem('shiku.lvl',UI.lvl)}catch(e){}render()}
   else if(a==='list')nav('list');
