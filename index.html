@@ -2048,10 +2048,12 @@ const facOrder=['sei','rou','byo','shi'];
 // カードの絵：札の id → [画像ファイル, 絵の中で見せる位置]。ここに書いた札だけ、絵を札いっぱいに広げた形（全面）で出る。
 // 絵は art フォルダに置く。例）fury:['art/fury.jpg','30% 35%']
 const ART={};
+// 仮の絵：絵がまだない札に、勢力ごとの絵を出す（設定の「仮の絵」で切り替え）
+const TMP_ART={sei:['art/tmp-sei.jpg','32% 30%'],rou:['art/tmp-rou.jpg','30% 28%'],byo:['art/tmp-byo.jpg','50% 55%'],shi:['art/tmp-shi.jpg','50% 40%']};
 function cardHTML(c,cls='',act='sel'){
   if(c.hid&&c.side==='c')return`<button class="card back ${cls}" data-a="${act}" data-u="${c.uid}" aria-label="伏せ札"><div class="cn">伏せ札</div><div class="art"><span>怨</span></div><div class="ft"><span class="pw">${2*(c.age||0)}</span></div>${c.age?`<span class="cr">${c.age}</span>`:''}</button>`;
   if(c.hid)cls+=' hidtrap';if(c.corpse)cls+=' corpse';
-  const d=D[c.id],m=(c.mod||0)+(c.tmp||0)-(c.decay||0),g=d.g&&GR[d.g],ar=ART[c.id];
+  const d=D[c.id],m=(c.mod||0)+(c.tmp||0)-(c.decay||0),g=d.g&&GR[d.g],ar=ART[c.id]||(OPT.tmpart&&c.id!=='symptom'&&TMP_ART[d.f]);
   return`<button class="card f-${d.f} ${ar?'full':''} ${cls} ${c.id==='symptom'?'tok':''} ${d.g==='kin'?'kin':d.g==='gou'?'gou':''}" data-a="${act}" data-u="${c.uid}" aria-label="${esc(d.name)} 支配力${c.base+m}">
   <div class="cn">${esc(d.name)}</div><div class="art">${ar?`<img src="${ar[0]}" alt="" loading="lazy" decoding="async" style="object-position:${ar[1]||'50% 40%'}">`:`<span>${FAC[d.f].k}</span>`}</div>
   <div class="ft"><span class="pw ${c.hid?'dn':m>0?'up':m<0?'dn':''}">${c.hid?2*(c.age||0):c.base+m}</span>${d.kw?`<span class="kw ${d.kw==='年輪'?'mk':''}">${d.kw}</span>`:MARK[c.id]?`<span class="kw mk">${MARK[c.id]}</span>`:''}${KW2[c.id]?`<span class="kw">${KW2[c.id]}</span>`:''}${d.man?'<span class="kw">顕</span>':''}</div>${c.glory?`<span class="glb">栄${c.glory}</span>`:''}
@@ -2244,6 +2246,7 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
    <div class="optr"><div><b>音量</b><div class="m">つまみを離すと確かめの音が鳴る</div></div><div class="volr"><input type="range" id="sndvol" min="0" max="100" step="5" value="${SFX.vol}" aria-label="音量" ${SFX.on?'':'disabled'}><output id="sndvolv">${SFX.vol}</output></div></div>
    <div class="optr"><div><b>BGM</b><div class="m">まだない（作ったらここで入/切・音量を変える）</div></div></div></section>
   <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>tab(UI.lvl===v,'lvl',v,l)).join('')}</div></section>
+  <section class="sbox"><h3>カードの絵</h3><div class="optr"><div><b>仮の絵</b><div class="m">絵がまだないカードに、生・老・病・死それぞれの仮の絵を出す</div></div><div class="tabs">${tab(OPT.tmpart,'opt',1,'表示する',' data-k="tmpart"')}${tab(!OPT.tmpart,'opt',0,'隠す',' data-k="tmpart"')}</div></div></section>
   <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央に「今のまま判定すると」どちらが何点上回るか、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'表示する',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'隠す',` data-k="${k}"`)}</div></div>`).join('')}</section>
   </div>`}
 function HD(k,t,p){return`<span class="hdx"><span class="sig" aria-hidden="true">${k}</span><span><span class="hdt">${t}</span>${p?`<span class="hdp">${p}</span>`:''}</span></span>`}
@@ -2505,7 +2508,7 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
   const special=G.manifest&&(G.aspect==='duelist'||G.aspect==='scorn');
