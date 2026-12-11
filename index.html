@@ -1022,34 +1022,35 @@ html.deco.d-man{--kgl:drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 .5px #d8b46
 /* 顕現：上下に眼と血の帯、眼の左右に多眼の顔、相の箱に菱形の眼の紋 */
 html.deco.d-man .pan-manifest{border:2px solid #7a2216;outline:1px solid #c9a56066;outline-offset:-9px;background:radial-gradient(ellipse at 50% 30%,#2a0a08f2,#0e0605f5 70%);padding-top:12px}
 html.deco.d-man .pan-manifest .mfx{position:relative}
-html.deco.d-man .pan-manifest .mfx::before,html.deco.d-man .pan-manifest .mfx::after{content:"";display:block;width:100%;aspect-ratio:900/68;background:url(art/ui/k-eyeband.png) center/contain no-repeat;filter:var(--kgl)}
+html.deco.d-man .pan-manifest .mfx::before,html.deco.d-man .pan-manifest .mfx::after{content:"";display:block;width:100%;aspect-ratio:900/70;background:url(art/ui/k-eyeband.png) center/contain no-repeat;filter:var(--kgl)}
 html.deco.d-man .pan-manifest .mfx::before{margin:0 0 6px}
 html.deco.d-man .pan-manifest .mfx::after{margin:12px 0 0}
-html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after{content:"";position:absolute;top:calc(12px + 7%);width:clamp(54px,15%,104px);aspect-ratio:200/215;background:url(art/ui/k-face.png) center/contain no-repeat;filter:var(--kgl);pointer-events:none;z-index:1}
+html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after{content:"";position:absolute;top:calc(12px + 7%);width:clamp(54px,15%,104px);aspect-ratio:200/221;background:url(art/ui/k-face.png) center/contain no-repeat;filter:var(--kgl);pointer-events:none;z-index:1}
 html.deco.d-man .pan-manifest::before{left:5%}
 html.deco.d-man .pan-manifest::after{right:5%;transform:scaleX(-1)}
 html.deco.d-man .pan-manifest .asp{position:relative;margin-top:40px;padding-top:34px;border-radius:0;border:1px solid #c9a560aa;box-shadow:inset 0 0 0 4px #120807,inset 0 0 0 5px #c9a56055,0 0 0 1px #000;background:radial-gradient(ellipse at 50% 20%,#5a1510,#150908 72%)}
-html.deco.d-man .pan-manifest .asp::before{content:"";position:absolute;left:50%;top:-34px;width:64px;aspect-ratio:160/156;transform:translateX(-50%);background:url(art/ui/k-diaeye.png) center/contain no-repeat;filter:var(--kgl)}
+html.deco.d-man .pan-manifest .asp::before{content:"";position:absolute;left:50%;top:-34px;width:64px;aspect-ratio:160/166;transform:translateX(-50%);background:url(art/ui/k-diaeye.png) center/contain no-repeat;filter:var(--kgl)}
 /* 決着：共通 */
 html.deco.d-man .pan-fin .fn{position:relative}
 html.deco.d-man .pan-fin .vs>div{border-radius:0}
+html.deco.d-man .pan-fin .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowrap}
 /* 勝ち（華美）：金箔の縁、炎と眼の冠、金箔の札、旗と剣の帯 */
 html.deco.d-man .pan-fin:has(.fn-p){border:12px solid transparent;border-image:url(art/ui/gold.jpg) 40 round;box-shadow:0 0 0 1px #000,0 0 70px #d2ad6277,inset 0 0 0 1px #000,inset 0 0 0 5px #120c0d,inset 0 0 0 6px #c9a56088;padding-top:8px}
-html.deco.d-man .fn-p::before{content:"";display:block;width:min(300px,78%);aspect-ratio:480/157;margin:0 auto -6px;background:url(art/ui/k-flames.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 10px #d2ad6288)}
+html.deco.d-man .fn-p::before{content:"";display:block;width:min(300px,78%);aspect-ratio:480/188;margin:0 auto -6px;background:url(art/ui/k-flames.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 10px #d2ad6288)}
 html.deco.d-man .fn-p .vs>div{background:var(--dk-leaf) center/380px auto;border:2px solid var(--dk-line);box-shadow:inset 0 0 0 1px #fff4,inset 0 0 16px #5a360e88;color:#4a2410}
 html.deco.d-man .fn-p .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowrap;color:var(--dk-ink);text-shadow:0 1px 0 #fff6}
-html.deco.d-man .fn-p::after{content:"";display:block;width:100%;aspect-ratio:900/115;margin-top:14px;background:url(art/ui/k-raven.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 1px #f0d38a)}
+html.deco.d-man .fn-p::after{content:"";display:block;width:100%;aspect-ratio:900/117;margin-top:14px;background:url(art/ui/k-raven.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 1px #f0d38a)}
 /* 負け（残酷）：黒ずんだ血の縁、上から垂れる血、短剣の刺さった眼、荊の腕の帯 */
 html.deco.d-man .pan-fin:has(.fn-c){border:2px solid #4a0905;box-shadow:0 0 0 1px #000,0 0 80px #5a0a0699,inset 0 0 90px #2a0000;background:radial-gradient(ellipse at 50% 25%,#1e0605f2,#080303f8 75%);padding-top:0}
-html.deco.d-man .fn-c::before{content:"";display:block;width:100%;aspect-ratio:480/150;margin:0 0 -18px;background:url(art/ui/k-drips.png) center top/contain no-repeat;filter:drop-shadow(0 0 1px #a8382acc)}
-html.deco.d-man .fn-c .mf1::before,html.deco.d-man .fn-c .mf1::after{content:"";position:absolute;top:calc(14px + 22%);width:clamp(56px,16%,100px);aspect-ratio:220/210;background:url(art/ui/k-dagger.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a);pointer-events:none}
+html.deco.d-man .fn-c::before{content:"";display:block;width:100%;aspect-ratio:480/151;margin:0 0 -18px;background:url(art/ui/k-drips.png) center top/contain no-repeat;filter:drop-shadow(0 0 1px #a8382acc)}
+html.deco.d-man .fn-c .mf1::before,html.deco.d-man .fn-c .mf1::after{content:"";position:absolute;top:calc(14px + 22%);width:clamp(56px,16%,100px);aspect-ratio:220/216;background:url(art/ui/k-dagger.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a);pointer-events:none}
 html.deco.d-man .fn-c .mf1::before{left:2%}html.deco.d-man .fn-c .mf1::after{right:2%;transform:scaleX(-1)}
 html.deco.d-man .fn-c>.eye{position:relative;z-index:1}
 html.deco.d-man .fn-c .vs>div{background:#0a0505;border:1px solid #6a140c;box-shadow:inset 0 0 0 3px #0a0505,inset 0 0 0 4px #5a0f0a,inset 0 -18px 30px #3a0503aa}
 html.deco.d-man .fn-c .vs b{color:#e8c7b5;text-shadow:0 0 10px #8a140c}
-html.deco.d-man .pan-fin .fn-c::after{content:"";display:block;width:100%;aspect-ratio:900/96;margin-top:14px;background:url(art/ui/k-thorn.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a)}
+html.deco.d-man .pan-fin .fn-c::after{content:"";display:block;width:100%;aspect-ratio:900/99;margin-top:14px;background:url(art/ui/k-thorn.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a)}
 /* 引き分け：鎖の帯だけ */
-html.deco.d-man .fn-t::after{content:"";display:block;width:100%;aspect-ratio:900/37;margin-top:14px;background:url(art/ui/k-chain.png) center/contain no-repeat;filter:var(--kgl)}
+html.deco.d-man .fn-t::after{content:"";display:block;width:100%;aspect-ratio:900/38;margin-top:14px;background:url(art/ui/k-chain.png) center/contain no-repeat;filter:var(--kgl)}
 @media (max-width:600px){html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after{width:46px;top:calc(12px + 4%)}html.deco.d-man .fn-c .mf1::before,html.deco.d-man .fn-c .mf1::after{width:48px}}
 @media (max-height:500px) and (orientation:landscape){html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after,html.deco.d-man .fn-p::after,html.deco.d-man .pan-fin .fn-c::after{display:none}html.deco.d-man .fn-p::before,html.deco.d-man .fn-c::before{max-height:60px;width:200px;margin-inline:auto}}
 </style>
@@ -1059,12 +1060,12 @@ html.deco.d-man .fn-t::after{content:"";display:block;width:100%;aspect-ratio:90
 html.deco.d-title .tscr .thd{position:relative;flex-direction:column;align-items:center;text-align:center}
 html.deco.d-title .tscr .thd>div{width:100%;display:flex;flex-direction:column;align-items:center}
 html.deco.d-title .tscr .thd .sndb{position:absolute;right:0;top:0;z-index:2}
-html.deco.d-title .tscr h1{width:min(620px,100%);aspect-ratio:760/363;display:flex;align-items:center;justify-content:center;padding:7.6% 12% 0;background:url(art/ui/k-dwide.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 18px #6a1a1066);font-size:clamp(30px,9.4vw,60px);letter-spacing:.08em;white-space:nowrap;color:#f3dca6;
+html.deco.d-title .tscr h1{width:min(620px,100%);aspect-ratio:760/342;display:flex;align-items:center;justify-content:center;padding:7.6% 12% 0;background:url(art/ui/k-dwide.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 18px #6a1a1066);font-size:clamp(30px,9.4vw,60px);letter-spacing:.08em;white-space:nowrap;color:#f3dca6;
  background-clip:border-box}
 html.deco.d-title .tscr h1{text-shadow:0 0 1px #000,0 2px 0 #3a1a08,0 0 14px #c9a56088}
 html.deco.d-title .tscr .thd .sub{margin-top:4px;letter-spacing:.12em}
 html.deco.d-title .tscr .menu3{gap:10px}
-html.deco.d-title .tscr .menu3::after{content:"";width:min(420px,96%);aspect-ratio:900/37;margin-top:8px;background:url(art/ui/k-chain.png) center/contain no-repeat;filter:var(--kgl,drop-shadow(0 0 1px #d8b46a))}
+html.deco.d-title .tscr .menu3::after{content:"";width:min(420px,96%);aspect-ratio:900/38;margin-top:8px;background:url(art/ui/k-chain.png) center/contain no-repeat;filter:var(--kgl,drop-shadow(0 0 1px #d8b46a))}
 html.deco.d-title .tscr .menu3 .btn{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;justify-items:start;text-align:left;padding:8px 18px 8px 12px;min-height:74px}
 html.deco.d-title .tscr .menu3 .btn:not(.glow){background:#0e0907;border:1px solid #c9a56088;box-shadow:inset 0 0 0 3px #0e0907,inset 0 0 0 4px #c9a56040}
 html.deco.d-title .tscr .menu3 .btn:not(.glow):hover{background:#1a110c}
@@ -1077,6 +1078,12 @@ html.deco.d-title .tscr .menu3 [data-a=resume]::before{background-image:url(art/
 html.deco.d-title .tscr .menu3 .btn>span{font-size:22px}
 html.deco.d-title .tscr .menu3 .btn small{font-size:12.5px}
 @media (max-width:600px){html.deco.d-title .tscr .thd .sndb{position:static;margin-top:6px}html.deco.d-title .tscr .menu3 .btn{grid-template-columns:44px 1fr;column-gap:10px}html.deco.d-title .tscr .menu3 .btn::before{width:44px}html.deco.d-title .tscr .menu3 .btn>span{font-size:19px}}
+</style>
+<style id="center-fix">
+/* 字間（letter-spacing）を広げた文字は、最後の字のうしろにも隙間が付き、中心が左へずれる。
+   同じ幅を行頭（text-indent）にも入れて、真ん中にそろえる。 */
+.mf1{text-indent:.2em}.mf2{text-indent:.1em}.op1{text-indent:.3em}.op2{text-indent:.08em}
+.fxb .st{text-indent:.15em}.intro h1{text-indent:.04em}html.deco.d-title .tscr h1{text-indent:.08em}html.deco.d-title .tscr .thd .sub{text-indent:.12em}
 </style>
 <style id="deco-fac">
 /* ===== 勢力の印と札の面：色のにじみ（光のぼかし・明るいにじみ）を抑え、勢力ごとの「手」の紋で見分ける =====
