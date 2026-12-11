@@ -1014,6 +1014,70 @@ html.deco.d-book :is(.pan-rules,.term.hi) :is(h2,h3,b){color:#7a140c;text-shadow
 html.deco.d-book :is(.pan-rules,.term.hi) :is(.note,.m,p,li){color:#2a1608}
 html.deco.d-book .term.hi .tagb{color:#ecdcb3}
 </style>
+<style id="deco-man">
+/* ===== 画面の飾り：顕現と決着（装飾のときだけ） =====
+   絵は art/ui/k-*.png（送られた帯・額縁・紋の絵から、背景を透かして切り出したもの）。
+   黒い絵は暗い画面に沈むので、金の細い縁取り（--kgl）を付けて見せる。 */
+html.deco.d-man{--kgl:drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 .5px #d8b46a)}
+/* 顕現：上下に眼と血の帯、眼の左右に多眼の顔、相の箱に菱形の眼の紋 */
+html.deco.d-man .pan-manifest{border:2px solid #7a2216;outline:1px solid #c9a56066;outline-offset:-9px;background:radial-gradient(ellipse at 50% 30%,#2a0a08f2,#0e0605f5 70%);padding-top:12px}
+html.deco.d-man .pan-manifest .mfx{position:relative}
+html.deco.d-man .pan-manifest .mfx::before,html.deco.d-man .pan-manifest .mfx::after{content:"";display:block;width:100%;aspect-ratio:900/68;background:url(art/ui/k-eyeband.png) center/contain no-repeat;filter:var(--kgl)}
+html.deco.d-man .pan-manifest .mfx::before{margin:0 0 6px}
+html.deco.d-man .pan-manifest .mfx::after{margin:12px 0 0}
+html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after{content:"";position:absolute;top:calc(12px + 7%);width:clamp(54px,15%,104px);aspect-ratio:200/215;background:url(art/ui/k-face.png) center/contain no-repeat;filter:var(--kgl);pointer-events:none;z-index:1}
+html.deco.d-man .pan-manifest::before{left:5%}
+html.deco.d-man .pan-manifest::after{right:5%;transform:scaleX(-1)}
+html.deco.d-man .pan-manifest .asp{position:relative;margin-top:40px;padding-top:34px;border-radius:0;border:1px solid #c9a560aa;box-shadow:inset 0 0 0 4px #120807,inset 0 0 0 5px #c9a56055,0 0 0 1px #000;background:radial-gradient(ellipse at 50% 20%,#5a1510,#150908 72%)}
+html.deco.d-man .pan-manifest .asp::before{content:"";position:absolute;left:50%;top:-34px;width:64px;aspect-ratio:160/156;transform:translateX(-50%);background:url(art/ui/k-diaeye.png) center/contain no-repeat;filter:var(--kgl)}
+/* 決着：共通 */
+html.deco.d-man .pan-fin .fn{position:relative}
+html.deco.d-man .pan-fin .vs>div{border-radius:0}
+/* 勝ち（華美）：金箔の縁、炎と眼の冠、金箔の札、旗と剣の帯 */
+html.deco.d-man .pan-fin:has(.fn-p){border:12px solid transparent;border-image:url(art/ui/gold.jpg) 40 round;box-shadow:0 0 0 1px #000,0 0 70px #d2ad6277,inset 0 0 0 1px #000,inset 0 0 0 5px #120c0d,inset 0 0 0 6px #c9a56088;padding-top:8px}
+html.deco.d-man .fn-p::before{content:"";display:block;width:min(300px,78%);aspect-ratio:480/157;margin:0 auto -6px;background:url(art/ui/k-flames.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 10px #d2ad6288)}
+html.deco.d-man .fn-p .vs>div{background:var(--dk-leaf) center/380px auto;border:2px solid var(--dk-line);box-shadow:inset 0 0 0 1px #fff4,inset 0 0 16px #5a360e88;color:#4a2410}
+html.deco.d-man .fn-p .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowrap;color:var(--dk-ink);text-shadow:0 1px 0 #fff6}
+html.deco.d-man .fn-p::after{content:"";display:block;width:100%;aspect-ratio:900/115;margin-top:14px;background:url(art/ui/k-raven.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 1px #f0d38a)}
+/* 負け（残酷）：黒ずんだ血の縁、上から垂れる血、短剣の刺さった眼、荊の腕の帯 */
+html.deco.d-man .pan-fin:has(.fn-c){border:2px solid #4a0905;box-shadow:0 0 0 1px #000,0 0 80px #5a0a0699,inset 0 0 90px #2a0000;background:radial-gradient(ellipse at 50% 25%,#1e0605f2,#080303f8 75%);padding-top:0}
+html.deco.d-man .fn-c::before{content:"";display:block;width:100%;aspect-ratio:480/150;margin:0 0 -18px;background:url(art/ui/k-drips.png) center top/contain no-repeat;filter:drop-shadow(0 0 1px #a8382acc)}
+html.deco.d-man .fn-c .mf1::before,html.deco.d-man .fn-c .mf1::after{content:"";position:absolute;top:calc(14px + 22%);width:clamp(56px,16%,100px);aspect-ratio:220/210;background:url(art/ui/k-dagger.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a);pointer-events:none}
+html.deco.d-man .fn-c .mf1::before{left:2%}html.deco.d-man .fn-c .mf1::after{right:2%;transform:scaleX(-1)}
+html.deco.d-man .fn-c>.eye{position:relative;z-index:1}
+html.deco.d-man .fn-c .vs>div{background:#0a0505;border:1px solid #6a140c;box-shadow:inset 0 0 0 3px #0a0505,inset 0 0 0 4px #5a0f0a,inset 0 -18px 30px #3a0503aa}
+html.deco.d-man .fn-c .vs b{color:#e8c7b5;text-shadow:0 0 10px #8a140c}
+html.deco.d-man .pan-fin .fn-c::after{content:"";display:block;width:100%;aspect-ratio:900/96;margin-top:14px;background:url(art/ui/k-thorn.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a)}
+/* 引き分け：鎖の帯だけ */
+html.deco.d-man .fn-t::after{content:"";display:block;width:100%;aspect-ratio:900/37;margin-top:14px;background:url(art/ui/k-chain.png) center/contain no-repeat;filter:var(--kgl)}
+@media (max-width:600px){html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after{width:46px;top:calc(12px + 4%)}html.deco.d-man .fn-c .mf1::before,html.deco.d-man .fn-c .mf1::after{width:48px}}
+@media (max-height:500px) and (orientation:landscape){html.deco.d-man .pan-manifest::before,html.deco.d-man .pan-manifest::after,html.deco.d-man .fn-p::after,html.deco.d-man .pan-fin .fn-c::after{display:none}html.deco.d-man .fn-p::before,html.deco.d-man .fn-c::before{max-height:60px;width:200px;margin-inline:auto}}
+</style>
+<style id="deco-title">
+/* ===== 画面の飾り：タイトル（装飾のときだけ） =====
+   題字を、剣と手と眼の黒い額（k-dwide）に入れる。メニューの3つには紋を付け、黒い板に金の二重線。 */
+html.deco.d-title .tscr .thd{position:relative;flex-direction:column;align-items:center;text-align:center}
+html.deco.d-title .tscr .thd>div{width:100%;display:flex;flex-direction:column;align-items:center}
+html.deco.d-title .tscr .thd .sndb{position:absolute;right:0;top:0;z-index:2}
+html.deco.d-title .tscr h1{width:min(620px,100%);aspect-ratio:760/363;display:flex;align-items:center;justify-content:center;padding:7.6% 12% 0;background:url(art/ui/k-dwide.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 18px #6a1a1066);font-size:clamp(30px,9.4vw,60px);letter-spacing:.08em;white-space:nowrap;color:#f3dca6;
+ background-clip:border-box}
+html.deco.d-title .tscr h1{text-shadow:0 0 1px #000,0 2px 0 #3a1a08,0 0 14px #c9a56088}
+html.deco.d-title .tscr .thd .sub{margin-top:4px;letter-spacing:.12em}
+html.deco.d-title .tscr .menu3{gap:10px}
+html.deco.d-title .tscr .menu3::after{content:"";width:min(420px,96%);aspect-ratio:900/37;margin-top:8px;background:url(art/ui/k-chain.png) center/contain no-repeat;filter:var(--kgl,drop-shadow(0 0 1px #d8b46a))}
+html.deco.d-title .tscr .menu3 .btn{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;justify-items:start;text-align:left;padding:8px 18px 8px 12px;min-height:74px}
+html.deco.d-title .tscr .menu3 .btn:not(.glow){background:#0e0907;border:1px solid #c9a56088;box-shadow:inset 0 0 0 3px #0e0907,inset 0 0 0 4px #c9a56040}
+html.deco.d-title .tscr .menu3 .btn:not(.glow):hover{background:#1a110c}
+html.deco.d-title .tscr .menu3 .btn::before{content:"";grid-row:1/3;width:54px;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 .5px #d8b46a)}
+html.deco.d-title .tscr .menu3 .btn.glow::before{filter:drop-shadow(0 0 1px #fff6)}
+html.deco.d-title .tscr .menu3 [data-s=setup]::before{background-image:url(art/ui/k-heart.png)}
+html.deco.d-title .tscr .menu3 [data-s=army]::before{background-image:url(art/ui/k-helm.png)}
+html.deco.d-title .tscr .menu3 [data-s=records]::before{background-image:url(art/ui/k-shield3.png)}
+html.deco.d-title .tscr .menu3 [data-a=resume]::before{background-image:url(art/ui/k-hood.png)}
+html.deco.d-title .tscr .menu3 .btn>span{font-size:22px}
+html.deco.d-title .tscr .menu3 .btn small{font-size:12.5px}
+@media (max-width:600px){html.deco.d-title .tscr .thd .sndb{position:static;margin-top:6px}html.deco.d-title .tscr .menu3 .btn{grid-template-columns:44px 1fr;column-gap:10px}html.deco.d-title .tscr .menu3 .btn::before{width:44px}html.deco.d-title .tscr .menu3 .btn>span{font-size:19px}}
+</style>
 <style id="deco-fac">
 /* ===== 勢力の印と札の面：色のにじみ（光のぼかし・明るいにじみ）を抑え、勢力ごとの「手」の紋で見分ける =====
    紋は、送られた「手」の絵（2枚目の16の手）から、印の付いたものを使う。黒い影の形だけを抜き出し（art/ui/fac-*.png）、勢力の色で塗る。
@@ -2419,15 +2483,13 @@ function toast(c,sub){if(!c)return;let t=document.getElementById('tst');if(!t){t
 function title(){
   const sv=svRead(SV_CUR,null),canResume=sv&&sv.G&&!sv.G.over;
   return`<div class="intro tscr"><div class="thd"><div><h1>四苦の祭壇</h1><div class="sub">試作版 ― 悪神の寵愛を奪い合う二人の司祭</div></div><button class="btn ghost sndb" data-a="nav" data-s="settings">設定</button></div>
-  <p>生・老・病・死の苦しみを祭壇に捧げ、支配力で相手を上回れ。勝った者は、両者が捧げたすべてを己の供物として悪神に差し出せる。悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。</p>
   <div class="startbox menu3">
    ${canResume?`<button class="btn mbtn" data-a="resume"><span>続きから</span><small>${esc(sv.label||'')}</small></button>`:''}
    <button class="btn glow" data-a="goto" data-s="setup"><span>悪神に捧げる</span><small>デッキと相手を選んで儀式を始める</small></button>
    <button class="btn mbtn" data-a="goto" data-s="army"><span>軍勢を組織する</span><small>デッキを組む・保存する（${UI.decks.length}/5）</small></button>
    <button class="btn mbtn" data-a="goto" data-s="records"><span>記録を見る</span><small>試合の記録・保存した試合とデッキ</small></button>
   </div>
-  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div>
-  <p class="note">デッキは40枚。同じカードは俗3枚・業2枚まで、禁忌は1枚ずつ・合計3枚まで。カード中央の枠は、あとであなたのイラストに置き換える場所。数値はすべて仮のもの。</p></div>`;
+  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div></div>`;
 }
 // ===== デッキの保存・テーマから組む =====
 const BASE_TH={sei:'carnival',rou:'rings',byo:'plague',shi:'death'};
@@ -2670,10 +2732,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える']];
+const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
@@ -2737,8 +2799,9 @@ function board(){
   <div class="hand g-hand">${UI.review?reviewPanel():`${dyBar()}${promptDet()}<div class="hrow">${sortHand(S.p.hand).map(c=>pvCard(c)).join('')}</div>`}</div></div>${dmodal()}${pileModal()}`;
 }
 const RULES=`<div class="rules"><h2>遊び方</h2>
+<h3>この世界</h3><p>あなたは悪神に仕える司祭のひとり。もうひとりの司祭と同じ祭壇に向かい、生・老・病・死の四つの苦しみを札として捧げ合う。祭壇の上で支配力の大きい側が、その儀式の勝者になる。</p><p>勝った司祭は、両者が捧げたすべてを己の供物として悪神に差し出せる。供物が差し出されるたびに、悪神の寵愛の天秤はその司祭の側へ傾き、悪神の腹は満ちていく。</p><p>悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。悪神は祭壇の上に姿を現し、この儀式でだけ働く【顕現】の効果が目を覚ます。顕現の儀が終わったとき、天秤が傾いている側の司祭が寵愛を得て、もう一方は最後の供物として喰われる。</p>
 <h3>目的</h3><p>悪神の寵愛を自分の側へ引き寄せる。最後の儀式が終わったとき、寵愛の天秤が傾いている側の勝ち。</p>
-<h3>デッキ</h3><p>40枚。1〜4勢力を自由に混ぜられる。同じカードは俗3枚・業2枚まで。禁忌は1枚ずつ、合計3枚まで。</p>
+<h3>デッキ</h3><p>40枚。1〜4勢力を自由に混ぜられる。同じカードは俗3枚・業2枚まで。禁忌は1枚ずつ、合計3枚まで。</p><p class="note">試作版のため、カードの数値はすべて仮のもの。カード中央の枠は、あとで描いた絵に置き換える場所。</p>
 <h3>儀式の流れ</h3><ul><li>手札が7枚になるまで山札から引く。</li><li>お互いに1枚ずつ同時に出す。これを5回くり返す。</li><li>5回目のあと、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>ぶん天秤を自分側へ引き寄せる。</li><li>同点なら供物は次の儀式に持ち越される。</li></ul>
 <h3>亞神</h3><p>司祭がいる状態で儀式が始まると、最初の献納の前に亞神を呼ぶかどうか選べる。呼べるのは今の司祭と同じ組み合わせの亞神で、1試合に1回だけ。呼ぶと山札から2枚引き、亞神は豪華な枠で祭壇の左端に降臨する。支配力は0で、亞神以外の影響を受けない。呼んだ儀式が終わると去る（現れるときも去るときも、カードの効果には関わらない）。呼んだことは相手にも分かる。</p>
 <h3>果てしない祀戰</h3><p>始める前に「果てしない祀戰」を選ぶと、顕現の儀は来ず、儀式がくり返される。5回の儀式ごとに、両者のトラッシュと除外がすべて山札に戻って切り直される（仕切り直し）。カードの効果やコンボ、デッキの動きを何度も試すための形式。儀式の判定のあとに「ここで決着」を押すと、その時点の天秤で勝敗が決まる。</p>
@@ -2909,7 +2972,14 @@ const EYE=(id,ring,extra='')=>`<svg class="eye${ring?' rg':''}" viewBox="${ring?
 const SEYE='url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#17100b" stroke="#000" stroke-width="12"/><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#17100b" stroke="#c9a560" stroke-width="3"/><path d="M18 55 Q100 -10 182 55" fill="none" stroke="#c9a560" stroke-width="5" stroke-dasharray="1.5 5"/><path d="M18 55 Q100 120 182 55" fill="none" stroke="#c9a560" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 8"/><path d="M30 55 Q100 4 170 55 Q100 106 30 55Z" fill="#241c16" stroke="#c9a560" stroke-width="1.6"/><circle cx="100" cy="55" r="27" fill="#8a1a14" stroke="#050203" stroke-width="2.5"/><path d="M100 30 Q107 55 100 80 Q93 55 100 30Z" fill="#050203"/></svg>`)+'")';
 document.documentElement.style.setProperty('--seye-s',SEYE);document.documentElement.style.setProperty('--backimg','url(art/back-eye.jpg)');
 function eyeSwarm(){const W=innerWidth,H=innerHeight,cell=Math.max(72,Math.sqrt(W*H/70)),dy=cell*.7,rows=Math.ceil(H/dy)+1,cols=Math.ceil(W/cell)+1;let h='';
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const s=cell*(1.3+Math.random()*.8),x=(c+(r%2)*.5)*cell+(Math.random()-.5)*cell*.4,y=r*dy+(Math.random()-.5)*dy*.4,
+  const cls=document.documentElement.classList,sep=cls.contains('deco')&&cls.contains('d-man');
+  if(sep){// 装飾：眼どうし・最初からある眼に重ねない（大きい眼から順に、空いている所へ置く）
+    const B=[],dv=document.querySelector('.dveye');if(dv)dv.querySelectorAll('.eye,p').forEach(e=>{const r=e.getBoundingClientRect();if(r.width)B.push({x:r.left+r.width/2,y:r.top+r.height/2,w:r.width*.86,h:r.height*.9,e:1})});
+    const hit=(x,y,w,hh)=>B.some(b=>{const dx=(x-b.x)/((w+b.w)/2+6),dyy=(y-b.y)/((hh+b.h)/2+6);return b.e?Math.abs(dx)<1&&Math.abs(dyy)<1:dx*dx+dyy*dyy<1});
+    const big=cell*1.6;for(let k=0,n=0;k<2600&&n<90;k++){const s=big*(1-Math.min(.62,k/2200))*(.85+Math.random()*.3),hh=s*.55,x=Math.random()*(W+s*.6)-s*.3,y=Math.random()*(H+hh*.6)-hh*.3;
+      if(hit(x,y,s,hh))continue;B.push({x,y,w:s,h:hh});n++;const d=(.9+2.4*Math.sqrt(Math.random())).toFixed(2),rot=Math.round((Math.random()-.5)*10);
+      h+=`<i class="se" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${s.toFixed(0)}px;height:${hh.toFixed(0)}px;--d:${d}s;--r:${rot}deg;z-index:${Math.round(d*100)}"></i>`}}
+  else for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const s=cell*(1.3+Math.random()*.8),x=(c+(r%2)*.5)*cell+(Math.random()-.5)*cell*.4,y=r*dy+(Math.random()-.5)*dy*.4,
     d=(.9+2.4*Math.sqrt(Math.random())).toFixed(2),rot=Math.round((Math.random()-.5)*30);
     h+=`<i class="se" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${s.toFixed(0)}px;height:${(s*.55).toFixed(0)}px;--d:${d}s;--r:${rot}deg;z-index:${Math.round(d*100)}"></i>`}
   const box=document.createElement('div');box.className='eswarm';box.style.setProperty('--seye',SEYE);box.innerHTML=h;document.body.appendChild(box);setTimeout(()=>box.remove(),9000)}
