@@ -606,7 +606,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .thb b{font-size:15px}.thb span{font-size:12px;opacity:.75;line-height:1.4}.thb.on{border-color:#d4a24a;box-shadow:0 0 0 1px #d4a24a inset;background:#2a1a14}
 .bhead{position:sticky;top:0;z-index:5;background:#120c0dee;padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 /* ===== オープニング ===== */
-#opening{position:fixed;inset:0;z-index:200;background:#000;overflow:hidden;color:#e9dcc2;cursor:pointer;transition:opacity .8s}
+#opening{position:fixed;inset:0;z-index:200;touch-action:manipulation;-webkit-user-select:none;user-select:none;background:#000;overflow:hidden;color:#e9dcc2;cursor:pointer;transition:opacity .8s}
 #opening.out{opacity:0;pointer-events:none}
 .opgate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;transition:opacity .6s;cursor:default}
 .opgate.gone{opacity:0;pointer-events:none}
@@ -638,6 +638,8 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .k-evil .opimg{animation:opevil var(--d) ease-out forwards}
 @keyframes opevil{from{transform:scale(1.3);filter:brightness(.5) saturate(.6)}to{transform:scale(1);filter:brightness(1) saturate(1.1)}}
 .k-reveal .opimg{animation:opreveal var(--d) cubic-bezier(.3,0,.2,1) forwards}
+.k-zin .opimg{animation:opzin var(--d) ease-out forwards}
+@keyframes opzin{from{transform:scale(1)}to{transform:scale(1.14)}}
 @keyframes opreveal{from{transform:scale(2.9)}to{transform:scale(1)}}
 .k-band{background:#0a0705}
 .k-band .opimg{inset:auto;top:12%;left:0;width:auto;height:min(46vh,62vw);object-fit:contain;max-width:none;animation:opband var(--d) linear forwards}
@@ -2865,6 +2867,10 @@ const GALLERY=[
   {sec:'オープニングの絵',src:'art/op/op6.jpg',name:'邪悪な大伽藍',note:'悪神の目の下の争い'},
   {sec:'オープニングの絵',src:'art/op/op7.jpg',name:'人々の求めるもの',note:'茨の剣を掲げる者'},
   {sec:'オープニングの絵',src:'art/op/op8.jpg',name:'歪み捻じ曲がった末裔',note:'祈る者から、多くの腕と眼を持つ異形へ'},
+  {sec:'オープニングの絵',src:'art/op/op9.jpg',name:'腐臭を吐く大地',note:'煙を吐く巨大な煙突と、丘に立つ旗持ち'},
+  {sec:'オープニングの絵',src:'art/op/op10.jpg',name:'熱烈なる信仰者',note:'心臓を掲げ、腕を広げる青い身体'},
+  {sec:'オープニングの絵',src:'art/op/op11.jpg',name:'奉仕を競い合う者たち',note:'槍を交える光輪の二人と騎士'},
+  {sec:'オープニングの絵',src:'art/op/op12.jpg',name:'悪神の眷属',note:'祭壇に立つ多くの腕と眼を持つ者'},
 ];
 function galleryItems(){
   const cards=Object.keys(ART).filter(id=>D[id]).map(id=>({sec:'カードの絵',src:ART[id][0],name:D[id].name,note:FAC[D[id].f].k+'の札'}));
@@ -3598,17 +3604,22 @@ document.addEventListener('click',e=>{
 // ===== オープニング（毎回、タイトルの前に出る。始まったあとは画面に触れるとタイトルへ飛ぶ） =====
 // 場面ごとに、絵（img）・絵の動かし方（k）・文（t）を書く。文は1つずつ浮かび上がり、読み終わる頃に次の文へ替わる。
 // 文の代わりに {big:'文字'} と書くと、画面いっぱいに判子のように打ちつける（『悪神』）。
+// m：曲の番号（もとの場面の番号）。c:1 は前の場面の続き（曲を変えない）
 const OPS=[
- {img:'art/op/op1.jpg',k:'planet',t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない／星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
- {img:'art/op/op2.jpg',k:'panx',t:['かつて赫赫たる銀河文明の老廃物として／産まれる億万の罪状に触れた哀れな囚人を集め、拘束し、拷問する収監惑星であり、廃棄惑星だったその星は、人類の星間文明の衰退とともに／荒廃したまま捨て置かれた。','人々は支配者の残した／機械的で自動的な惑星の働きによる／苛烈な支配と無益な労苦の果てに、あらゆる艱難辛苦の中で／ただ呻き生きるしかなかった。']},
- {img:'art/op/op3.jpg',k:'up',t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。','しかし数十年、数百年、数千年を超えても汚濁に塗れたまま／生きざるを得なかった哀れな人々の絶叫は、星の大地を恥辱と怨嗟で幾重にも塗り固め、やがてその絶望は宇宙に腐臭を漂わせ始める。']},
- {img:'art/op/op4.jpg',k:'dawn',t:['そしてついに、彼らが待ち望んだ時が来た。','その深い絶望、耐え難い無残の濁りが、紛れもなく宇宙を支配する法則の実体、形而上の存在者、別次元の来訪者、「神」の招来の時が訪れたのだ。','もはや惑星を覆い尽くした惨憺たる運命への諦念、無力に支配されていた人々は歓喜に沸き、神の支配を喜んで受け入れた。神の齎すであろう救いの慈悲を待ち望んで。']},
- {img:'art/op/op5.jpg',k:'evil',t:['しかし、その惑星の腐臭により集まったのは、救済を齎す秩序の源ではなく、その腐臭を愛し、苦痛を味わい、あらゆる艱難辛苦によって満足を覚える／紛うことなき',{big:'『悪神』'},'であったのだ。']},
- {img:'art/op/op1.jpg',k:'reveal',t:['悪神による惑星の支配が／さらに遥かな期間を越え続いた。','かつて銀河の汚濁を集めたその惑星は／今では人類の文明で最も多様な生と／闊達な文明となった。']},
- {img:'art/op/op8.jpg',k:'band',t:['かつての囚人惑星は、悪神の歓心を買うために／あらゆる苦しみをお互いに暴露し合う、邪悪に残酷に歪み捻じ曲がった／人類の末裔が栄える、悪神の熱烈なる信仰者の溢れる星となった。']},
- {k:'fac',t:['人々は、己の抱える生老病死の苦痛を体現した／数百億の信仰組織に集い、果てない渇望の果てに神の顕現の場を祀り、司祭と祭壇の壮大な／快楽と退廃と衰亡と殺戮の葬祭に猛り狂う。','その儀式の果てに、悪神が顕現する時、惑星の輝きは／人類の墓標となった億万の星々を照らす／穢れ切った邪悪の灯火となり、星々の邪悪な爛漫の中枢となった／崇高な輝きを誇らしげに掲げるのだ。']},
- {img:'art/op/op6.jpg',k:'panx',t:['かつての人類星間文明のなれ果てとなった／様々な文化と文明の亡骸から拾い上げられた、歪み混じり合った邪悪な大伽藍を、種々の信仰者が様々に練り上げた儀式の為の造形、情熱、悪意、陰謀、虐殺の罠たち。','かつて諦念と絶望の海の中を／ただ浮遊するような姿はもはやない。','惑星の住人は熱烈な信仰に突き動かされて／偉大な存在への奉仕を競い合う。']},
- {img:'art/op/op7.jpg',k:'up',t:['人々の求めるものは一つ。','崇拝の究極的な高み、悪神の眷属として再臨して、宇宙の歪みの極点となった／この惑星の惨めな苦しみから抜け出して、悪神の側仕えとして苦痛を吸い上げ、その腐臭と奇怪な味わいの中に恍惚として／無限の異次元存在と成り果てることである…。']},
+ {img:'art/op/op1.jpg',k:'planet',m:0,t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない／星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
+ {img:'art/op/op2.jpg',k:'panx',m:1,t:['かつて赫赫たる銀河文明の老廃物として／産まれる億万の罪状に触れた哀れな囚人を集め、拘束し、拷問する収監惑星であり、廃棄惑星だったその星は、人類の星間文明の衰退とともに／荒廃したまま捨て置かれた。','人々は支配者の残した／機械的で自動的な惑星の働きによる／苛烈な支配と無益な労苦の果てに、あらゆる艱難辛苦の中で／ただ呻き生きるしかなかった。']},
+ {img:'art/op/op3.jpg',k:'up',m:2,t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。']},
+ {img:'art/op/op9.jpg',k:'panx',m:2,c:1,t:['しかし数十年、数百年、数千年を超えても汚濁に塗れたまま／生きざるを得なかった哀れな人々の絶叫は、星の大地を恥辱と怨嗟で幾重にも塗り固め、やがてその絶望は宇宙に腐臭を漂わせ始める。']},
+ {img:'art/op/op4.jpg',k:'dawn',m:3,t:['そしてついに、彼らが待ち望んだ時が来た。','その深い絶望、耐え難い無残の濁りが、紛れもなく宇宙を支配する法則の実体、形而上の存在者、別次元の来訪者、「神」の招来の時が訪れたのだ。','もはや惑星を覆い尽くした惨憺たる運命への諦念、無力に支配されていた人々は歓喜に沸き、神の支配を喜んで受け入れた。神の齎すであろう救いの慈悲を待ち望んで。']},
+ {img:'art/op/op5.jpg',k:'evil',m:4,t:['しかし、その惑星の腐臭により集まったのは、救済を齎す秩序の源ではなく、その腐臭を愛し、苦痛を味わい、あらゆる艱難辛苦によって満足を覚える／紛うことなき',{big:'『悪神』'},'であったのだ。']},
+ {img:'art/op/op1.jpg',k:'reveal',m:5,t:['悪神による惑星の支配が／さらに遥かな期間を越え続いた。','かつて銀河の汚濁を集めたその惑星は／今では人類の文明で最も多様な生と／闊達な文明となった。']},
+ {img:'art/op/op8.jpg',k:'band',m:6,t:['かつての囚人惑星は、悪神の歓心を買うために／あらゆる苦しみをお互いに暴露し合う、邪悪に残酷に歪み捻じ曲がった／人類の末裔が栄える、']},
+ {img:'art/op/op10.jpg',k:'zin',m:6,c:1,t:['悪神の熱烈なる信仰者の溢れる星となった。']},
+ {k:'fac',m:7,t:['人々は、己の抱える生老病死の苦痛を体現した／数百億の信仰組織に集い、果てない渇望の果てに神の顕現の場を祀り、司祭と祭壇の壮大な／快楽と退廃と衰亡と殺戮の葬祭に猛り狂う。','その儀式の果てに、悪神が顕現する時、惑星の輝きは／人類の墓標となった億万の星々を照らす／穢れ切った邪悪の灯火となり、星々の邪悪な爛漫の中枢となった／崇高な輝きを誇らしげに掲げるのだ。']},
+ {img:'art/op/op6.jpg',k:'panx',m:8,t:['かつての人類星間文明のなれ果てとなった／様々な文化と文明の亡骸から拾い上げられた、歪み混じり合った邪悪な大伽藍を、種々の信仰者が様々に練り上げた儀式の為の造形、情熱、悪意、陰謀、虐殺の罠たち。','かつて諦念と絶望の海の中を／ただ浮遊するような姿はもはやない。']},
+ {img:'art/op/op11.jpg',k:'up',m:8,c:1,t:['惑星の住人は熱烈な信仰に突き動かされて／偉大な存在への奉仕を競い合う。']},
+ {img:'art/op/op7.jpg',k:'up',m:9,t:['人々の求めるものは一つ。']},
+ {img:'art/op/op12.jpg',k:'dawn',m:9,c:1,t:['崇拝の究極的な高み、悪神の眷属として再臨して、宇宙の歪みの極点となった／この惑星の惨めな苦しみから抜け出して、悪神の側仕えとして苦痛を吸い上げ、その腐臭と奇怪な味わいの中に恍惚として／無限の異次元存在と成り果てることである…。']},
 ];
 // 文は句読点を除き、読点・句点の切れ目を空白にして、1行（22字まで）ずつに分けて見せる。文の中の「／」でも行を分ける
 // 「／」は文の中の改行の印（ここでは必ず行を分け、空白は入れない）
@@ -3622,17 +3633,17 @@ function opening(){
   const el=document.createElement('div');el.id='opening';el.setAttribute('role','dialog');el.setAttribute('aria-label','オープニング');
   el.innerHTML=`<div class="opgate"><div class="opsig" aria-hidden="true"></div><p class="opq">悪神の祭壇へ</p>
     <div class="opbtns"><button class="btn glow" data-op="1">音とともに始める</button><button class="btn ghost" data-op="0">音なしで始める</button></div>
-    <p class="opnote">始まったあとは、画面に触れるとタイトルへ飛ばせます</p></div>`;
+    <p class="opnote">始まったあとは、画面に1回触れると次の場面へ、2回続けて触れるとタイトルへ飛ばせます</p></div>`;
   document.body.appendChild(el);
   [...new Set(OPS.map(s=>s.img).filter(Boolean)),'art/back-eye.jpg'].forEach(src=>{const i=new Image();i.src=src});
-  const timers=[];let live=false,done=false,t0=0;
+  const timers=[];let live=false,done=false,t0=0,cur=0,tapT=0;
   const at=(ms,fn)=>timers.push(setTimeout(fn,ms));
   const finish=()=>{if(done)return;done=true;timers.forEach(clearTimeout);el.classList.add('out');
     UI.opening=false;try{SFX.opEnd()}catch(e){}render();setTimeout(()=>el.remove(),900)};
   const scene=i=>{
     if(i>=OPS.length){return fin()}
     const S=OPS[i],lines=S.t.flatMap(s=>typeof s==='object'?[s]:opLines(s)),dur=lines.reduce((a,s)=>a+opLen(s),0)+900;
-    try{SFX.opScene(i)}catch(e){}
+    cur=i;if(!S.c){try{SFX.opScene(S.m)}catch(e){}}
     const st=document.createElement('div');st.className='opst k-'+S.k;st.style.setProperty('--d',dur+'ms');
     st.innerHTML=(S.k==='fac'?`<div class="opfac"><img src="art/back-eye.jpg" alt="">${['sei','rou','byo','shi'].map(f=>`<div class="ofe f-${f}"><i></i></div>`).join('')}</div>`
       :`<img class="opimg" src="${S.img}" alt="">`)+`<div class="opvig"></div><div class="optx"></div>`;
@@ -3653,8 +3664,13 @@ function opening(){
   el.addEventListener('click',e=>{const b=e.target.closest('[data-op]');
     if(!live){if(!b)return;live=true;t0=Date.now();try{SFX.setBgm(b.dataset.op==='1')}catch(e){}
       el.querySelector('.opgate').classList.add('gone');el.classList.add('run');at(700,()=>scene(+((location.search.match(/[?&]opat=(\d+)/)||[])[1]||0)));return}  // ?opat=番号 でその場面から（確かめる用）
-    if(Date.now()-t0>800)finish()});
-  addEventListener('keydown',e=>{if(live&&!done&&(e.key==='Escape'||e.key===' '||e.key==='Enter'))finish()});
+    if(done||Date.now()-t0<800)return;
+    // 1回触れると次の場面へ。0.3秒のうちにもう1回触れるとタイトルへ
+    if(tapT){clearTimeout(tapT);tapT=0;finish();return}
+    tapT=setTimeout(()=>{tapT=0;next()},300)});
+  // 次の場面へ：今の場面の残りの文と時計を止めて、すぐ次を始める（最後の場面なら暗転してタイトルへ）
+  const next=()=>{if(done)return;timers.forEach(clearTimeout);timers.length=0;scene(cur+1)};
+  addEventListener('keydown',e=>{if(!live||done)return;if(e.key==='Escape')finish();else if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight')next()});
 }
 opening();
 render();
