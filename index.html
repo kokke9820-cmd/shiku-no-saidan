@@ -659,9 +659,9 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
   box-shadow:inset 0 0 0 2px #2e1a0c,inset 0 0 0 6px #8a2a1c,inset 0 0 0 8px #2e1a0c,inset 0 0 14px 8px #5a3a1466,0 0 0 2px #d2ad62,0 0 0 4px #2e1a0c,0 4px 14px #000a}
 .ofe::after{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-conic-gradient(#3a2210 0 2.4deg,#0000 2.4deg 10deg);-webkit-mask:radial-gradient(circle closest-side,#0000 86%,#000 87% 93%,#0000 94%);mask:radial-gradient(circle closest-side,#0000 86%,#000 87% 93%,#0000 94%);opacity:.8}
 .ofe.f-sei{left:50%;top:13%}.ofe.f-rou{left:87%;top:50%}.ofe.f-byo{left:50%;top:87%}.ofe.f-shi{left:13%;top:50%}
-.ofe i{position:absolute;inset:13%;z-index:1;mix-blend-mode:multiply;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ofe i{position:absolute;inset:11%;z-index:1;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 2px 3px #2a1404aa)}
 .ofe.lit{opacity:1}
-.ofe.f-sei{--c:#62281e;--m:url(art/ui/fac-sei.png)}.ofe.f-rou{--c:#54401e;--m:url(art/ui/fac-rou.png)}.ofe.f-byo{--c:#4a4c2e;--m:url(art/ui/fac-byo.png)}.ofe.f-shi{--c:#463c52;--m:url(art/ui/fac-shi.png)}
+.ofe.f-sei{--m:url(art/ui/hand-sei.png)}.ofe.f-rou{--m:url(art/ui/hand-rou.png)}.ofe.f-byo{--m:url(art/ui/hand-byo.png)}.ofe.f-shi{--m:url(art/ui/hand-shi.png)}
 /* ===== イラストを見る ===== */
 .gsec{margin:16px 0 8px}.gsec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:18px;color:var(--gold);letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:4px}
 .gsec h3 .gn{font-size:12px;color:var(--mute,#a89a8a);letter-spacing:0}
@@ -1164,22 +1164,21 @@ html.deco.d-title .tscr .menu3 .btn small{font-size:12.5px}
 </style>
 <style id="deco-fac">
 /* ===== 勢力の印と札の面：色のにじみ（光のぼかし・明るいにじみ）を抑え、勢力ごとの「手」の紋で見分ける =====
-   紋は、送られた「手」の絵（2枚目の16の手）から、印の付いたものを使う。黒い影の形だけを抜き出し（art/ui/fac-*.png）、勢力の色で塗る。
+   紋は、送られた勢力ごとの「手」の絵（art/ui/hand-*.png、色付き）をそのまま使う。小さな印には縮めた絵（hand-*-s.png）を使う。
    生：切り裂かれて血の流れる手　老：根や枝になっていく手
    病：できものに覆われた手　死：骨の透けた手
    勢力の色そのものも、少し彩度を下げた古い顔料の色にする（--sei など）。光のぼかしは使わず、細い線で囲む */
 html.deco.d-fac{--sei:#a8503e;--rou:#a88a55;--byo:#8d9c4c;--shi:#8474a4}
-html.deco.d-fac .f-sei{--fic:url(art/ui/fac-sei.png);--fm:#c27561;--fd:#6e2a20}
-html.deco.d-fac .f-rou{--fic:url(art/ui/fac-rou.png);--fm:#c6a66c;--fd:#6a5532}
-html.deco.d-fac .f-byo{--fic:url(art/ui/fac-byo.png);--fm:#a3b064;--fd:#4f5a2a}
-html.deco.d-fac .f-shi{--fic:url(art/ui/fac-shi.png);--fm:#a294c0;--fd:#4a3e5e}
+html.deco.d-fac .f-sei{--fic:url(art/ui/hand-sei.png);--fis:url(art/ui/hand-sei-s.png);--fm:#c27561;--fd:#6e2a20}
+html.deco.d-fac .f-rou{--fic:url(art/ui/hand-rou.png);--fis:url(art/ui/hand-rou-s.png);--fm:#c6a66c;--fd:#6a5532}
+html.deco.d-fac .f-byo{--fic:url(art/ui/hand-byo.png);--fis:url(art/ui/hand-byo-s.png);--fm:#a3b064;--fd:#4f5a2a}
+html.deco.d-fac .f-shi{--fic:url(art/ui/hand-shi.png);--fis:url(art/ui/hand-shi-s.png);--fm:#a294c0;--fd:#4a3e5e}
 /* 勢力の印（一覧の左・テーマの行の頭・知らせ・詳細の左）：暗い板に金の細い二重線、その中に紋。字は読み上げ用に残し、見た目からは消す */
 html.deco.d-fac :is(.crow .k,.tgr>.k,.thf>.k,#tst .ic,.ik):not(.ek):is(.f-sei,.f-rou,.f-byo,.f-shi),
 html.deco.d-fac :is(.f-sei,.f-rou,.f-byo,.f-shi)>:is(.k,.ik):not(.ek){position:relative;font-size:0!important;color:transparent;text-shadow:none;border:0;border-radius:2px;
   background:#120c0a;box-shadow:inset 0 0 0 1px var(--fd),inset 0 0 0 3px #120c0a,inset 0 0 0 4px #c9a56038,0 0 0 1px #000a}
 html.deco.d-fac :is(.crow .k,.tgr>.k,.thf>.k,#tst .ic,.ik):not(.ek):is(.f-sei,.f-rou,.f-byo,.f-shi)::after,
-html.deco.d-fac :is(.f-sei,.f-rou,.f-byo,.f-shi)>:is(.k,.ik):not(.ek)::after{content:"";position:absolute;inset:7%;background:var(--fm);
-  -webkit-mask:var(--fic) center/contain no-repeat;mask:var(--fic) center/contain no-repeat}
+html.deco.d-fac :is(.f-sei,.f-rou,.f-byo,.f-shi)>:is(.k,.ik):not(.ek)::after{content:"";position:absolute;inset:7%;background:var(--fis) center/contain no-repeat}
 /* 札の面：にじむ光をやめ、暗い面に勢力の色の細い縁と、内側に金の細線 */
 html.deco.d-fac .card:not(.back):not(.deity):is(.f-sei,.f-rou,.f-byo,.f-shi){border-color:var(--fd);background:#15100d;
   box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px #c9a5602e,0 2px 0 #0b0708,0 6px 14px #000a}
@@ -1187,8 +1186,7 @@ html.deco.d-fac .card.sel:not(.back):not(.deity){box-shadow:0 0 0 2px var(--gold
 /* 絵のない札：勢力の色の光をやめ、斜めの細い刻みの暗い面に、勢力の紋を沈めて置く */
 html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art{position:relative;background:repeating-linear-gradient(135deg,#ffffff06 0 2px,transparent 2px 8px),#100b09;box-shadow:inset 0 0 0 1px var(--fd),inset 0 2px 6px #000}
 html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art>span{opacity:0}
-html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art::before{content:"";position:absolute;inset:16% 14%;background:var(--fm);opacity:.5;
-  -webkit-mask:var(--fic) center/contain no-repeat;mask:var(--fic) center/contain no-repeat}
+html.deco.d-fac .card:not(.full):not(.back):not(.deity) .art::before{content:"";position:absolute;inset:16% 14%;background:var(--fic) center/contain no-repeat;opacity:.45}
 /* 絵のある札：縁のにじみを細い線に */
 html.deco.d-fac .card.full:not(.back) .art::after{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px color-mix(in srgb,var(--fd) 85%,transparent)}
 /* 支配力の数：光る玉をやめ、暗い円に勢力の色の細い縁と骨色の数字（強化・弱体の輪はそのまま） */
