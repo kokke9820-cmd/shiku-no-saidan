@@ -1275,7 +1275,8 @@ const SFX=(()=>{
   const ensure=()=>{
     if(ctx)return ctx;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-    ctx=new AC();
+    // 音の作り置きを多めにして（latencyHint:playback）、重い場面でも音が途切れにくくする。対応していない環境ではふつうに作る
+    try{ctx=new AC({latencyHint:"playback"})}catch(e){ctx=new AC()}
     // 出口：高い音を丸める → 音割れ防止 → 音量 → スピーカー
     const tame=ctx.createBiquadFilter();tame.type='lowpass';tame.frequency.value=5200;tame.Q.value=.5;
     out=ctx.createDynamicsCompressor();out.threshold.value=-20;out.knee.value=12;out.ratio.value=5;
@@ -1290,14 +1291,18 @@ const SFX=(()=>{
 
   // ── 部品 ──
   const env=(g,t,vol,att,dur)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur)};
+  // 曲の音の数の上限：曲の通り道（mbus）で同時に鳴っている短い音（tone・noise）が多すぎるときは、新しい音を鳴らさずに飛ばす。
+  //   音が重なりすぎると iPad の処理が追いつかず、音全体がブツブツ途切れるため。効果音（mbus 以外）は数えない
+  const MCAP=70;let mEnds=[];window.__mdrop=0;
+  const mfull=(dest,t,dur)=>{if(!dest||dest!==mbus)return false;mEnds=mEnds.filter(e=>e>t);if(mEnds.length>=MCAP){window.__mdrop++;return true}mEnds.push(t+dur);return false};
   // 音程のある音
-  const tone=(t,{f=220,f2,type='sine',dur=.6,vol=.3,att=.005,dest})=>{
+  const tone=(t,{f=220,f2,type='sine',dur=.6,vol=.3,att=.005,dest})=>{if(mfull(dest,t,dur))return;
     const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
     if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.9);
     env(g,t,vol,att,dur);o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)};
   // 雑音（ひび割れ・砂・風・地鳴り）
   let nbuf=null;
-  const noise=(t,{dur=.3,vol=.3,type='lowpass',f=800,f2,q=.8,att=.003,dest})=>{
+  const noise=(t,{dur=.3,vol=.3,type='lowpass',f=800,f2,q=.8,att=.003,dest})=>{if(mfull(dest,t,dur))return;
     if(!nbuf){nbuf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=nbuf;s.loop=true;
     fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q;
@@ -1317,10 +1322,11 @@ const SFX=(()=>{
   // 太鼓
   const drum=(t,{f=62,vol=.45,dest})=>{tone(t,{f:f*1.6,f2:f,dur:.7,vol,att:.002,dest});noise(t,{dur:.12,vol:vol*.4,f:900,dest})};
   // 合唱のような低いうなり（声の響きに近い帯域だけ通す）
+  // すべての発振器を1組の帯域フィルターと1つの音量に通す（音は同じで、部品の数を大きく減らして iPad で音が途切れないようにする）
   const pad=(t,fs,{dur=4,vol=.12,att=1.2,dest,dark})=>{
-    fs.forEach(f=>[-.006,0,.006].forEach(dt=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f*(1+dt);
-      const a=ctx.createBiquadFilter(),b=ctx.createBiquadFilter();a.type=b.type='bandpass';a.frequency.value=dark?420:650;b.frequency.value=dark?820:1080;a.Q.value=b.Q.value=4;
-      env(g,t,vol/3,att,dur);o.connect(a);o.connect(b);a.connect(g);b.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}))};
+    const g=ctx.createGain(),a=ctx.createBiquadFilter(),b=ctx.createBiquadFilter();a.type=b.type='bandpass';a.frequency.value=dark?420:650;b.frequency.value=dark?820:1080;a.Q.value=b.Q.value=4;
+    env(g,t,vol/3,att,dur);a.connect(g);b.connect(g);g.connect(dest);
+    fs.forEach(f=>[-.006,0,.006].forEach(dt=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f*(1+dt);o.connect(a);o.connect(b);o.start(t);o.stop(t+dur+.05)}))};
   // 地鳴り（だんだん大きく、音の幕が開いていく）
   const rumble=(t,{dur=3,vol=.3,dest})=>{
     const s=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();if(!nbuf)noise(t,{dur:.01,vol:0,dest});s.buffer=nbuf;s.loop=true;
@@ -1678,6 +1684,7 @@ const SFX=(()=>{
     // iPad の Safari でも確実に効くよう、音量の変化は「今の値を置いてから直線で」動かす
     const t0=ctx.currentTime;mbus.gain.cancelScheduledValues(t0);mbus.gain.setValueAtTime(0,t0);mbus.gain.linearRampToValueAtTime(bgmGain(),t0+(track==='battle'?.8:2.5));
     if(track==='battle'){thud(t0+.05,{f:34,vol:.5,dur:2,dest:mbus});gong(t0+.05,49,{dur:6,vol:.2,dest:mbus})}
+    mEnds=[];
     bar=0;lap=0;nextBar=ctx.currentTime+.15;sched();timer=setInterval(sched,250)};
   const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;if(mbus){const t=ctx.currentTime,g=mbus.gain,cur=g.value;g.cancelScheduledValues(t);g.setValueAtTime(cur,t);g.linearRampToValueAtTime(0,t+.7);
     // 消えきったら通り道ごと外す（先に予約した音や長い残り音も、ここで確実に聞こえなくなる）
