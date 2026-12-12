@@ -643,11 +643,17 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .k-band .opimg{inset:auto;top:12%;left:0;width:auto;height:min(46vh,62vw);object-fit:contain;max-width:none;animation:opband var(--d) linear forwards}
 @keyframes opband{from{transform:translateX(0)}to{transform:translateX(calc(-100% + 100vw))}}
 .k-band .opvig{background:linear-gradient(180deg,#0000 55%,#000d 78%,#000)}
-.opfac{position:absolute;inset:0;pointer-events:none}
-.ofe{position:absolute;transform:translate(-50%,-50%);opacity:0;transition:opacity 2.2s}.ofe:nth-child(1){left:20%;top:13%}.ofe:nth-child(2){left:80%;top:13%}.ofe:nth-child(3){left:20%;top:64%}.ofe:nth-child(4){left:80%;top:64%}
-.ofe i{display:block;width:min(20vmin,150px);aspect-ratio:1;background:var(--c);mix-blend-mode:multiply;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.ofe.lit{opacity:.92}
-.ofe.f-sei{--c:#6e2a20;--m:url(art/ui/fac-sei.png)}.ofe.f-rou{--c:#5e4820;--m:url(art/ui/fac-rou.png)}.ofe.f-byo{--c:#47522a;--m:url(art/ui/fac-byo.png)}.ofe.f-shi{--c:#43375e;--m:url(art/ui/fac-shi.png)}
+.k-fac{background:#2a1c0c url(art/ui/gold.jpg) center/cover}
+.k-fac .opvig{background:radial-gradient(circle at 50% 46%,#0000 0,#0000 38vmin,#0008 70vmax),linear-gradient(180deg,#0000 80%,#000c 100%)}
+.opfac{position:absolute;left:50%;top:46%;width:90vmin;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+/* 眼の絵は少し小さくして、まわりは金地になじませる */
+.opfac img{position:absolute;inset:17%;width:66%;height:66%;display:block;-webkit-mask:radial-gradient(circle,#000 52%,#0000 72%);mask:radial-gradient(circle,#000 52%,#0000 72%)}
+/* 眼を中心に、上・右・下・左へ同じ距離（37%）で十字に置く */
+.ofe{position:absolute;width:26%;transform:translate(-50%,-50%);opacity:0;transition:opacity 2.2s;mix-blend-mode:multiply}
+.ofe.f-sei{left:50%;top:13%}.ofe.f-rou{left:87%;top:50%}.ofe.f-byo{left:50%;top:87%}.ofe.f-shi{left:13%;top:50%}
+.ofe i{display:block;width:100%;aspect-ratio:1;background:var(--c);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.ofe.lit{opacity:.85}
+.ofe.f-sei{--c:#62281e;--m:url(art/ui/fac-sei.png)}.ofe.f-rou{--c:#54401e;--m:url(art/ui/fac-rou.png)}.ofe.f-byo{--c:#4a4c2e;--m:url(art/ui/fac-byo.png)}.ofe.f-shi{--c:#463c52;--m:url(art/ui/fac-shi.png)}
 /* ===== イラストを見る ===== */
 .gsec{margin:16px 0 8px}.gsec h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:18px;color:var(--gold);letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:4px}
 .gsec h3 .gn{font-size:12px;color:var(--mute,#a89a8a);letter-spacing:0}
@@ -3621,8 +3627,7 @@ function opening(){
     const S=OPS[i],lines=S.t.flatMap(s=>typeof s==='object'?[s]:opLines(s)),dur=lines.reduce((a,s)=>a+opLen(s),0)+900;
     try{SFX.opScene(i)}catch(e){}
     const st=document.createElement('div');st.className='opst k-'+S.k;st.style.setProperty('--d',dur+'ms');
-    st.innerHTML=(S.k==='fac'?`<img class="opimg" src="art/back-eye.jpg" alt="">
-      <div class="opfac">${['sei','rou','byo','shi'].map(f=>`<div class="ofe f-${f}"><i></i></div>`).join('')}</div>`
+    st.innerHTML=(S.k==='fac'?`<div class="opfac"><img src="art/back-eye.jpg" alt="">${['sei','rou','byo','shi'].map(f=>`<div class="ofe f-${f}"><i></i></div>`).join('')}</div>`
       :`<img class="opimg" src="${S.img}" alt="">`)+`<div class="opvig"></div><div class="optx"></div>`;
     const prev=el.querySelector('.opst:not(.gone)');if(prev){prev.classList.add('gone');setTimeout(()=>prev.remove(),1600)}
     el.appendChild(st);requestAnimationFrame(()=>requestAnimationFrame(()=>st.classList.add('on')));
