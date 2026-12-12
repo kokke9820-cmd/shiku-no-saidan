@@ -1564,8 +1564,8 @@ const SFX=(()=>{
       P(ALT,(tt,s,dur,last)=>{const f=hz(s+24);flute(tt,f,{dur,vol:.07,bend:last&&M?.6:undefined,dest:d});if(M)flute(tt+.02,f*1.0595,{dur,vol:.025+mad*.015,shadow:15,dest:d})});
       P(TEN,(tt,s,dur,last)=>choir(tt,hz(s+12),{dur,vol:.1,bend:last&&M?.7:undefined,dest:d}));
       P(BAS,(tt,s,dur,last)=>choir(tt,hz(s),{dur,vol:.13,bend:last&&M?.75:undefined,dest:d}))}
-    // 狂気：笑い声のような下がる滑り
-    if(sec===2&&inSec===3){for(let i=0;i<3+lap;i++)tone(t+E8*(1+i*1.3),{f:hz(14+i),f2:hz(2+i),dur:E8*1.1,vol:.03,type:'triangle',dest:d})}
+    // 狂気：笑い声のような下がる滑り。周を重ねるごとに1つずつ増えるが、5つで止める（増え続けると小節からはみ出し、音がどんどん高く重なって崩れる）
+    if(sec===2&&inSec===3){for(let i=0,n=3+Math.min(lap,2);i<n;i++)tone(t+E8*(1+i*1.3),{f:hz(14+i),f2:hz(2+i),dur:E8*1.1,vol:.03,type:'triangle',dest:d})}
     // 激しさの層：打楽器・鉄・叫び（儀式は後半から、祝祭はふつう、狂気は最も激しく、降臨は重く）
     {const lv=sec===0?(inSec>=2?1:0):sec===1?2:sec===2?3:(inSec<3?2:0);fury(t,b,lv);
       if(sec===1){anvil(t,262,.05);anvil(t+E8*2,247,.035);anvil(t+E8*4,262,.045);if(inSec===1)chains(t+E8*4,E8*3,.035)}
