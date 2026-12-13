@@ -2752,7 +2752,18 @@ const facOrder=['sei','rou','byo','shi'];
 
 // カードの絵：札の id → [画像ファイル, 絵の中で見せる位置]。ここに書いた札だけ、絵を札いっぱいに広げた形（全面）で出る。
 // 絵は art フォルダに置く。例）fury:['art/fury.jpg','30% 35%']
-const ART={};
+const ART={
+  headsman:['art/カード/生/相食む謝肉祭/業/争乱の断頭者.jpg','50% 40%'],
+  giant:['art/カード/生/神前の血闘者/業/巨躯の闘士.jpg','50% 40%'],
+  clamp:['art/カード/老/凝怨の枯れ手/俗/群がる皺指.jpg','50% 40%'],
+  sage:['art/カード/老/共通/俗/呆けた賢者.jpg','50% 45%'],
+  root:['art/カード/病/神秘の肉腫/業/根を張る肉腫.jpg','50% 55%'],
+  forgotten:['art/カード/死/群屍の復讐/禁忌/空虚な忘王.jpg','50% 40%'],
+  guide:['art/カード/死/群屍の復讐/業/冥府の導き手.jpg','50% 45%'],
+  funeral:['art/カード/死/奔走する葬送者/禁忌/葬送の大船団.jpg','50% 45%'],
+  erase:['art/カード/死/奔走する葬送者/業/略式処刑人.jpg','55% 40%'],
+  crow:['art/カード/死/共通/俗/頭骨を毟る棘烏.jpg','50% 40%']
+};
 // 仮の絵：絵がまだない札に、勢力ごとの絵を出す（設定の「仮の絵」で切り替え）
 const TMP_ART={sei:['art/tmp-sei.jpg','32% 30%'],rou:['art/tmp-rou.jpg','30% 28%'],byo:['art/tmp-byo.jpg','50% 55%'],shi:['art/tmp-shi.jpg','50% 40%']};
 function cardHTML(c,cls='',act='sel'){
@@ -2979,6 +2990,7 @@ const GALLERY=[
   {sec:'勢力の絵',src:'art/tmp-byo.jpg',name:'病',note:'病の勢力の札に出る仮の絵'},
   {sec:'勢力の絵',src:'art/tmp-shi.jpg',name:'死',note:'死の勢力の札に出る仮の絵'},
   {sec:'札の裏',src:'art/back-eye.jpg',name:'悪神の目',note:'伏せた札の裏'},
+  {sec:'司祭の絵',src:'art/司祭/暮明の舞踏奏者.jpg',name:'暮明の舞踏奏者',note:'生の司祭'},
   {sec:'オープニングの絵',src:'art/op/op1.jpg',name:'囚人惑星',note:'手に囲まれた黒い惑星'},
   {sec:'オープニングの絵',src:'art/op/op14.jpg',name:'黒い惑星',note:'金の光輪に囲まれた黒い惑星'},
   {sec:'オープニングの絵',src:'art/op/op2.jpg',name:'収監と荒廃',note:'墜ちた船と鎖の列'},
