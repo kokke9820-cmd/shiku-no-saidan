@@ -1681,19 +1681,21 @@ const SFX=(()=>{
   // ── 曲の先作り ──
   // 曲をその場で鳴らしながら作ると、同時に鳴る音が多い所で iPad の処理が追いつかず、音全体が「止まっては鳴る」を繰り返す。
   // そこで、少し先の分（試合の外・試合中の曲は4小節ずつ、オープニングは1小節ずつ）を裏で1本の音に作り上げてから流す。
-  // 流すときの負担は「できあがった音を1本鳴らすだけ」になる。作るのは、前のかたまりが鳴り始めた時から（鳴っている間に次を作る）。
+  // 流すときの負担は「できあがった音を1本鳴らすだけ」になる。鳴っている間に、先の分を次々に作っておく。
   // この仕組みが使えない環境や、作るのに失敗したときは、もとの「鳴らしながら作る」方法に戻る
   const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   let usePre=!!OAC,gen=0,rgen=-1,chunkAt=0,rdur=0;  // rdur：前のかたまりを作るのにかかった秒数
   const renderChunk=(tr,b0,L,n)=>{
-    const bl=tr==='battle'?BBAR:BAR,sr=ctx.sampleRate,off=new OAC(1,Math.ceil((n*bl+(tr==='open'?10:5))*sr),sr);
+    // 裏で作るときは音の細かさを 32000Hz に落として速く作る（出口で 5200Hz より上を丸めているので、聞こえ方はほぼ変わらない）。使えない環境ではふつうの細かさで作る
+    const bl=tr==='battle'?BBAR:BAR,len=n*bl+(tr==='open'?10:5);let off;try{off=new OAC(1,Math.ceil(len*32000),32000)}catch(e){off=new OAC(1,Math.ceil(len*ctx.sampleRate),ctx.sampleRate)}
     // 音の部品はどれも ctx と mbus を見て音を作るので、作っている間だけ「裏の作業場」に差し替える
     const rc=ctx,rm=mbus,rl=lap,re=mEnds;ctx=off;mbus=off.createGain();mbus.connect(off.destination);lap=L;mEnds=[];
     try{for(let i=0;i<n;i++)(tr==='battle'?battleBar:tr==='open'?openBar:playBar)(i*bl,b0+i)}finally{ctx=rc;mbus=rm;lap=rl;mEnds=re}
     return new Promise((res,rej)=>{off.oncomplete=e=>res(e.renderedBuffer);try{const p=off.startRendering();if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}})};
   const schedPre=()=>{const tr=track,n=tr==='open'?1:4,bl=tr==='battle'?BBAR:BAR;
-    // 次を作り始めるのは、今の分が終わる少し前（作るのにかかる時間の2倍の余裕を見る。最大で1かたまり分先まで）
-    if(rgen===gen||chunkAt-ctx.currentTime>Math.min(n*bl+.5,Math.max(1.5,rdur*2+.5)))return;
+    // 試合の外・試合中の曲は、いつも2かたまり分より先まで作っておく（作るのが遅い機械でも継ぎ目で間が空かないように）。
+    // オープニングは場面に合わせたいので、作るのにかかる時間の3倍の余裕だけ先に作る（最大3小節先）
+    if(rgen===gen||chunkAt-ctx.currentTime>(tr==='open'?Math.min(3*bl,Math.max(1.5,rdur*3+.5)):2*n*bl))return;
     const g=gen,b0=bar,L=lap,r0=performance.now(),fail=e=>{console.warn('BGM 先作り',tr,b0,e);if(g===gen){rgen=-1;usePre=false;nextBar=0}};
     rgen=g;bar=(bar+n)%16;if(bar===0)lap++;
     let p;try{p=renderChunk(tr,b0,L,n)}catch(e){bar=b0;lap=L;fail(e);return}
