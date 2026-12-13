@@ -239,6 +239,28 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 .asp{margin:12px 0;padding:18px;border-radius:12px;text-align:center;background:radial-gradient(circle at 50% 30%,#6d1a14,#1a0d0e 70%);border:1px solid #c0503a}
 .asp .k{font-family:var(--font-title);font-size:42px;color:#ffcbb5;line-height:1.1}
 .rules{font-size:15px}.rules h3{font-size:17px;margin:14px 0 4px;color:var(--gold)}.rules ul{margin:0;padding-left:1.2em}.rules li{margin:3px 0}
+/* 遊び方の図：線と文字の色（--rk 線・強調、--rt 文字、--rp 板の地）。装飾の金の書板では暗い色に変える */
+.pan-rules{width:min(680px,calc(100vw - 32px))}
+.rules{--rk:var(--gold);--rt:var(--ink);--rp:#ffffff0c}
+.rules .rlead{margin:4px 0 6px}
+.rfig{display:block;width:100%;height:auto;margin:4px 0 2px;overflow:visible}
+.rfig text{font-family:var(--font-title);fill:var(--rt);font-size:13px;text-anchor:middle}
+.rfig .rl{stroke:var(--rk);fill:none}.rfig .rf{fill:var(--rk)}
+.rfig .rp{fill:var(--rp);stroke:var(--rk);stroke-width:1.2}
+.rfig .rn{fill:#fff;font-size:21px;font-weight:700;paint-order:stroke;stroke:#000a;stroke-width:3px}
+.rfig .rw{fill:#fff;font-size:12px;paint-order:stroke;stroke:#0008;stroke-width:2.5px}
+.rfig .rs{font-size:12px}.rfig .rh{font-size:15px;font-weight:700;fill:var(--rk)}
+.rfig .rb{font-size:22px;font-weight:700;fill:var(--rk)}.rfig .rbig{font-size:36px}
+.rfac{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:6px 0}
+.rfi{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--fc);border-left-width:5px;background:var(--rp)}
+.rfi img{width:46px;height:46px;flex:none}.rfi b{display:block;color:var(--fc)}.rfi span{font-size:13px;line-height:1.5}
+.rdeck{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rdeck span{padding:4px 10px;border:1px solid var(--rk);font-size:13px;background:var(--rp)}.rdeck b{font-size:17px;color:var(--rk);margin:0 2px}
+.rules .rmh{margin-top:22px}
+.rmore{border-top:1px solid color-mix(in srgb,var(--rk) 45%,transparent)}.rmore:last-of-type{border-bottom:1px solid color-mix(in srgb,var(--rk) 45%,transparent)}
+.rmore summary{cursor:pointer;padding:9px 2px;font-weight:700;color:var(--rk);list-style-position:inside}
+.rmore h4{margin:10px 0 2px;font-size:15px}.rmore>p,.rmore>ul{margin-top:0}
+html.deco.d-book .pan-rules .rules{--rk:#7a140c;--rt:#2a1608;--rp:#fff6e033}
+html.deco.d-book .pan-rules .rfi b{filter:brightness(.6)}
 .pan .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 </style>
 
@@ -3302,22 +3324,94 @@ function board(){
   <div class="side g-me"><div class="sh"><div class="shl"><span class="who">あなた</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}<span class="tot">支配力<b>${total(G,'p')}</b>${totFloat('p')}</span></div></div><div class="alt">${alt('p')}</div></div>
   <div class="hand g-hand">${UI.review?reviewPanel():`${dyBar()}${promptDet()}<div class="hrow">${sortHand(S.p.hand).map(c=>pvCard(c)).join('')}</div>`}</div></div>${dmodal()}${pileModal()}`;
 }
+// ── 遊び方：図で見る説明 ──
+// 図は外の画像を使わず、その場で描く（SVG）。線と文字の色は --rk / --rt で決め、装飾の「金の書板」では暗い色に変わる
+// 小さなカード：勢力の色の板に、支配力の数を白で書く
+const rcard=(x,y,f,n)=>`<g transform="translate(${x} ${y})"><rect width="34" height="48" rx="3" style="fill:var(--${f})"/><rect x="2.5" y="2.5" width="29" height="43" rx="2" class="rl" stroke-width=".8"/><text x="17" y="31" class="rn">${n}</text></g>`;
+// 天秤：ang が＋なら右（あなたの側）が下がる
+const rscale=(cx,cy,s,ang)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><path class="rl" stroke-width="2.4" d="M0 -4 V58 M-20 58 H20"/><circle class="rf" cx="0" cy="-6" r="4.5"/><g transform="rotate(${ang})"><path class="rl" stroke-width="3" d="M-52 0 H52"/>${[-52,52].map(x=>`<g transform="translate(${x} 0) rotate(${-ang})"><path class="rl" stroke-width="1.2" d="M0 0 L-13 22 M0 0 L13 22"/><path class="rp" d="M-16 22 H16 Q14 33 0 34 Q-14 33 -16 22Z"/></g>`).join('')}</g></g>`;
+// 矢印（横向き）
+const rarr=(x1,x2,y)=>`<path class="rl" stroke-width="2" d="M${x1} ${y} H${x2-2}"/><path class="rf" d="M${x2} ${y} l-9 -5 v10Z"/>`;
+// 悪神の眼
+const reye=(cx,cy,s)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><path class="rp" stroke-width="2" d="M-40 0 Q0 -30 40 0 Q0 30 -40 0Z"/><circle r="14" style="fill:var(--blood)"/><ellipse rx="3.5" ry="12" fill="#120808"/></g>`;
+// 司祭（頭巾の姿）
+const rpriest=(cx,cy,f,s=1)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M0 -34 C-24 -34 -30 -8 -28 26 L28 26 C30 -8 24 -34 0 -34Z" style="fill:var(--${f})" class="rl" stroke-width="2"/><ellipse cy="-8" rx="11" ry="14" fill="#140a08"/><circle cx="-4" cy="-10" r="1.8" fill="#e8c46a"/><circle cx="4" cy="-10" r="1.8" fill="#e8c46a"/></g>`;
+const RFIG={
+  // 1試合の流れ
+  flow:`<svg class="rfig" viewBox="0 0 640 214" role="img" aria-label="試合の流れ：手札を7枚まで引く、同時に1枚ずつ5回出す、祭壇の合計を比べる、勝った側へ天秤が傾く。悪神の腹が満ちるまでくり返し、満ちたら顕現の儀">
+    ${[10,170,330,490].map(x=>`<rect x="${x}" y="8" width="140" height="122" rx="8" class="rp"/>`).join('')}
+    ${rarr(152,168,69)}${rarr(312,328,69)}${rarr(472,488,69)}
+    <text x="80" y="30" class="rh">① 引く</text>${rcard(27,44,'rou',2)}${rcard(63,44,'sei',3)}${rcard(99,44,'byo',1)}<text x="80" y="118">手札を7枚まで</text>
+    <text x="240" y="30" class="rh">② 献納 ×5</text>${rcard(196,42,'shi',4)}${rcard(250,42,'sei',3)}<text x="213" y="104" class="rs">敵</text><text x="267" y="104" class="rs">あなた</text><path class="rl" stroke-width="1.4" d="M233 66 h14 M240 59 v14"/><text x="240" y="122" class="rs">同時に1枚ずつ</text>
+    <text x="400" y="30" class="rh">③ 判定</text><text x="368" y="80" class="rb">9</text><text x="400" y="78">＜</text><text x="432" y="80" class="rb">14</text><text x="368" y="98" class="rs">敵</text><text x="432" y="98" class="rs">あなた</text><text x="400" y="118" class="rs">祭壇の合計を比べる</text>
+    <text x="560" y="30" class="rh">④ 天秤</text>${rscale(560,58,.5,14)}<text x="560" y="118" class="rs">勝った側へ傾く</text>
+    <path class="rl" stroke-width="2" stroke-dasharray="5 4" d="M560 132 V150 H80 V138"/><path class="rf" d="M80 132 l-5 9 h10Z"/>
+    <text x="320" y="170">悪神の腹が満ちるまで、①〜④をくり返す</text>
+    <text x="320" y="202" class="rh">満ちたら、最後の儀式「顕現の儀」で決着</text></svg>`,
+  // 目的：寵愛の天秤
+  goal:`<svg class="rfig" viewBox="0 0 640 196" role="img" aria-label="寵愛の天秤：あなたの側に傾けば＋、敵の側に傾けば−。決着のとき＋ならあなたの勝ち">
+    ${rscale(320,34,1.25,10)}<text x="256" y="84" class="rs">敵の側</text><text x="384" y="108" class="rs">あなたの側</text>
+    <path class="rl" stroke-width="2" d="M110 166 H530"/>${[-20,-10,0,10,20].map(v=>`<path class="rl" stroke-width="1.5" d="M${320+v*10} 160 v12"/><text x="${320+v*10}" y="190" class="rs">${v>0?'＋'+v:v<0?'−'+(-v):'0'}</text>`).join('')}
+    <path class="rf" d="M440 158 l-7 -12 h14Z"/><text x="440" y="140" class="rb">＋12</text>
+    <text x="70" y="171" class="rs">敵 −</text><text x="572" y="171" class="rs">あなた ＋</text></svg>`,
+  // 1回の儀式
+  round:`<svg class="rfig" viewBox="0 0 640 196" role="img" aria-label="1回の儀式の例：敵の祭壇の合計9、あなたの祭壇の合計14。あなたの勝ちで、両者の合計23だけ天秤があなたの側へ動く">
+    <text x="44" y="50" class="rs">敵</text><text x="44" y="132" class="rs">あなた</text>
+    ${[['shi',2],['rou',1],['shi',3],['rou',2],['byo',1]].map(([f,n],i)=>rcard(80+i*50,20,f,n)).join('')}
+    ${[['sei',3],['sei',2],['sei',4],['rou',3],['sei',2]].map(([f,n],i)=>rcard(80+i*50,102,f,n)).join('')}
+    ${[1,2,3,4,5].map(i=>`<text x="${47+i*50}" y="88" class="rs">${i}</text>`).join('')}
+    <text x="358" y="50" class="rs">合計</text><text x="398" y="52" class="rb">9</text><text x="358" y="132" class="rs">合計</text><text x="398" y="134" class="rb">14</text>
+    <rect x="436" y="22" width="194" height="128" rx="8" class="rp"/>
+    <text x="533" y="50" class="rh">あなたの勝ち</text><text x="533" y="76" class="rs">天秤をあなたの側へ</text><text x="533" y="114" class="rb rbig">＋23</text><text x="533" y="138" class="rs">9＋14（両者の合計）</text>
+    <text x="320" y="182" class="rs">献納の番号ごとに、2人が同時に1枚ずつ出す</text></svg>`,
+  // 悪神の腹
+  belly:`<svg class="rfig" viewBox="0 0 640 150" role="img" aria-label="悪神の腹：儀式ごとに捧げた支配力が溜まり、満腹に達すると顕現の儀が始まる">
+    <rect x="20" y="40" width="420" height="30" rx="4" class="rp"/>
+    ${[[23,'第1'],[31,'第2'],[46,'第3']].reduce((a,[v,l])=>{const x=20+a.s*4.2;a.h+=`<rect x="${x}" y="40" width="${v*4.2}" height="30" style="fill:var(--blood)" opacity="${.55+a.s/250}"/><path class="rl" d="M${x+v*4.2} 40 v30"/><text x="${x+v*2.1}" y="60" class="rw">${l} ${v}</text>`;a.s+=v;return a},{s:0,h:''}).h}
+    <path class="rl" stroke-width="2.4" d="M440 30 V82"/><text x="440" y="100" class="rs">満腹 100</text><text x="230" y="24" class="rs">悪神の腹（捧げた支配力が溜まる）</text>
+    ${rarr(452,500,55)}${reye(566,55,.95)}<text x="566" y="100" class="rh">顕現の儀</text>
+    <text x="320" y="138" class="rs">満腹は始める前に 50・100・150・200 から選ぶ</text></svg>`,
+  // 司祭
+  priest:`<svg class="rfig" viewBox="0 0 640 150" role="img" aria-label="司祭：同じ勢力のカードを5枚続けて出すと現れ、ほかの色を出すと去る">
+    ${[2,3,1,4,2].map((n,i)=>rcard(14+i*42,40,'sei',n)).join('')}${rarr(232,268,64)}${rpriest(312,66,'sei')}
+    <text x="116" y="116" class="rs">同じ勢力を5枚続けて出す</text><text x="312" y="116" class="rs">司祭が現れる</text>
+    <path class="rl" stroke-width="1" stroke-dasharray="3 4" d="M384 20 V128"/>
+    ${rpriest(452,66,'sei',.8)}${rcard(500,40,'rou',3)}<path stroke="var(--blood)" stroke-width="5" stroke-linecap="round" d="M424 38 L480 96 M480 38 L424 96"/>
+    <text x="508" y="116" class="rs">ほかの色を出すと去る</text></svg>`,
+  // 同時の発動
+  sync:`<svg class="rfig" viewBox="0 0 640 132" role="img" aria-label="同時の発動：同時に出した2枚の効果は、どちらも発動する">
+    ${rcard(214,30,'shi',4)}${rcard(392,30,'sei',3)}
+    <path class="rl" stroke-width="2" d="M252 54 C290 20 350 20 388 54"/><path class="rf" d="M390 56 l-3 -11 -8 7Z"/>
+    <path class="rl" stroke-width="2" d="M388 66 C350 100 290 100 252 66"/><path class="rf" d="M250 64 l3 11 8 -7Z"/>
+    <text x="231" y="100" class="rs">敵の効果</text><text x="409" y="100" class="rs">あなたの効果</text>
+    <text x="320" y="124" class="rs">どちらも同時に発動する（片方が破壊されても、両方が働く）</text></svg>`
+};
+const RFAC=[['sei','激情','自分のカードが弱体・衰え・破壊を受けるたびに激情が溜まり、一気に爆発する'],['rou','年輪と衰え','祭壇に残り続けて育つ。相手の支配力を永久に衰えさせる'],['byo','症状','支配力−3の「症状」を相手の手札に送り込み、手札を汚す'],['shi','除外と代償','破壊と奪取が得意。使ったカードは除外され、二度と戻らない']];
 const RULES=`<div class="rules"><h2>遊び方</h2>
-<h3>この世界</h3><p>あなたは悪神に仕える司祭のひとり。もうひとりの司祭と同じ祭壇に向かい、生・老・病・死の四つの苦しみを札として捧げ合う。祭壇の上で支配力の大きい側が、その儀式の勝者になる。</p><p>勝った司祭は、両者が捧げたすべてを己の供物として悪神に差し出せる。供物が差し出されるたびに、悪神の寵愛の天秤はその司祭の側へ傾き、悪神の腹は満ちていく。</p><p>悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。悪神は祭壇の上に姿を現し、この儀式でだけ働く【顕現】の効果が目を覚ます。顕現の儀が終わったとき、天秤が傾いている側の司祭が寵愛を得て、もう一方は最後の供物として喰われる。</p>
-<h3>目的</h3><p>悪神の寵愛を自分の側へ引き寄せる。最後の儀式が終わったとき、寵愛の天秤が傾いている側の勝ち。天秤の傾きは、あなたの側なら＋、敵の側なら−の数で表す（ふたりで対戦では、自分の側が＋）。</p>
-<h3>デッキ</h3><p>40枚。1〜4勢力を自由に混ぜられる。同じカードは俗3枚・業2枚まで。禁忌は1枚ずつ、合計3枚まで。</p><p class="note">試作版のため、カードの数値はすべて仮のもの。カード中央の枠は、あとで描いた絵に置き換える場所。</p>
-<h3>儀式の流れ</h3><ul><li>手札が7枚になるまで山札から引く。</li><li>お互いに1枚ずつ同時に出す。これを5回くり返す。</li><li>5回目のあと、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>ぶん天秤を自分側へ引き寄せる。</li><li>同点なら供物は次の儀式に持ち越される。</li></ul>
-<h3>亞神</h3><p>司祭がいる状態で儀式が始まると、最初の献納の前に亞神を呼ぶかどうか選べる。呼べるのは今の司祭と同じ組み合わせの亞神で、1試合に1回だけ。呼ぶと山札から2枚引き、亞神は豪華な枠で祭壇の左端に降臨する。支配力は0で、亞神以外の影響を受けない。呼んだ儀式が終わると去る（現れるときも去るときも、カードの効果には関わらない）。呼んだことは相手にも分かる。</p>
-<h3>果てしない祀戰</h3><p>始める前に「果てしない祀戰」を選ぶと、顕現の儀は来ず、儀式がくり返される。5回の儀式ごとに、両者のトラッシュと除外がすべて山札に戻って切り直される（仕切り直し）。カードの効果やコンボ、デッキの動きを何度も試すための形式。儀式の判定のあとに「ここで決着」を押すと、その時点の天秤で勝敗が決まる。</p>
-<h3>保存と復元</h3><p>試合は献納のたびに自動で保存される。タイトルの「続きから」で再開でき、「保存と復元」から過去の時点に戻したり、保存データを書き出して別の場所から読み込んだりできる。</p>
-<h3>同時の発動</h3><p>同時に出したカードの効果は、勢力に関係なくすべて同時に発動する。一方が相手の効果で破壊・奪取されても、両方の効果が働く。効果が重なるときは、支配力の高いカードの効果が優先される（同じなら元の支配力の高い方、それも同じなら献納ごとに交互）。忘却の霧の無効化だけは、同時に出したカードに届く。</p>
-<h3>生：激情</h3><p>自分のカードが弱体・衰え・破壊を受けるたびに激情が1つ溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない。判定のたびに0に戻る。</p>
-<h3>老：年輪と衰え</h3><p>老の【残留】カードは破壊されない限り祭壇に残り続け、儀式を越えるたびに＋2。「衰え」で下がった支配力は永久に戻らない。</p>
-<h3>病：症状</h3><p>症状（支配力−3）は相手の手札に送り込まれ、手札を汚す。祭壇に出すと消える。</p>
-<h3>死：除外と代償</h3><p>死のカードはトラッシュへ行くときは必ず除外され、二度と戻らない。破壊の効果を使うと、代償として自分の祭壇で最も弱いカードもトラッシュされる（祭壇が空なら手札で最も弱いカードを捨てる）。死の司祭がいれば、代償を払うたびに司祭が＋3される。</p>
-<h3>司祭</h3><p>単色の司祭：同じ勢力のカードを5枚続けて出すと現れる。ほかの色のカード（相手から送られた症状も含む）を出した瞬間に去る。2色の司祭：2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると現れる。1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る。司祭は儀式をまたいで働き続ける。</p><ul>${Object.entries(PRIESTS).map(([f,p])=>`<li><b>${p.pair?p.pair.map(x=>FAC[x].k).join('×'):FAC[f].k}「${p.name}」</b>：${p.text}</li>`).join('')}</ul><h3>悪神の腹と顕現の儀</h3><p>捧げられた支配力は悪神の腹に溜まる。始める前に選んだ満腹（50・100・150・200）に達すると最後の儀式「顕現の儀」が始まり、悪神の相が1枚めくられる。カードの【顕現】の効果もこの儀式でだけ働く。</p>
-<h3>キーワード</h3><ul>${Object.entries(KW).map(([k,v])=>`<li><b>【${k}】</b>${v}</li>`).join('')}</ul>
-<h3>悪神の相</h3><ul>${Object.values(ASPECTS).map(a=>`<li><b>${a.name}</b>：${a.text}</li>`).join('')}</ul>
+<p class="rlead">あなたは悪神に仕える司祭のひとり。もうひとりの司祭と同じ祭壇に向かい、生・老・病・死の四つの苦しみを札として捧げ合う。</p>
+<h3>目的：寵愛の天秤を自分へ傾ける</h3>${RFIG.goal}<p>最後の儀式が終わったとき、天秤が傾いている側の勝ち。あなたの側への傾きは＋、敵の側への傾きは−の数で表す（ふたりで対戦では、自分の側が＋）。</p>
+<h3>試合の流れ</h3>${RFIG.flow}
+<h3>1回の儀式</h3>${RFIG.round}<p>5回目の献納のあと、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>ぶん、天秤を自分の側へ引き寄せる。同点なら、供物は次の儀式へ持ち越される。</p>
+<h3>悪神の腹と顕現の儀</h3>${RFIG.belly}<p>腹が満ちると、最後の儀式「顕現の儀」が始まる。悪神の相が1枚めくられ、カードの【顕現】の効果がこの儀式でだけ働く。</p>
+<h3>四つの勢力</h3><div class="rfac">${RFAC.map(([f,k,d])=>`<div class="rfi" style="--fc:var(--${f})"><img src="art/ui/hand-${f}-s.png" alt=""><div><b>${FAC[f].k}：${k}</b><span>${d}</span></div></div>`).join('')}</div>
+<h3>司祭</h3>${RFIG.priest}<p>司祭は儀式をまたいで働き続ける。2つの勢力を混ぜて5枚続けて出すと、2色の司祭が現れることもある。</p>
+<h3>同時の発動</h3>${RFIG.sync}<p>効果が重なるときは、支配力の高いカードの効果が優先される。</p>
+<h3>デッキ</h3><div class="rdeck"><span><b>40</b>枚</span><span><b>1〜4</b>勢力を自由に混ぜる</span><span>俗：同じカード<b>3</b>枚まで</span><span>業：<b>2</b>枚まで</span><span>禁忌：<b>1</b>枚ずつ、合計<b>3</b>枚まで</span></div>
+<p class="note">試作版のため、カードの数値はすべて仮のもの。</p>
+<h3 class="rmh">くわしい決まり</h3>
+<details class="rmore"><summary>この世界</summary><p>勝った司祭は、両者が捧げたすべてを己の供物として悪神に差し出せる。供物が差し出されるたびに、悪神の寵愛の天秤はその司祭の側へ傾き、悪神の腹は満ちていく。</p><p>悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。悪神は祭壇の上に姿を現し、この儀式でだけ働く【顕現】の効果が目を覚ます。顕現の儀が終わったとき、天秤が傾いている側の司祭が寵愛を得て、もう一方は最後の供物として喰われる。</p></details>
+<details class="rmore"><summary>同時の発動（くわしく）</summary><p>同時に出したカードの効果は、勢力に関係なくすべて同時に発動する。一方が相手の効果で破壊・奪取されても、両方の効果が働く。効果が重なるときは、支配力の高いカードの効果が優先される（同じなら元の支配力の高い方、それも同じなら献納ごとに交互）。忘却の霧の無効化だけは、同時に出したカードに届く。</p></details>
+<details class="rmore"><summary>勢力（くわしく）</summary>
+<h4>生：激情</h4><p>自分のカードが弱体・衰え・破壊を受けるたびに激情が1つ溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない。判定のたびに0に戻る。</p>
+<h4>老：年輪と衰え</h4><p>老の【残留】カードは破壊されない限り祭壇に残り続け、儀式を越えるたびに＋2。「衰え」で下がった支配力は永久に戻らない。</p>
+<h4>病：症状</h4><p>症状（支配力−3）は相手の手札に送り込まれ、手札を汚す。祭壇に出すと消える。</p>
+<h4>死：除外と代償</h4><p>死のカードはトラッシュへ行くときは必ず除外され、二度と戻らない。破壊の効果を使うと、代償として自分の祭壇で最も弱いカードもトラッシュされる（祭壇が空なら手札で最も弱いカードを捨てる）。死の司祭がいれば、代償を払うたびに司祭が＋3される。</p></details>
+<details class="rmore"><summary>司祭（くわしく）</summary><p>単色の司祭：同じ勢力のカードを5枚続けて出すと現れる。ほかの色のカード（相手から送られた症状も含む）を出した瞬間に去る。2色の司祭：2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると現れる。1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る。司祭は儀式をまたいで働き続ける。</p><ul>${Object.entries(PRIESTS).map(([f,p])=>`<li><b>${p.pair?p.pair.map(x=>FAC[x].k).join('×'):FAC[f].k}「${p.name}」</b>：${p.text}</li>`).join('')}</ul></details>
+<details class="rmore"><summary>亞神</summary><p>司祭がいる状態で儀式が始まると、最初の献納の前に亞神を呼ぶかどうか選べる。呼べるのは今の司祭と同じ組み合わせの亞神で、1試合に1回だけ。呼ぶと山札から2枚引き、亞神は豪華な枠で祭壇の左端に降臨する。支配力は0で、亞神以外の影響を受けない。呼んだ儀式が終わると去る（現れるときも去るときも、カードの効果には関わらない）。呼んだことは相手にも分かる。</p></details>
+<details class="rmore"><summary>キーワード</summary><ul>${Object.entries(KW).map(([k,v])=>`<li><b>【${k}】</b>${v}</li>`).join('')}</ul></details>
+<details class="rmore"><summary>悪神の相</summary><ul>${Object.values(ASPECTS).map(a=>`<li><b>${a.name}</b>：${a.text}</li>`).join('')}</ul></details>
+<details class="rmore"><summary>果てしない祀戰</summary><p>始める前に「果てしない祀戰」を選ぶと、顕現の儀は来ず、儀式がくり返される。5回の儀式ごとに、両者のトラッシュと除外がすべて山札に戻って切り直される（仕切り直し）。カードの効果やコンボ、デッキの動きを何度も試すための形式。儀式の判定のあとに「ここで決着」を押すと、その時点の天秤で勝敗が決まる。</p></details>
+<details class="rmore"><summary>保存と復元</summary><p>試合は献納のたびに自動で保存される。タイトルの「続きから」で再開でき、「保存と復元」から過去の時点に戻したり、保存データを書き出して別の場所から読み込んだりできる。</p></details>
 <p class="note">「選んで捨てる」などの効果は、試作版では自動で最も弱いカードを選ぶ。</p></div>`;
 function overlay(){
   const o=UI.ov;if(!o)return'';
