@@ -1933,7 +1933,7 @@ C('byo','zoku','kaijinmushi','灰燼虫',1,'回帰','相手の手札の症状1�
 C('byo','zoku','yugo','融合菌床',0,'餞別','自分の祭壇のほかの病のカード1枚につき＋1。相手の祭壇では、相手が症状を出すたびに、その祭壇で最も強いカードに−2。');
 C('shi','gou','tsuri','吊り縄蝮',5,'餞別','効果なし。相手の祭壇では、儀式の終わりごとに、その祭壇のほかの最も強いカードを破壊する。そのたびに渡した側が代償を払う。');
 C('shi','zoku','sasou','誘う骨踊',2,'回帰','自分のトラッシュか除外から、最も強いカードを屍兵として起こす。自分の山札の上から1枚を除外する。');
-C('shi','gou','gaki','肥え太った魂喰餓鬼',1,'魂喰','【回帰】も持つ。【魂喰】で、1枚から1ずつ奪う。奪った合計が4以上なら、相手の祭壇で最も弱いカードを破壊し、その支配力をこのカードに加える。代償あり。');
+C('shi','gou','gaki','肥え太った魂喰餓鬼',1,'魂喰','【回帰】も持つ。【魂喰】で、1枚から1ずつ奪う。奪った合計が4以上（死の司祭がいるときだけ届く）なら、相手の祭壇で最も弱いカードを破壊し、その支配力をこのカードに加える。代償あり。');
 C('shi','zoku','kokuhai','黒牌の掲手',1,'餞別','自分の除外3枚につき＋1。相手の祭壇では、その祭壇からカードが離れるたびに、その祭壇で最も強いカードに−1。');
 C('shi','zoku','zouo','憎悪の葬列',1,'回帰','前の儀式で破壊された両者のカード1枚につき＋1。');
 C('shi','zoku','inshou','不吉な印章',0,'餞別','天秤を自分側へ3傾ける。相手の祭壇では、儀式を越えるたびに、天秤を渡した側へ3傾ける。');
@@ -1951,7 +1951,7 @@ C('byo','zoku','bleed','止まらぬ出血',2,'','相手の祭壇で最も強い
 C('byo','zoku','swap','入れ替え手術',2,'','相手が同時に出したカードのほうが強ければ、このカードと支配力を入れ替える（加護・屍兵とは入れ替えられない）。そうでなければ、このカードに＋2。');
 C('byo','zoku','claw','掻き毟る爪',3,'','自分の祭壇で最も強いほかのカードに−2、相手の祭壇のカードすべてに−1。');
 C('byo','zoku','chain','感染の連鎖',2,'','相手の手札に症状があれば症状を2枚、なければ1枚送る。');
-C('byo','zoku','swollen','腫れ上がる肉',2,'残留','儀式を越えると支配力が2倍になる。');
+C('byo','zoku','swollen','腫れ上がる肉',2,'残留','儀式を越えると支配力が2倍になる（その儀式だけの±は除いて計算する）。');
 C('byo','zoku','nest','病巣に巣喰う乞食',2,'','この儀式の間、自分が症状を送る（直接置くときも）たびに、1枚につき＋2。');
 C('byo','zoku','damp','不快な湿り気',2,'','相手は次の儀式、手札6枚まで。');
 // 病：神秘の肉腫
@@ -2025,7 +2025,7 @@ C('shi','gou','jaw','魂喰らいの大顎',3,'魂喰','【魂喰】で、1枚�
 C('shi','gou','procession','抜け殻の葬列',1,'','相手の祭壇の支配力0以下のカード1枚につき＋2。');
 C('shi','gou','deathbug','死食い蟲',2,'','相手の祭壇の支配力0以下のカードをすべて破壊する。代償あり。');
 C('shi','zoku','imp','魂喰いの小鬼',1,'魂喰','【魂喰】で、1枚から1ずつ奪う。');
-C('shi','gou','starved','飢えた亡者',2,'魂喰','奪った合計が5以上なら、さらに＋2。');
+C('shi','gou','starved','飢えた亡者',2,'魂喰','奪った合計が4以上（死の司祭がいるときだけ届く）なら、さらに＋2。');
 C('shi','zoku','candle','魂の燭台',0,'魂喰','奪った分を、このカードではなく自分の祭壇で最も強いほかのカードに灯す。');
 C('shi','zoku','ogreworship','鬼の崇拝者',1,'','山札から【魂喰】のカードを2枚手札に加える。');
 C('shi','zoku','panic','恐慌',3,'','この儀式で自分が奪った支配力の合計と同じ枚数だけ、両者は山札の上からカードを捨てる。');
@@ -2181,7 +2181,9 @@ function weaken(G,c,n,L){if(n<=0||c.hid||isCorpse(c))return;if(wd(G,c)){L(`${nm(
 const IMM=(G,x)=>!!(G.F[x.side]&&G.F[x.side].immune);
 function decayC(G,c,n,L){if(n<=0||c.hid||isCorpse(c))return;if(wd(G,c)){L(`${nm(c)}は加護に守られた`);return}if(G.F[c.side].immune){L(`${nm(c)}は皮膚に守られた`);return}c.decay+=n;addFx(c,'衰え',-n);harm(G,c.side);L(`${nm(c)}は永久に衰えた −${n}`)}
 function boost(c,n,L,why){if(!n||c.hid||isCorpse(c))return;c.mod+=n;addFx(c,why||'強化',n);L(`${nm(c)} ${n>0?'＋':'−'}${Math.abs(n)}（${why}）`)}
-function reset(c){if(c.gifted){c.gifted=false;c.base=D[c.id].pow}c.rings=0;c.corpse=false;c.hid=false;c.age=0;c.tn=TN[c.id]||0;c.pl={};c.att=false;c.ret=false;c.hosts=[];c.hostOf=0;c.fx=c.fx.filter(e=>e.t==='衰え');c.mod=0;c.tmp=0;c.stay=0;c.carried=false;c.sealed=false;c.sealedBy=0;c.bleed=false;c.side=c.owner}
+// 亡古の石像：年輪が3つ以上になったら、1回だけ＋5（祭壇を離れると数え直し）
+function mossStatue(c,L){if(c.id==='statue'&&(c.rings||0)>=3&&!c.mossed){c.mossed=true;c.mod+=5;addFx(c,'苔',5,'statue');L(`${nm(c)}は苔むして力を得た（＋5）`)}}
+function reset(c){c.mossed=false;if(c.gifted){c.gifted=false;c.base=D[c.id].pow}c.rings=0;c.corpse=false;c.hid=false;c.age=0;c.tn=TN[c.id]||0;c.pl={};c.att=false;c.ret=false;c.hosts=[];c.hostOf=0;c.fx=c.fx.filter(e=>e.t==='衰え');c.mod=0;c.tmp=0;c.stay=0;c.carried=false;c.sealed=false;c.sealedBy=0;c.bleed=false;c.side=c.owner}
 function exileHook(G,c){if(G.inRitual&&G.P[c.owner].f==='rou_shi'){const t=top(G,c.owner);if(t){t.glory=(t.glory||0)+1;addFx(t,'栄華',1,null)}}if(G.inRitual&&D[c.id].f==='shi'&&G.P[c.owner].f==='shi')G.P[c.owner].pow+=PRIESTS.shi.per}
 function toTrash(G,c){if(c.id==='symptom')return;if(G&&G.inRitual){G.TR=G.TR||{p:[],c:[]};G.TR[c.owner].push(c.uid)}if(c.gifted){toExile(G,c);return}reset(c);c.borrowed=false;if(D[c.id].f==='shi'){c.glory=0;G.S[c.owner].exile.push(c);exileHook(G,c)}else G.S[c.owner].trash.push(c)}
 function toExile(G,c){if(c.id==='symptom')return;reset(c);c.glory=0;c.gifted=false;c.borrowed=false;G.S[c.owner].exile.push(c);exileHook(G,c)}
@@ -2384,7 +2386,7 @@ const FX={
   zouo:(G,m,o,c,oc,L)=>{const n=G.prevDestroyed||0;if(n)boost(c,n,L,'葬列')},
   inshou:(G,m,o,c,oc,L)=>{G.bal+=m==='p'?3:-3;L(`不吉な印章――天秤が${SN[m]}へ3傾く`)},
   imp:(G,m,o,c,oc,L)=>drain(G,m,c,1,L),
-  starved:(G,m,o,c,oc,L)=>{const t=drain(G,m,c,1,L);if(t>=5)boost(c,2,L,'飢え')},
+  starved:(G,m,o,c,oc,L)=>{const t=drain(G,m,c,1,L);if(t>=4)boost(c,2,L,'飢え')},
   candle:(G,m,o,c,oc,L)=>drain(G,m,c,1,L,top(G,m,c)||c),
   procession:(G,m,o,c,oc,L)=>boost(c,2*altar(G,o).filter(x=>!x.hid&&!x.att&&!isCorpse(x)&&eff(x)<=0).length,L,'葬列'),
   deathbug:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(!x.hid&&!x.att&&!isCorpse(x)&&eff(x)<=0){if(destroy(G,x,L))k++}if(k)toll(G,m,c,L)},
@@ -2413,7 +2415,7 @@ const FX={
     reset(x);x.corpse=true;x.owner=m;x.side=m;x.by=m;if(G.P[m].f==='shi'){x.mod+=1;addFx(x,'処刑長',1,null)}altar(G,m).push(x);L(`巧妙な埋葬――「${D[x.id].name}」が屍兵として${SN[m]}の祭壇に起き上がった（${eff(x)}）`)},
   shard:(G,m,o,c,oc,L)=>boost(c,Math.floor(G.F[m].drained/2),L,'魂片'),
   cauldron:(G,m,o,c,oc,L)=>{const n=G.F[m].passion,t=top(G,o);if(n&&t){L('煮え立つ流砂が呑み込む');weaken(G,t,n,L)}},
-  carver:(G,m,o,c,oc,L)=>{if(G.P[m].f==='sei_rou')G.F[m].passion++;let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&isRing(x)&&(!t||eff(x)>eff(t)))t=x;if(t){t.mod+=2;addFx(t,'年輪',2,'carver');t.rings=(t.rings||0)+1;L(`${nm(t)}に年輪が刻まれた`)}},
+  carver:(G,m,o,c,oc,L)=>{if(G.P[m].f==='sei_rou')G.F[m].passion++;let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&isRing(x)&&(!t||eff(x)>eff(t)))t=x;if(t){t.mod+=2;addFx(t,'年輪',2,'carver');t.rings=(t.rings||0)+1;L(`${nm(t)}に年輪が刻まれた`);mossStatue(t,L)}},
   rash:(G,m,o,c,oc,L)=>boost(c,2*G.S[o].hand.filter(x=>x.id==='symptom').length,L,'発疹'),
   well:(G,m,o,c,oc,L)=>{byoShi(G,m);const d=G.S[o].deck;for(let i=0;i<2;i++)d.splice(Math.floor(Math.random()*(d.length+1)),0,mk('symptom',o));L(`${SN[o]}の山札に症状が混ぜ込まれた`)},
   dancepriestess:(G,m,o,c,oc,L)=>{const n=G.F[m].tolls||0;if(n)boost(c,3*n,L,'舞踏')},
@@ -2634,7 +2636,7 @@ function judge(G,L){HG=G;
     else if(c.hid){c.age++;c.carried=true;c.mod=0;c.tmp=0;c.bleed=false;c.fx=[];keep.push(c)}
     else if(c.stay>0){
       c.fx=c.fx.filter(e=>e.t!=='弱体'&&e.t!=='眠り'&&e.t!=='魂'&&e.t!=='魂喰');
-      if(isRing(c)){const r=G.P[s].f==='rou'?3:2;c.mod+=r;addFx(c,'年輪',r,null);if(G.P[s].f==='sei_rou')G.F[s].nextPassion++;c.rings=(c.rings||0)+1;if(c.id==='statue'&&c.rings===3){c.mod+=5;addFx(c,'苔',5,'statue');L(`${nm(c)}は苔むして力を得た（＋5）`)}}else{c.stay--;if(c.id==='swollen'&&eff(c)>0){addFx(c,'腫れ',eff(c),'swollen');c.mod+=eff(c)}}
+      if(isRing(c)){const r=G.P[s].f==='rou'?3:2;c.mod+=r;addFx(c,'年輪',r,null);if(G.P[s].f==='sei_rou')G.F[s].nextPassion++;c.rings=(c.rings||0)+1;mossStatue(c,L);}else{c.stay--;if(c.id==='swollen'){const v=eff(c)-c.tmp;if(v>0){addFx(c,'腫れ',v,'swollen');c.mod+=v}}}
       c.carried=true;c.tmp=0;c.bleed=false;keep.push(c)}
     else if(c.id==='symptom'){}
     else if(isRet(c)&&!c.retDone){reset(c);c.retDone=true;c.rx=true;G.S[c.owner].hand.push(c)}
