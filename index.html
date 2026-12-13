@@ -1005,6 +1005,7 @@ html.nosynth{font-synthesis:none}
 .card.full .cn{order:2;margin-top:auto;padding-bottom:0}
 .card.full .ft{order:3}
 .card.full .gb,.card.full .cr,.card.full .glb{z-index:2}
+.card.full.icl .gb{right:auto!important;left:6px!important}.card.full.icl .cr{left:auto!important;right:6px!important}
 #tone{position:fixed;inset:-2px;z-index:2147483647;pointer-events:none}
 /* 札の詳細：絵のある札は、画面に合わせて大きく見せる。札の中の文字も大きさに合わせて大きくする */
 .dbox:has(.det>.card.full){width:min(900px,100%)}
@@ -2759,9 +2760,10 @@ const facOrder=['sei','rou','byo','shi'];
 
 // カードの絵：札の id → [画像ファイル, 絵の中で見せる位置]。ここに書いた札だけ、絵を札いっぱいに広げた形（全面）で出る。
 // 絵は art フォルダに置く。例）fury:['art/fury.jpg','30% 35%']
+// 3つ目に 'l' と書くと、右上の印（業・禁など）を左上へ、左上の印（肉2など）を右上へ入れ替える。印が顔や絵の大事な所に重なるときに使う。
 const ART={
   headsman:['art/カード/生/相食む謝肉祭/業/争乱の断頭者.jpg','50% 40%'],
-  giant:['art/カード/生/神前の血闘者/業/巨躯の闘士.jpg','50% 40%'],
+  giant:['art/カード/生/神前の血闘者/業/巨躯の闘士.jpg','50% 40%','l'],
   clamp:['art/カード/老/凝怨の枯れ手/俗/群がる皺指.jpg','50% 40%'],
   sage:['art/カード/老/共通/俗/呆けた賢者.jpg','50% 45%'],
   root:['art/カード/病/神秘の肉腫/業/根を張る肉腫.jpg','50% 55%'],
@@ -2769,7 +2771,7 @@ const ART={
   guide:['art/カード/死/群屍の復讐/業/冥府の導き手.jpg','50% 45%'],
   funeral:['art/カード/死/奔走する葬送者/禁忌/葬送の大船団.jpg','50% 45%'],
   erase:['art/カード/死/奔走する葬送者/業/略式処刑人.jpg','55% 40%'],
-  dancepriestess:['art/カード/死/奔走する葬送者/業/葬送の舞踏巫女.jpg','60% 40%'],
+  dancepriestess:['art/カード/死/奔走する葬送者/業/葬送の舞踏巫女.jpg','60% 40%','l'],
   crow:['art/カード/死/共通/俗/頭骨を毟る棘烏.jpg','50% 40%']
 };
 // 仮の絵：絵がまだない札に、勢力ごとの絵を出す（設定の「仮の絵」で切り替え）
@@ -2778,7 +2780,7 @@ function cardHTML(c,cls='',act='sel'){
   if(c.hid&&c.side==='c')return`<button class="card back ${cls}" data-a="${act}" data-u="${c.uid}" aria-label="伏せ札"><div class="cn">伏せ札</div><div class="art"><span>怨</span></div><div class="ft"><span class="pw">${2*(c.age||0)}</span></div>${c.age?`<span class="cr">${c.age}</span>`:''}</button>`;
   if(c.hid)cls+=' hidtrap';if(c.corpse)cls+=' corpse';
   const d=D[c.id],m=(c.mod||0)+(c.tmp||0)-(c.decay||0),g=d.g&&GR[d.g],ar=ART[c.id]||(OPT.tmpart&&c.id!=='symptom'&&TMP_ART[d.f]);
-  return`<button class="card f-${d.f} ${ar?'full':''} ${cls} ${c.id==='symptom'?'tok':''} ${d.g==='kin'?'kin':d.g==='gou'?'gou':''}" data-a="${act}" data-u="${c.uid}" aria-label="${esc(d.name)} 支配力${c.base+m}">
+  return`<button class="card f-${d.f} ${ar?'full':''} ${ar&&ar[2]==='l'?'icl':''} ${cls} ${c.id==='symptom'?'tok':''} ${d.g==='kin'?'kin':d.g==='gou'?'gou':''}" data-a="${act}" data-u="${c.uid}" aria-label="${esc(d.name)} 支配力${c.base+m}">
   <div class="cn">${esc(d.name)}</div><div class="art">${ar?`<img src="${ar[0]}" alt="" loading="lazy" decoding="async" style="object-position:${ar[1]||'50% 40%'}">`:`<span>${FAC[d.f].k}</span>`}</div>
   <div class="ft"><span class="pw ${c.hid?'dn':m>0?'up':m<0?'dn':''}">${c.hid?2*(c.age||0):c.base+m}</span>${d.kw?`<span class="kw ${d.kw==='年輪'?'mk':''}">${d.kw}</span>`:MARK[c.id]?`<span class="kw mk">${MARK[c.id]}</span>`:''}${KW2[c.id]?`<span class="kw">${KW2[c.id]}</span>`:''}${d.man?'<span class="kw">顕</span>':''}</div>${c.glory?`<span class="glb">栄${c.glory}</span>`:''}
   ${g?`<span class="gb ${d.g}">${d.g==='kin'?'禁':g.k}</span>`:''}${c.inc?'<span class="cr hd">潜伏</span>':''}${c.hid?`<span class="cr hd">伏${c.age?c.age:''}</span>`:c.corpse?'<span class="cr cp">屍兵</span>':c.att?'<span class="cr wm">寄生</span>':c.hostOf?'<span class="cr wm">宿主</span>':isTumor(c)&&c.tn?`<span class="cr tm">肉${c.tn}</span>`:c.gifted?'<span class="cr gf">餞別</span>':c.carried?'<span class="cr">残</span>':''}</button>`;
