@@ -625,8 +625,8 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .opl.big{font-family:var(--font-title);font-size:clamp(34px,8vw,62px);letter-spacing:.3em;text-indent:.3em;color:#8a1a14;line-height:1.3;align-self:center;text-shadow:0 0 10px #000,0 0 3px #000;transform:none;transition:opacity 2.4s}
 .k-evil .optx{top:0;grid-template-rows:1fr}
 /* 絵の動き（--d は場面の長さ） */
-.k-planet .opimg{animation:opplanet var(--d) linear forwards;transform:scale(2.9)}
-@keyframes opplanet{from{transform:scale(3.6)}to{transform:scale(2.9)}}
+.k-planet .opimg{object-fit:contain;animation:opplanet var(--d) linear forwards;transform:scale(.96)}
+@keyframes opplanet{from{transform:scale(1.19)}to{transform:scale(.96)}}
 .k-planet .opvig{background:radial-gradient(circle at 50% 50%,#0000 0,#0000 22vmin,#000 46vmin)}
 .k-panx .opimg{animation:oppanx var(--d) linear forwards}
 @keyframes oppanx{from{object-position:0% 50%;transform:scale(1.08)}to{object-position:100% 50%;transform:scale(1)}}
@@ -2950,6 +2950,7 @@ const GALLERY=[
   {sec:'勢力の絵',src:'art/tmp-shi.jpg',name:'死',note:'死の勢力の札に出る仮の絵'},
   {sec:'札の裏',src:'art/back-eye.jpg',name:'悪神の目',note:'伏せた札の裏'},
   {sec:'オープニングの絵',src:'art/op/op1.jpg',name:'囚人惑星',note:'手に囲まれた黒い惑星'},
+  {sec:'オープニングの絵',src:'art/op/op14.jpg',name:'黒い惑星',note:'金の光輪に囲まれた黒い惑星'},
   {sec:'オープニングの絵',src:'art/op/op2.jpg',name:'収監と荒廃',note:'墜ちた船と鎖の列'},
   {sec:'オープニングの絵',src:'art/op/op3.jpg',name:'救済を待つ世代',note:'赤い月へ伸びる手'},
   {sec:'オープニングの絵',src:'art/op/op13.jpg',name:'空へ伸びる手',note:'星空の赤い月へ手を伸ばす、根の生えた人々'},
@@ -3702,7 +3703,7 @@ document.addEventListener('click',e=>{
 // 文の代わりに {big:'文字'} と書くと、画面いっぱいに判子のように打ちつける（『悪神』）。
 // m：曲の番号（もとの場面の番号）。c:1 は前の場面の続き（曲を変えない）
 const OPS=[
- {img:'art/op/op1.jpg',k:'planet',m:0,t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない／星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
+ {img:'art/op/op14.jpg',k:'planet',m:0,t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない／星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
  {img:'art/op/op2.jpg',k:'panx',m:1,t:['かつて赫赫たる銀河文明の老廃物として／産まれる億万の罪状に触れた哀れな囚人を集め、拘束し、拷問する収監惑星であり、廃棄惑星だったその星は、人類の星間文明の衰退とともに／荒廃したまま捨て置かれた。','人々は支配者の残した／機械的で自動的な惑星の働きによる／苛烈な支配と無益な労苦の果てに、あらゆる艱難辛苦の中で／ただ呻き生きるしかなかった。']},
  {img:'art/op/op9.jpg',k:'panx',m:2,t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。']},
  {img:'art/op/op3.jpg',k:'up',m:2,c:1,t:['しかし数十年、数百年、数千年を超えても汚濁に塗れたまま／生きざるを得なかった哀れな人々の絶叫は、']},
