@@ -1000,9 +1000,10 @@ html.nosynth{font-synthesis:none}
 .card.full{background:#000}
 .card.full .art{position:absolute;inset:0;margin:0;border-radius:0;background:#000;display:block;z-index:0}
 .card.full .art img{width:100%;height:100%;object-fit:cover;display:block}
-.card.full .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#000000e0 0,#00000099 14%,transparent 30%,transparent 60%,#000000b0 82%,#000000ee 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px color-mix(in srgb,var(--fc) 35%,transparent)}
+.card.full .art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 0,transparent 50%,#00000080 66%,#000000d0 82%,#000000f0 100%);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px color-mix(in srgb,var(--fc) 35%,transparent)}
 .card.full .cn,.card.full .ft{position:relative;z-index:1;text-shadow:0 1px 3px #000,0 0 8px #000}
-.card.full .ft{margin-top:auto}
+.card.full .cn{order:2;margin-top:auto;padding-bottom:0}
+.card.full .ft{order:3}
 .card.full .gb,.card.full .cr,.card.full .glb{z-index:2}
 #tone{position:fixed;inset:-2px;z-index:2147483647;pointer-events:none}
 /* 札の詳細：絵のある札は、画面に合わせて大きく見せる。札の中の文字も大きさに合わせて大きくする */
