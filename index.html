@@ -615,6 +615,10 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .opq{font-family:var(--font-title);font-size:clamp(20px,4vw,30px);letter-spacing:.4em;text-indent:.4em;color:var(--gold);margin:0}
 .opbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.opbtns .btn{min-height:50px;padding:0 22px;font-size:16px}
 .opnote{font-size:13px;color:#a99a84;margin:0}
+/* 飛ばすボタン：始まる前は小さく下に、始まったあとは右上に出す */
+.opskip0{min-height:40px;padding:0 16px;font-size:13px;opacity:.85}
+.opskip{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:40px;padding:0 16px;font-size:13px;letter-spacing:.2em;background:#0008;opacity:0;pointer-events:none;transition:opacity .6s}
+#opening.run .opskip{opacity:.8;pointer-events:auto}#opening.run .opskip:hover{opacity:1}
 .opst{position:absolute;inset:0;opacity:0;transition:opacity 1.4s}
 .opst.on{opacity:1}.opst.gone{opacity:0}
 .opimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
@@ -3731,7 +3735,9 @@ function opening(){
   const el=document.createElement('div');el.id='opening';el.setAttribute('role','dialog');el.setAttribute('aria-label','オープニング');
   el.innerHTML=`<div class="opgate"><div class="opsig" aria-hidden="true"></div><p class="opq">悪神の祭壇へ</p>
     <div class="opbtns"><button class="btn glow" data-op="1">音とともに始める</button><button class="btn ghost" data-op="0">音なしで始める</button></div>
-    <p class="opnote">始まったあとは、画面に1回触れると次の場面へ、2回続けて触れるとタイトルへ飛ばせます</p></div>`;
+    <button class="btn ghost sm opskip0" data-op="skip">オープニングを飛ばす</button>
+    <p class="opnote">始まったあとは、画面に1回触れると次の場面へ。右上の「飛ばす」か、2回続けて触れるとタイトルへ</p></div>
+    <button class="btn ghost sm opskip" data-op="skip" aria-label="オープニングを飛ばしてタイトルへ">飛ばす</button>`;
   document.body.appendChild(el);
   [...new Set(OPS.map(s=>s.img).filter(Boolean)),'art/back-eye.jpg'].forEach(src=>{const i=new Image();i.src=src});
   const timers=[];let live=false,done=false,t0=0,cur=0,tapT=0;
@@ -3760,6 +3766,8 @@ function opening(){
   // 最後：暗転して、そのままタイトル画面へ
   const fin=()=>{const prev=el.querySelector('.opst:not(.gone)');if(prev)prev.classList.add('gone');at(2000,finish)};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-op]');
+    // 「飛ばす」：始まる前でも途中でも、すぐタイトルへ（始まる前に押したときは、音の設定は今のまま）
+    if(b&&b.dataset.op==='skip'){if(!live){live=true;el.querySelector('.opgate').classList.add('gone')}finish();return}
     if(!live){if(!b)return;live=true;t0=Date.now();try{SFX.setBgm(b.dataset.op==='1')}catch(e){}
       el.querySelector('.opgate').classList.add('gone');el.classList.add('run');at(700,()=>scene(+((location.search.match(/[?&]opat=(\d+)/)||[])[1]||0)));return}  // ?opat=番号 でその場面から（確かめる用）
     if(done||Date.now()-t0<800)return;
