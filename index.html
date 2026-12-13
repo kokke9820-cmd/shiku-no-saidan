@@ -1948,7 +1948,7 @@ C('byo','zoku','ache','疼く傷口',2,'','この儀式ですでに出した自�
 C('byo','zoku','scab','膿む瘡蓋',1,'','自分の手札の症状を2枚まで相手の手札へ移し、移した1枚につき＋1。症状がなければ症状を1枚送る。');
 C('byo','zoku','nausea','嘔気',3,'','相手の手札で最も弱いカードを、相手の祭壇に吐き出させる（効果は発動しない）。');
 C('byo','zoku','bleed','止まらぬ出血',2,'','相手の祭壇で最も強いカードが出血し、この儀式の献納が進むたびに−1。');
-C('byo','zoku','swap','入れ替え手術',2,'','相手が同時に出したカードのほうが強ければ、このカードと支配力を入れ替える。そうでなければ、このカードに＋2。');
+C('byo','zoku','swap','入れ替え手術',2,'','相手が同時に出したカードのほうが強ければ、このカードと支配力を入れ替える（加護・屍兵とは入れ替えられない）。そうでなければ、このカードに＋2。');
 C('byo','zoku','claw','掻き毟る爪',3,'','自分の祭壇で最も強いほかのカードに−2、相手の祭壇のカードすべてに−1。');
 C('byo','zoku','chain','感染の連鎖',2,'','相手の手札に症状があれば症状を2枚、なければ1枚送る。');
 C('byo','zoku','swollen','腫れ上がる肉',2,'残留','儀式を越えると支配力が2倍になる。');
@@ -2178,6 +2178,7 @@ function lowHand(h){let k=-1;h.forEach((x,i)=>{if(k<0||x.base-x.decay<h[k].base-
 function harm(G,s){const F=G.F[s];F.harmed=true;F.passion++;for(const x of altar(G,s))if(x.id==='sweat'&&!x.corpse)x.mod+=2}
 function reveal(G,c,L){if(!c.hid)return;c.hid=false;c.mod=0;c.tmp=0;L(`${nm(c)}の怨は暴かれた`)}
 function weaken(G,c,n,L){if(n<=0||c.hid||isCorpse(c))return;if(wd(G,c)){L(`${nm(c)}は加護に守られた`);return}if(G.F[c.side].immune){L(`${nm(c)}は皮膚に守られた`);return}c.tmp-=n;addFx(c,'弱体',-n);harm(G,c.side);L(`${nm(c)} −${n}`)}
+const IMM=(G,x)=>!!(G.F[x.side]&&G.F[x.side].immune);
 function decayC(G,c,n,L){if(n<=0||c.hid||isCorpse(c))return;if(wd(G,c)){L(`${nm(c)}は加護に守られた`);return}if(G.F[c.side].immune){L(`${nm(c)}は皮膚に守られた`);return}c.decay+=n;addFx(c,'衰え',-n);harm(G,c.side);L(`${nm(c)}は永久に衰えた −${n}`)}
 function boost(c,n,L,why){if(!n||c.hid||isCorpse(c))return;c.mod+=n;addFx(c,why||'強化',n);L(`${nm(c)} ${n>0?'＋':'−'}${Math.abs(n)}（${why}）`)}
 function reset(c){if(c.gifted){c.gifted=false;c.base=D[c.id].pow}c.rings=0;c.corpse=false;c.hid=false;c.age=0;c.tn=TN[c.id]||0;c.pl={};c.att=false;c.ret=false;c.hosts=[];c.hostOf=0;c.fx=c.fx.filter(e=>e.t==='衰え');c.mod=0;c.tmp=0;c.stay=0;c.carried=false;c.sealed=false;c.sealedBy=0;c.bleed=false;c.side=c.owner}
@@ -2250,7 +2251,7 @@ function destroy(G,c,L,quiet){
   if(wd(G,c)){L(`${nm(c)}は加護に守られ、壊れない`);return false}
   if(c.wg&&c.hostOf){L(`${nm(c)}は鋳回虫に囲われ、壊れない`);return false}
   const P=G.P[s];if(P.f==='rou'&&!P.guard&&G.inRitual){P.guard=true;L(`蜘蛛翁が糸を張り、${nm(c)}の破壊を防いだ`);return false}
-  const hw=c.hostOf;a.splice(i,1);harm(G,s);G.R.destroyed++;G.F[s].lost++;if(G.P[s].f==='sei_shi'){G.P[s].pow+=2;G.F[s].passion++}{const k=other(s);if(G.P[k].f==='rou_shi'&&c.decay>0&&c.owner!==k&&ACT===k){c.decay+=2;L(`錆刃が${nm(c)}に衰えを刻む（−2）`)}}G.F[s].lostUids.push(c.uid);if(D[c.id].f==='sei')G.F[s].lostSei++;leaveHook(G,s,c,L);
+  const hw=c.hostOf;a.splice(i,1);harm(G,s);G.R.destroyed++;G.F[s].lost++;if(G.P[s].f==='sei_shi'){G.P[s].pow+=2;G.F[s].passion++}{const k=other(s);if(G.P[k].f==='rou_shi'&&c.decay>0&&c.owner!==k&&ACT===k&&!G.F[s].immune){c.decay+=2;L(`錆刃が${nm(c)}に衰えを刻む（−2）`)}}G.F[s].lostUids.push(c.uid);if(D[c.id].f==='sei')G.F[s].lostSei++;leaveHook(G,s,c,L);
   if(!quiet)L(`${nm(c)}は破壊された`);
   if(G.F[s].doomed)toExile(G,c);else toTrash(G,c);
   if(hw){for(const z of ['p','c'])for(const w of altar(G,z))if(w.uid===hw&&w.id==='thinworm'){const u=top(G,w.owner);if(u){boost(u,2,L,'細い回虫')}}}
@@ -2269,7 +2270,7 @@ function searchKw(G,s,kw,L){const d=G.S[s].deck,rank=x=>(D[x.id].g==='kin'?100:D
 const TRAP_DESTROYERS=new Set(['deathbug','erase','ultimate','reaper','makeup','executioner','socket','sandcurse','funeral','pervert','scorch','rage']);
 // 罠：cond(相手が出したカード) と fire(罠の持ち主m, 相手o, 罠c, 相手のカードoc)
 const TRAPS={
-  abyss:{cond:(G,oc)=>['gou','kin'].includes(D[oc.id].g),fire:(G,m,o,c,oc,L)=>{steal(G,m,oc,L);if(c.age)boost(oc,(G.manifest?4:2)*c.age,L,'奈落')}},
+  abyss:{cond:(G,oc)=>['gou','kin'].includes(D[oc.id].g),fire:(G,m,o,c,oc,L)=>{steal(G,m,oc,L);if(c.age&&altar(G,m).includes(oc))boost(oc,(G.manifest?4:2)*c.age,L,'奈落')}},
   scribe:{cond:(G,oc)=>eff(oc)>=6,fire:(G,m,o,c,oc,L)=>{const a=altar(G,o),i=a.indexOf(oc);if(i<0)return;if(wd(G,oc)){L(`${nm(oc)}は加護に守られ、奪われない`);return}a.splice(i,1);harm(G,o);leaveHook(G,o,oc,L);reset(oc);oc.side=m;oc.borrowed=true;if(c.age){oc.glory=(oc.glory||0)+c.age;addFx(oc,'栄華',c.age,'scribe')};G.S[m].hand.push(oc);L(`「${D[oc.id].name}」は${SN[m]}の手札へ擦り取られた`)}},
   ambush:{cond:(G,oc)=>TRAP_DESTROYERS.has(oc.id),fire:(G,m,o,c,oc,L)=>{oc.sealed=true;L(`${nm(oc)}の破壊は待ち伏せに阻まれた`);destroy(G,oc,L);if(c.age){const t=top(G,o);if(t)weaken(G,t,2*c.age,L)}}},
   needle:{cond:(G,oc)=>eff(oc)>=3,fire:(G,m,o,c,oc,L)=>weaken(G,oc,4+2*c.age,L)},
@@ -2312,7 +2313,7 @@ const FX={
   desire:(G,m,o,c,oc,L)=>{if(G.F[m].passion>=4){for(let i=0;i<(G.manifest?2:1);i++){const t=top(G,o);if(t)steal(G,m,t,L)}}},
   fury:(G,m,o,c,oc,L)=>{if(G.F[m].harmed)boost(c,4,L,'血涙')},
   wail:(G,m,o,c,oc,L)=>boost(c,3*G.F[m].lost,L,'慟哭'),
-  pervert:(G,m,o,c,oc,L)=>{const t=low(G,m,c);if(!t)return;const v=eff(t);destroy(G,t,L);boost(c,v,L,'倒錯')},
+  pervert:(G,m,o,c,oc,L)=>{const t=low(G,m,c);if(!t)return;const v=eff(t);if(destroy(G,t,L))boost(c,v,L,'倒錯')},
   impulse:(G,m,o,c,oc,L)=>{const S=G.S[m];if(!S.deck.length)return;const x=S.deck.pop();placeOn(G,m,x);L(`衝動のまま「${D[x.id].name}」が祭壇に出た`)},
   lust:(G,m,o,c,oc,L)=>{const k=drawN(G,m,Math.min(3,G.F[m].passion));if(k)L(`${SN[m]}は情欲のまま${k}枚引いた`)},
   mirror:(G,m,o,c,oc,L)=>boost(c,altar(G,m).length-1,L,'自己愛'),
@@ -2366,10 +2367,10 @@ const FX={
   chidamari:(G,m,o,c,oc,L)=>{G.F[m].bandBuff=(G.F[m].bandBuff||0)+3;for(const x of altar(G,m))if(x!==c&&(D[x.id].kw==='血闘'||D[x.id].kw==='共喰い')){x.mod+=3;addFx(x,'樂隊',3,'chidamari')}L('樂隊が血を煽る')},
   hitsubo:(G,m,o,c,oc,L)=>{G.F[m].passion+=1;L(`${SN[m]}の激情＋1`)},
   gesu:(G,m,o,c,oc,L)=>{const n=G.F[m].seiCount||0;if(n){G.F[m].passion+=n;L(`${SN[m]}の激情＋${n}`)}},
-  furukizu:(G,m,o,c,oc,L)=>{const n=altar(G,m).filter(x=>x!==c&&isRing(x)&&!x.hid).length;if(n)boost(c,n,L,'古傷');const t=top(G,o);if(t&&!wd(G,t)){t.decay+=3;addFx(t,'衰え',-3,'furukizu');harm(G,o);L(`古傷が${nm(t)}を疼かせる（衰え−3）`)}},
+  furukizu:(G,m,o,c,oc,L)=>{const n=altar(G,m).filter(x=>x!==c&&isRing(x)&&!x.hid).length;if(n)boost(c,n,L,'古傷');const t=top(G,o);if(t&&!wd(G,t)&&!IMM(G,t)){t.decay+=3;addFx(t,'衰え',-3,'furukizu');harm(G,o);L(`古傷が${nm(t)}を疼かせる（衰え−3）`)}},
   yamanba:(G,m,o,c,oc,L)=>{const tr=altar(G,m).find(x=>x.hid);if(tr){tr.age++;L(`山姥が怨を研ぐ（積怨${tr.age}）`);return}const d=G.S[m].deck;const k=d.findIndex(x=>D[x.id].kw==='怨');if(k<0)return;const x=d.splice(k,1)[0];x.side=m;x.by=m;x.hid=true;x.age=1;x.pl={};x.mod=0;x.tmp=0;x.stay=1;x.setAt=G.round*10+G.step;altar(G,m).push(x);L(`山姥が${SN[m]}の祭壇に怨を伏せた`)},
-  sabite:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&!oc.hid&&!wd(G,oc)){oc.decay+=2;addFx(oc,'衰え',-2,'sabite');harm(G,o);L(`${nm(oc)}が錆びつく（衰え−2）`)}},
-  zangen:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t&&!wd(G,t)){t.decay++;addFx(t,'衰え',-1,'zangen');harm(G,o)}},
+  sabite:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&!oc.hid&&!wd(G,oc)&&!IMM(G,oc)){oc.decay+=2;addFx(oc,'衰え',-2,'sabite');harm(G,o);L(`${nm(oc)}が錆びつく（衰え−2）`)}},
+  zangen:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t&&!wd(G,t)&&!IMM(G,t)){t.decay++;addFx(t,'衰え',-1,'zangen');harm(G,o)}},
   furune:(G,m,o,c,oc,L)=>{for(const x of altar(G,m))if(D[x.id].kw==='呪根'&&!x.hid){x.mod+=1;addFx(x,'古根',1,'furune')}},
   shubako:(G,m,o,c,oc,L)=>sendSymptom(G,m,2,L),
   saisei:(G,m,o,c,oc,L)=>{sendSymptom(G,m,2,L);let k=0;for(const x of altar(G,m))if(isTumor(x)){x.tn+=2;k++}if(k)L(`肉腫が再生する（肉腫の数値＋2）`);replant(G,m)},
@@ -2378,7 +2379,7 @@ const FX={
   kaijinmushi:(G,m,o,c,oc,L)=>{const n=G.S[o].hand.filter(x=>x.id==='symptom').length*3;if(n){c.glory=(c.glory||0)+n;addFx(c,'栄華',n,'kaijinmushi');L(`灰燼虫が肥える（栄華＋${n}）`)}},
   yugo:(G,m,o,c,oc,L)=>{const n=altar(G,m).filter(x=>x!==c&&D[x.id].f==='byo'&&x.id!=='symptom'&&!x.hid).length;if(n)boost(c,n,L,'菌床')},
   sasou:(G,m,o,c,oc,L)=>{raiseFrom(G,m,[G.S[m].trash,G.S[m].exile],1,L);const d=G.S[m].deck;if(d.length){const x=d.pop();toExile(G,x);L(`${SN[m]}の山札から「${D[x.id].name}」が除外された`)}},
-  gaki:(G,m,o,c,oc,L)=>{const t=drain(G,m,c,1,L);if(t>=4){let w=null;for(const x of altar(G,o))if(!x.hid&&!x.att&&(!w||eff(x)<eff(w)))w=x;if(w){const v=Math.max(0,eff(w));destroy(G,w,L);if(v){c.mod+=v;addFx(c,'餓鬼',v,'gaki')}toll(G,m,c,L)}}},
+  gaki:(G,m,o,c,oc,L)=>{const t=drain(G,m,c,1,L);if(t>=4){let w=null;for(const x of altar(G,o))if(!x.hid&&!x.att&&(!w||eff(x)<eff(w)))w=x;if(w){const v=Math.max(0,eff(w));if(destroy(G,w,L)){if(v){c.mod+=v;addFx(c,'餓鬼',v,'gaki')}toll(G,m,c,L)}}}},
   kokuhai:(G,m,o,c,oc,L)=>{const n=Math.floor(G.S[m].exile.length/3);if(n)boost(c,n,L,'黒牌')},
   zouo:(G,m,o,c,oc,L)=>{const n=G.prevDestroyed||0;if(n)boost(c,n,L,'葬列')},
   inshou:(G,m,o,c,oc,L)=>{G.bal+=m==='p'?3:-3;L(`不吉な印章――天秤が${SN[m]}へ3傾く`)},
@@ -2464,7 +2465,7 @@ const FX={
   scab:(G,m,o,c,oc,L)=>{const h=G.S[m].hand,sy=h.filter(x=>x.id==='symptom').slice(0,2);if(sy.length){G.S[m].hand=h.filter(x=>!sy.includes(x));sy.forEach(x=>{x.owner=o;x.side=o});G.S[o].hand.push(...sy);L(`${sy.length}枚の症状を${SN[o]}へ移した`);boost(c,sy.length,L,'瘡蓋')}else sendSymptom(G,m,1,L)},
   nausea:(G,m,o,c,oc,L)=>{const h=G.S[o].hand;if(!h.length)return;const x=h.splice(lowHand(h),1)[0];placeOn(G,o,x);L(`${SN[o]}は「${D[x.id].name}」を吐き出した`)},
   bleed:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t){t.bleed=true;L(`${nm(t)}が出血し始めた`)}},
-  swap:(G,m,o,c,oc,L)=>{const ok=oc&&oc.side===o&&altar(G,o).includes(oc)&&!oc.hid&&eff(oc)>eff(c);if(!ok){if(altar(G,m).includes(c))boost(c,2,L,'手術');return}const a=eff(c),b=eff(oc);c.mod+=b-a;oc.mod+=a-b;addFx(c,'入れ替え',b-a);addFx(oc,'入れ替え',a-b);L(`支配力が入れ替わった（${a}⇔${b}）`)},
+  swap:(G,m,o,c,oc,L)=>{const ok=oc&&oc.side===o&&altar(G,o).includes(oc)&&!oc.hid&&!isCorpse(oc)&&!wd(G,oc)&&eff(oc)>eff(c);if(!ok){if(altar(G,m).includes(c))boost(c,2,L,'手術');return}const a=eff(c),b=eff(oc);c.mod+=b-a;oc.mod+=a-b;addFx(c,'入れ替え',b-a);addFx(oc,'入れ替え',a-b);L(`支配力が入れ替わった（${a}⇔${b}）`)},
   claw:(G,m,o,c,oc,L)=>{const t=top(G,m,c);if(t)weaken(G,t,2,L);for(const x of altar(G,o))weaken(G,x,1,L)},
   chain:(G,m,o,c,oc,L)=>sendSymptom(G,m,G.S[o].hand.some(x=>x.id==='symptom')?2:1,L),
   damp:(G,m,o,c,oc,L)=>{G.F[o].limit=6;setSrc(G,o,'limit');L(`${SN[o]}は次の儀式、手札6枚まで`)},
@@ -2473,24 +2474,24 @@ const FX={
   funeral:(G,m,o,c,oc,L)=>{L('葬送の大船団――祭壇のすべてが葬られる');let sum=0;for(const s of ['p','c'])for(const x of [...altar(G,s)])if(x!==c){const v=eff(x);if(destroy(G,x,L,true))sum+=Math.max(0,v)}if(G.manifest){c.fback=Math.max(1,Math.floor(sum/2));L(`葬送の大船団は${c.fback}の重みを積んで手札へ戻る`)}},
   lord:(G,m,o,c,oc,L)=>{const ids=new Set(((G.TR||{})[o])||[]),T=G.S[o].trash;let k=0;for(const x of [...T])if(ids.has(x.uid)){T.splice(T.indexOf(x),1);x.side=m;x.by=m;placeOn(G,m,x);if(G.manifest)boost(x,3,L,'死の支配');k++}if(k)L(`死の支配者が、${SN[o]}の捨てた${k}枚を従えた`)},
   ultimate:(G,m,o,c,oc,L)=>{if(G.manifest)return;const t=top(G,o);if(t)exileOne(G,t,L)},
-  erase:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t){destroy(G,t,L);toll(G,m,c,L)}},
+  erase:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t&&destroy(G,t,L))toll(G,m,c,L)},
   mound:(G,m,o,c,oc,L)=>{const x=G.S[m].exile.length;boost(c,x,L,'死の山');if(x){G.bal+=m==='p'?-x:x;L(`${SN[m]}は寵愛 ${x} を死の山に積んだ`)}},
   dance:(G,m,o,c,oc,L)=>{const S=G.S[m];let k=0;for(let i=0;i<3;i++){const pool=S.trash.length+S.exile.length;if(!pool)break;let r=Math.floor(Math.random()*pool);const x=r<S.trash.length?S.trash.splice(r,1)[0]:S.exile.splice(r-S.trash.length,1)[0];S.hand.push(x);k++}if(k)L(`${SN[m]}は${k}枚の屍を踊らせた`)},
   corpse:(G,m,o,c,oc,L)=>{const h=G.S[m].hand;if(!h.length)return;const x=h.splice(lowHand(h),1)[0];L(`${SN[m]}は「${D[x.id].name}」を骸に捧げた`);toTrash(G,x);boost(c,3,L,'骸')},
-  reaper:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)>=0&&eff(x)<=1){destroy(G,x,L);k++}if(k)toll(G,m,c,L)},
+  reaper:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)>=0&&eff(x)<=1&&destroy(G,x,L))k++;if(k)toll(G,m,c,L)},
   sever:(G,m,o,c,oc,L)=>{const h=G.S[o].hand;if(!h.length)return;const x=h.splice(Math.floor(Math.random()*h.length),1)[0];L(`${SN[o]}の手札から「${D[x.id].name}」が食いちぎられた`);if(x.id==='symptom')return;raiseFrom(G,m,[[x]],1,L)},
   hades:(G,m,o,c,oc,L)=>{G.F[o].doomed=true;setSrc(G,o,'doomed');L(`この儀式、${SN[o]}の破壊されたカードは冥府へ送られる`)},
   coffin:(G,m,o,c,oc,L)=>boost(c,2*G.S[m].exile.filter(x=>D[x.id].name.includes('死')).length,L,'黒い棺'),
-  makeup:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,o))if((x.decay>0||x.tmp<0)&&(!t||eff(x)>eff(t)))t=x;if(t){destroy(G,t,L);toll(G,m,c,L)}},
+  makeup:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,o))if((x.decay>0||x.tmp<0)&&(!t||eff(x)>eff(t)))t=x;if(t&&destroy(G,t,L))toll(G,m,c,L)},
   keeper:(G,m,o,c,oc,L)=>boost(c,Math.floor((G.S.p.exile.length+G.S.c.exile.length)/2),L,'墓守'),
-  executioner:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)<0){destroy(G,x,L);k++}if(k){boost(c,3*k,L,'処刑');toll(G,m,c,L)}},
+  executioner:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)<0&&destroy(G,x,L))k++;if(k){boost(c,3*k,L,'処刑');toll(G,m,c,L)}},
   princess:(G,m,o,c,oc,L)=>{const n=G.S.p.exile.length+G.S.c.exile.length;boost(c,n>=10?10:n>=3?5:0,L,'将姫')},
   knell:(G,m,o,c,oc,L)=>boost(c,2*G.R.destroyed,L,'弔鐘の響き'),
-  socket:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&eff(oc)<=3){destroy(G,oc,L);toll(G,m,c,L)}},
+  socket:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&eff(oc)<=3&&destroy(G,oc,L))toll(G,m,c,L)},
   okuribi:(G,m,o,c,oc,L)=>search(G,m,'shi',L),
   void:(G,m,o,c,oc,L)=>{const h=G.S[m].hand;if(h.length){const x=h.splice(lowHand(h),1)[0];toExile(G,x);L(`「${D[x.id].name}」は虚無に捧げられた`)}G.bal+=m==='p'?5:-5;L(`寵愛が5、${SN[m]}へ傾いた`)},
   crow:(G,m,o,c,oc,L)=>{const t=G.S[o].trash;if(t.length){let k=0;t.forEach((x,i)=>{if(x.base>t[k].base)k=i});const x=t.splice(k,1)[0];G.S[o].exile.push(x);L(`棘烏が「${D[x.id].name}」を毟り取った`)}boost(c,3,L,'棘烏')},
-  sandcurse:(G,m,o,c,oc,L)=>{const t=low(G,o);if(t){destroy(G,t,L);toll(G,m,c,L)}},
+  sandcurse:(G,m,o,c,oc,L)=>{const t=low(G,o);if(t&&destroy(G,t,L))toll(G,m,c,L)},
   sleep:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t&&eff(t)>0&&!wd(G,t)){addFx(t,'眠り',-eff(t));t.tmp-=eff(t);L(`${nm(t)}は永い眠りについた`)}}
 };
 const MAN={
@@ -2538,7 +2539,7 @@ function pairPlace(G,s,c){const P=G.P[s],f=D[c.id].f;if(!P.f||c.id==='symptom')r
   if(P.f==='byo_shi'){if(f==='shi'){for(const x of a)if(D[x.id].f==='byo'&&x.id!=='symptom'&&!x.hid&&!x.att){x.mod+=1;addFx(x,'腐葬',1,null)}P.pow+=1}if(D[c.id].kw==='肉腫')byoShi(G,s)}
   if(P.f==='sei_byo'){if(f==='sei'){for(const x of a)if(D[x.id].f==='byo'&&x.id!=='symptom'&&!x.hid&&!x.att){x.mod+=1;addFx(x,'血膿',1,null)}}if(f==='byo')G.F[s].passion+=2}
   if(P.f==='sei_rou'&&MARK[c.id]==='激情'){for(const x of a)if(x!==c&&x.stay>0&&!x.hid){x.glory=(x.glory||0)+1;addFx(x,'栄華',1,null)}}
-  if(P.f==='rou_byo'&&!P.rbDone){const n=k=>a.filter(x=>D[x.id].f===k&&x.id!=='symptom').length;if(n('rou')>=2&&n('byo')>=2){P.rbDone=true;const o=other(s);for(const x of [...altar(G,o)])if(!x.hid&&!isCorpse(x)&&!x.att&&!wd(G,x)){x.decay+=1;addFx(x,'蝕年',-1,null)}harm(G,o)}}}
+  if(P.f==='rou_byo'&&!P.rbDone){const n=k=>a.filter(x=>D[x.id].f===k&&x.id!=='symptom').length;if(n('rou')>=2&&n('byo')>=2){P.rbDone=true;const o=other(s);for(const x of [...altar(G,o)])if(!x.hid&&!isCorpse(x)&&!x.att&&!wd(G,x)&&!IMM(G,x)){x.decay+=1;addFx(x,'蝕年',-1,null)}harm(G,o)}}}
 function byoShi(G,s){if(G.P[s].f!=='byo_shi')return;for(const x of altar(G,s))if(D[x.id].f==='shi'&&!x.hid&&!x.att&&!isCorpse(x)){x.mod+=2;addFx(x,'腐葬',2,null)}G.P[s].pow+=2}
 function place(G,s,c){const h=G.S[s].hand;h.splice(h.indexOf(c),1);placeOn(G,s,c);if(D[c.id].kw==='怨'&&!c.sealed){c.hid=true;c.age=1;c.pl={};c.fx=c.fx.filter(e=>e.t!=='肉腫');c.mod=0;c.tmp=0;c.setAt=G.round*10+G.step}}
 function streak(G,s,c,L){const P=G.P[s];
@@ -2611,11 +2612,11 @@ function judge(G,L){HG=G;
     if(t){const a=altar(G,o);a.splice(a.indexOf(t),1);reset(t);t.side=s;t.borrowed=true;G.S[s].hand.push(t);L(`蜘蛛翁が「${D[t.id].name}」を${SN[s]}の手札へ奪った`)}}}
   for(const s of ['p','c']){const P=G.P[s];if(isPair(P.f)&&Object.keys(P.ritF||{}).length===1){L(`${SN[s]}の司祭「${PRIESTS[P.f].name}」は、一色だけの献納に去った`);P.f=null}P.pow=0}
   // 錆びた揺り籠：年輪がつくとき
-  for(const s of ['p','c'])for(const x of altar(G,s))if(x.id==='cradle'&&x.stay>0&&!x.corpse){const t=top(G,other(s));if(t&&!wd(G,t)){t.decay++;addFx(t,'衰え',-1,'cradle');L(`揺り籠が${nm(t)}を蝕む`)}}
+  for(const s of ['p','c'])for(const x of altar(G,s))if(x.id==='cradle'&&x.stay>0&&!x.corpse){const t=top(G,other(s));if(t&&!wd(G,t)&&!IMM(G,t)){t.decay++;addFx(t,'衰え',-1,'cradle');L(`揺り籠が${nm(t)}を蝕む`)}}
   // 餞別：儀式の終わりの効果
   for(const s of ['p','c'])for(const g of [...altar(G,s)]){if(!g.gifted||!altar(G,s).includes(g))continue;const giver=g.owner;
-    if(g.id==='tsuri'){let t=null;for(const x of altar(G,s))if(x!==g&&!x.hid&&!x.att&&(!t||eff(x)>eff(t)))t=x;if(t){L(`吊り縄蝮が${nm(t)}を締め上げる`);ACT=giver;destroy(G,t,L);ACT=null;G.inRitual=true;toll(G,giver,g,L);G.inRitual=false}}
-    if(g.id==='zangen'){for(const x of altar(G,s))if(x!==g&&!x.hid&&!wd(G,x)){x.decay++;addFx(x,'衰え',-1,'zangen')}L(`讒言が${SN[s]}の祭壇を蝕む（衰え−1）`)}
+    if(g.id==='tsuri'){let t=null;for(const x of altar(G,s))if(x!==g&&!x.hid&&!x.att&&(!t||eff(x)>eff(t)))t=x;if(t){L(`吊り縄蝮が${nm(t)}を締め上げる`);ACT=giver;const ok=destroy(G,t,L);ACT=null;if(ok){G.inRitual=true;toll(G,giver,g,L);G.inRitual=false}}}
+    if(g.id==='zangen'){for(const x of altar(G,s))if(x!==g&&!x.hid&&!wd(G,x)&&!IMM(G,x)){x.decay++;addFx(x,'衰え',-1,'zangen')}L(`讒言が${SN[s]}の祭壇を蝕む（衰え−1）`)}
     if(g.id==='bouquet')sendSymptom(G,giver,1,L);
     if(g.id==='inshou'){G.bal+=giver==='p'?3:-3;L(`不吉な印章――天秤が${SN[giver]}へ3傾く`)}}
   // 回虫：取り付いた回虫と宿主は、持ち主（回虫側）の祭壇へ移る
