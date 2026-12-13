@@ -1678,15 +1678,36 @@ const SFX=(()=>{
   const opScene=n=>{opS=Math.min(9,n);if(n!==4)opHit(n)};  // 『悪神』の一撃は、文字を打つ瞬間に opHit(4) で鳴らす
   // オープニングが終わったら、止めずにそのまま試合の外の曲へ切り替える
   const opEnd=()=>{want='menu';if(timer&&track==='open'){track='menu';bar=0;lap=0}};
-  const sched=()=>{if(!ctx||!mbus)return;const now=ctx.currentTime;if(nextBar<now)nextBar=now+.1;const bt=track==='battle';
+  // ── 曲の先作り ──
+  // 曲をその場で鳴らしながら作ると、同時に鳴る音が多い所で iPad の処理が追いつかず、音全体が「止まっては鳴る」を繰り返す。
+  // そこで、少し先の分（試合の外・試合中の曲は4小節ずつ、オープニングは1小節ずつ）を裏で1本の音に作り上げてから流す。
+  // 流すときの負担は「できあがった音を1本鳴らすだけ」になる。作るのは、前のかたまりが鳴り始めた時から（鳴っている間に次を作る）。
+  // この仕組みが使えない環境や、作るのに失敗したときは、もとの「鳴らしながら作る」方法に戻る
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  let usePre=!!OAC,gen=0,rgen=-1,chunkAt=0,rdur=0;  // rdur：前のかたまりを作るのにかかった秒数
+  const renderChunk=(tr,b0,L,n)=>{
+    const bl=tr==='battle'?BBAR:BAR,sr=ctx.sampleRate,off=new OAC(1,Math.ceil((n*bl+(tr==='open'?10:5))*sr),sr);
+    // 音の部品はどれも ctx と mbus を見て音を作るので、作っている間だけ「裏の作業場」に差し替える
+    const rc=ctx,rm=mbus,rl=lap,re=mEnds;ctx=off;mbus=off.createGain();mbus.connect(off.destination);lap=L;mEnds=[];
+    try{for(let i=0;i<n;i++)(tr==='battle'?battleBar:tr==='open'?openBar:playBar)(i*bl,b0+i)}finally{ctx=rc;mbus=rm;lap=rl;mEnds=re}
+    return new Promise((res,rej)=>{off.oncomplete=e=>res(e.renderedBuffer);try{const p=off.startRendering();if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}})};
+  const schedPre=()=>{const tr=track,n=tr==='open'?1:4,bl=tr==='battle'?BBAR:BAR;
+    // 次を作り始めるのは、今の分が終わる少し前（作るのにかかる時間の2倍の余裕を見る。最大で1かたまり分先まで）
+    if(rgen===gen||chunkAt-ctx.currentTime>Math.min(n*bl+.5,Math.max(1.5,rdur*2+.5)))return;
+    const g=gen,b0=bar,L=lap,r0=performance.now(),fail=e=>{console.warn('BGM 先作り',tr,b0,e);if(g===gen){rgen=-1;usePre=false;nextBar=0}};
+    rgen=g;bar=(bar+n)%16;if(bar===0)lap++;
+    let p;try{p=renderChunk(tr,b0,L,n)}catch(e){bar=b0;lap=L;fail(e);return}
+    p.then(buf=>{if(g!==gen||!mbus)return;rgen=-1;rdur=(performance.now()-r0)/1000;const s=ctx.createBufferSource();s.buffer=buf;s.connect(mbus);
+      const st=Math.max(chunkAt,ctx.currentTime+.08);s.start(st);chunkAt=st+n*bl;schedPre()},fail)};
+  const sched=()=>{if(!ctx||!mbus)return;if(usePre){schedPre();return}const now=ctx.currentTime;if(nextBar<now)nextBar=now+.1;const bt=track==='battle';
     while(nextBar<now+1.2){try{(bt?battleBar:track==='open'?openBar:playBar)(nextBar,bar)}catch(e){console.warn('BGM',track,bar,e)}nextBar+=bt?BBAR:BAR;bar=(bar+1)%16;if(bar===0)lap++}};
   const bgmStart=()=>{if(!bgmOn||timer)return;if(!ensure())return;if(ctx.state==='suspended')ctx.resume();mbusEnsure();track=want;
     // iPad の Safari でも確実に効くよう、音量の変化は「今の値を置いてから直線で」動かす
     const t0=ctx.currentTime;mbus.gain.cancelScheduledValues(t0);mbus.gain.setValueAtTime(0,t0);mbus.gain.linearRampToValueAtTime(bgmGain(),t0+(track==='battle'?.8:2.5));
     if(track==='battle'){thud(t0+.05,{f:34,vol:.5,dur:2,dest:mbus});gong(t0+.05,49,{dur:6,vol:.2,dest:mbus})}
-    mEnds=[];
+    mEnds=[];gen++;rgen=-1;chunkAt=0;rdur=99;  // 曲の頭では、最初のかたまりを流し始めたらすぐ次を作り始める
     bar=0;lap=0;nextBar=ctx.currentTime+.15;sched();timer=setInterval(sched,250)};
-  const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;if(mbus){const t=ctx.currentTime,g=mbus.gain,cur=g.value;g.cancelScheduledValues(t);g.setValueAtTime(cur,t);g.linearRampToValueAtTime(0,t+.7);
+  const bgmStop=()=>{if(!timer)return;clearInterval(timer);timer=null;gen++;rgen=-1;if(mbus){const t=ctx.currentTime,g=mbus.gain,cur=g.value;g.cancelScheduledValues(t);g.setValueAtTime(cur,t);g.linearRampToValueAtTime(0,t+.7);
     // 消えきったら通り道ごと外す（先に予約した音や長い残り音も、ここで確実に聞こえなくなる）
     const old=mbus,od=duckG;setTimeout(()=>{try{old.disconnect();od.disconnect()}catch(e){}},900);mbus=null;duckG=null}};
   // 曲の入れ替え：試合中は battle、それ以外は menu。鳴っている曲と違えば、今の曲を消してから新しい曲を頭から始める
