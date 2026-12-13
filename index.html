@@ -1019,8 +1019,8 @@ html.deco{--dk-tint:linear-gradient(#d9b672a0,#c9a05e96);--dk-leaf:url(art/ui/go
    小さな欄（判定の見通し・記録）は、額縁の絵では細かすぎるので金箔の細い帯。
    大きな場面（顕現の儀・最終決着）の小窓は、もとの演出のまま。遊び方は ⑧ 金の書板 が受け持つ */
 html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border:26px solid transparent;border-radius:0;
-  border-image:url(art/ui/eyefr.jpg) 52 round;background:var(--dk-in) padding-box;box-shadow:0 0 0 1.5px var(--dk-line),0 16px 44px #000c}
-html.deco.d-pan .pan.pan-verdict{border-image:url(art/ui/flfr.jpg) 46 round}
+  border-image:url(art/ui/eyefr.jpg) 104 round;background:var(--dk-in) padding-box;box-shadow:0 0 0 1.5px var(--dk-line),0 16px 44px #000c}
+html.deco.d-pan .pan.pan-verdict{border-image:url(art/ui/flfr.jpg) 92 round}
 @media (max-width:600px){html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-width:16px}}
 html.deco.d-pan .olk{border:5px solid transparent;border-radius:0;
   background:linear-gradient(var(--dk-in),var(--dk-in)) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
@@ -1112,7 +1112,7 @@ html.deco.d-man .pan-fin .fn{position:relative}
 html.deco.d-man .pan-fin .vs>div{border-radius:0}
 html.deco.d-man .pan-fin .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowrap}
 /* 勝ち（華美）：金箔の縁、炎と眼の冠、金箔の札、旗と剣の帯 */
-html.deco.d-man .pan-fin:has(.fn-p){border:12px solid transparent;border-image:url(art/ui/gold.jpg) 40 round;box-shadow:0 0 0 1px #000,0 0 70px #d2ad6277,inset 0 0 0 1px #000,inset 0 0 0 5px #120c0d,inset 0 0 0 6px #c9a56088;padding-top:8px}
+html.deco.d-man .pan-fin:has(.fn-p){border:12px solid transparent;border-image:url(art/ui/gold.jpg) 80 round;box-shadow:0 0 0 1px #000,0 0 70px #d2ad6277,inset 0 0 0 1px #000,inset 0 0 0 5px #120c0d,inset 0 0 0 6px #c9a56088;padding-top:8px}
 html.deco.d-man .fn-p::before{content:"";display:block;width:min(300px,78%);aspect-ratio:480/188;margin:0 auto -6px;background:url(art/ui/k-flames.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 10px #d2ad6288)}
 html.deco.d-man .fn-p .vs>div{background:var(--dk-leaf) center/380px auto;border:2px solid var(--dk-line);box-shadow:inset 0 0 0 1px #fff4,inset 0 0 16px #5a360e88;color:#4a2410}
 html.deco.d-man .fn-p .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowrap;color:var(--dk-ink);text-shadow:0 1px 0 #fff6}
