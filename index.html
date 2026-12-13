@@ -252,8 +252,9 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 .rfig .rs{font-size:12px}.rfig .rh{font-size:15px;font-weight:700;fill:var(--rk)}
 .rfig .rb{font-size:22px;font-weight:700;fill:var(--rk)}.rfig .rbig{font-size:36px}
 .rfac{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:6px 0}
-.rfi{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--fc);border-left-width:5px;background:var(--rp)}
-.rfi img{width:46px;height:46px;flex:none}.rfi b{display:block;color:var(--fc)}.rfi span{font-size:13px;line-height:1.5}
+.rfi{padding:8px 10px;border:1px solid var(--fc);border-left-width:5px;background:var(--rp)}
+.rfh{display:flex;gap:10px;align-items:center}.rfi img{width:46px;height:46px;flex:none}.rfi b{display:block;color:var(--fc);font-size:17px}.rfi span{font-size:13px;line-height:1.5}
+.rfi ul{list-style:none;margin:6px 0 0;padding:6px 0 0;border-top:1px dashed color-mix(in srgb,var(--fc) 60%,transparent)}.rfi li{font-size:13px;line-height:1.5;margin:3px 0}.rfi li em{font-style:normal;font-weight:700;color:var(--rk);margin-right:.5em}
 .rdeck{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rdeck span{padding:4px 10px;border:1px solid var(--rk);font-size:13px;background:var(--rp)}.rdeck b{font-size:17px;color:var(--rk);margin:0 2px}
 .rules .rmh{margin-top:22px}
 .rmore{border-top:1px solid color-mix(in srgb,var(--rk) 45%,transparent)}.rmore:last-of-type{border-bottom:1px solid color-mix(in srgb,var(--rk) 45%,transparent)}
@@ -1773,7 +1774,7 @@ const SFX=(()=>{
 <script id="game">
 {
 /* ===== ルール ===== */
-const BELLY=100,DECK=40,KIN_TOTAL=3;
+const BELLY=100,DECK=40,KIN_TOTAL=3,FAC_MAX=2;
 const BM=G=>G&&G.bellyMax||BELLY,MR=G=>Math.round(10*BM(G)/100);
 const FAC={
   sei:{k:'生',ord:3,d:'激情を溜めて、一気に爆発させる。自分のカードが弱体・衰え・破壊を受けるほど激情が溜まる。'},
@@ -2117,7 +2118,7 @@ const ASPECTS={
 function countDeck(ids){const m={};ids.forEach(i=>m[i]=(m[i]||0)+1);return m}
 function deckIssues(ids){const m=countDeck(ids),out=[];if(ids.length!==DECK)out.push(`${ids.length}/${DECK}枚`);let kin=0;
   for(const id in m){const d=D[id];if(m[id]>GR[d.g].lim)out.push(`${d.name}は${GR[d.g].lim}枚まで`);if(d.g==='kin')kin+=m[id]}
-  if(kin>KIN_TOTAL)out.push(`禁忌は合計${KIN_TOTAL}枚まで`);return out}
+  if(kin>KIN_TOTAL)out.push(`禁忌は合計${KIN_TOTAL}枚まで`);if(new Set(ids.map(id=>D[id].f)).size>FAC_MAX)out.push(`勢力は${FAC_MAX}つまで`);return out}
 // テーマごとのおすすめデッキ（勢力にテーマが増えたらここに足す）
 const THEMES=[
   {f:'sei',id:'carnival',name:'激情の祝祭',d:'激情を溜めに溜め、爆ぜる激情や狂乱の祝祭で一気に解き放つ。',m:{'burst':1,'carnival':1,'desire':1,'drummer':2,'fury':1,'joy':2,'ecstasy':2,'gesu':1,'pleasure':1,'daitokage':2,'grimace':2,'wail':1,'sweat':3,'pervert':1,'sob':2,'lump':3,'keidai':1,'brink':1,'mirror':1,'roar':2,'heart':1,'swell':2,'lust':2,'kuroketsu':1,'teeth':1,'cauldron':1,'chidamari':1}},
@@ -2783,7 +2784,7 @@ const TERMS=[
  ['基本ルール','order','同時の発動','同時に出したカードの効果は、勢力に関係なくすべて同時に発動する。一方が破壊・奪取されても、両方の効果が働く。効果が重なるときは、支配力の高いカードの効果が優先される。忘却の霧の無効化だけは、同時に出したカードに届く。',null,['simul']],
  ['基本ルール','simul','同時に出したカード','同じ献納で相手が出したカード。これを狙う効果がある。','同時に出した札',['order']],
  ['基本ルール','grade','等級','カードの格。俗・業・禁忌の3つ。同じカードは俗なら3枚、業なら2枚まで。禁忌は1枚ずつ・デッキ全体で3枚まで。',null,['deck']],
- ['基本ルール','deck','デッキ','40枚。1〜4勢力を自由に混ぜられる。',null,['grade']],
+ ['基本ルール','deck','デッキ','40枚。勢力は2つまで混ぜられる（1つだけでもよい）。',null,['grade']],
  ['基本ルール','hand','手札','儀式の始めに7枚になるまで引く。劇薬施療や不快な湿り気で上限が下がることがある。','手札',['draw','search']],
  ['基本ルール','trash','トラッシュ','使い終わったカードの置き場。山札が尽きると混ぜ直して山札になる。','トラッシュ',['exile']],
  ['基本ルール','exile','除外','ゲームから取り除かれる場所。二度と山札に戻らない。死のカードはトラッシュへ行くときは必ず除外される。','除外',['trash','destroy']],
@@ -3033,7 +3034,7 @@ const nameOfThemes=ts=>ts.map(t=>thById(t).name).join('×');
 const saveDecks=()=>LS.set('shiku.decks',UI.decks),saveRecords=()=>LS.set('shiku.records',UI.records);
 const facBar=ids=>{const byF={};ids.forEach(id=>{const f=D[id].f;byF[f]=(byF[f]||0)+1});return`<div class="fbar sm">${facOrder.filter(f=>byF[f]).map(f=>`<i class="f-${f}" style="flex:${byF[f]}">${FAC[f].k}${byF[f]}</i>`).join('')}</div>`};
 function themeGrid(sel,act){return`<div class="tgrid">${facOrder.map(f=>`<div class="tgr"><span class="k f-${f}">${FAC[f].k}</span>${THEMES.filter(t=>t.f===f).map(t=>{const i=sel.indexOf(t.id);return`<button class="tch f-${f} ${i>=0?'on':''}" data-a="${act}" data-id="${t.id}">${i>=0?`<em>${i+1}</em>`:''}${esc(t.name)}</button>`}).join('')}</div>`).join('')}</div>`}
-function mySpecIds(sp){if(!sp)return null;if(sp.kind==='saved'){const d=UI.decks.find(x=>x.id===sp.id);return d?d.ids:null}if(sp.kind==='current')return UI.deck;if(sp.kind==='themes')return deckOfThemes(sp.themes);return null}
+function mySpecIds(sp){if(!sp)return null;if(sp.kind==='saved'){const d=UI.decks.find(x=>x.id===sp.id);return d&&!deckIssues(d.ids).length?d.ids:null}if(sp.kind==='current')return UI.deck;if(sp.kind==='themes')return deckOfThemes(sp.themes);return null}
 function mySpecName(sp){if(!sp)return'';if(sp.kind==='saved'){const d=UI.decks.find(x=>x.id===sp.id);return d?d.name:''}if(sp.kind==='current'){const t=curTheme();return t?t.name:'いま組んでいるデッキ'}return nameOfThemes(sp.themes)}
 // ===== 悪神に捧げる =====
 function setupScreen(){const S=UI.setup,sp=S.me,ids=mySpecIds(sp),ok=ids&&ids.length===DECK&&!deckIssues(ids).length;
@@ -3053,7 +3054,7 @@ function setupScreen(){const S=UI.setup,sp=S.me,ids=mySpecIds(sp),ok=ids&&ids.le
   <section class="sbox setsum"><div><h3>敵のレベル・手がかり</h3><div class="m">敵のレベル${UI.lvl}・判定の見通し：${OPT.olk?"表示":"隠す"}・出したときの効果：${OPT.pv?"表示":"隠す"}</div></div><button class="btn ghost" data-a="nav" data-s="settings">設定で変える</button></section>
   <div class="startbox"><button class="btn ${ok&&(foe.mode==='random'||foe.themes.length)?'glow':''}" data-a="begin" ${ok&&(foe.mode==='random'||foe.themes.length)?'':'disabled'}><span>儀式を始める</span></button></div></div>`}
 // ===== 軍勢を組織する =====
-function deckRows(withUse){return UI.decks.length?UI.decks.map(d=>`<div class="drow"><div><b>${esc(d.name)}</b><span class="m">${esc(d.date||'')}</span>${facBar(d.ids)}</div><div class="dbtn"><button class="btn sm" data-a="editdeck" data-id="${d.id}">編集</button>${withUse?`<button class="btn sm" data-a="usedeck" data-id="${d.id}">これで戦う</button>`:''}<button class="btn ghost sm" data-a="expdeck" data-id="${d.id}">書き出す</button><button class="btn ghost sm" data-a="deldeck" data-id="${d.id}">削除</button></div></div>`).join(''):'<p class="note">保存したデッキはまだありません。</p>'}
+function deckRows(withUse){return UI.decks.length?UI.decks.map(d=>`<div class="drow"><div><b>${esc(d.name)}</b><span class="m">${esc(d.date||'')}</span>${facBar(d.ids)}${deckIssues(d.ids).length?`<span class="m">${esc(deckIssues(d.ids).join('、'))}：「編集」で直すと使える</span>`:''}</div><div class="dbtn"><button class="btn sm" data-a="editdeck" data-id="${d.id}">編集</button>${withUse&&!deckIssues(d.ids).length?`<button class="btn sm" data-a="usedeck" data-id="${d.id}">これで戦う</button>`:''}<button class="btn ghost sm" data-a="expdeck" data-id="${d.id}">書き出す</button><button class="btn ghost sm" data-a="deldeck" data-id="${d.id}">削除</button></div></div>`).join(''):'<p class="note">保存したデッキはまだありません。</p>'}
 function ioPanel(){const io=UI.io;if(!io)return'';
   if(io.mode==='export')return`<div class="iobox"><h3>デッキを書き出す</h3><p class="m">この文字列をコピーして保管してください。「読み込む」に貼り付けると、デッキが戻ります。</p><textarea id="iotext" readonly>${esc(io.text)}</textarea><div class="row"><button class="btn" data-a="iocopy">コピーする</button><button class="btn" data-a="iofile">ファイルに保存</button><button class="btn ghost" data-a="ioclose">閉じる</button></div>${io.msg?`<p class="m">${esc(io.msg)}</p>`:''}</div>`;
   return`<div class="iobox"><h3>デッキを読み込む</h3><p class="m">書き出した文字列を貼り付けるか、ファイルを選んでください。</p><textarea id="iotext" placeholder="ここに貼り付け"></textarea><input type="file" id="iofile" accept=".json,.txt,application/json,text/plain"><div class="row"><button class="btn" data-a="ioimport">読み込む</button><button class="btn ghost" data-a="ioclose">閉じる</button></div>${io.msg?`<p class="m">${esc(io.msg)}</p>`:''}</div>`}
@@ -3181,13 +3182,13 @@ function deckStats(){if(!UI.deck.length)return'';const byF={},cv=[0,0,0,0,0,0,0,
   return`<div class="dstat"><div class="fbar">${facOrder.filter(f=>byF[f]).map(f=>`<i class="f-${f}" style="flex:${byF[f]}">${FAC[f].k} ${byF[f]}</i>`).join('')}</div>
   <div class="curve" aria-label="支配力の分布">${cv.map((n,i)=>`<div><span style="height:${Math.round(n/mx*100)}%"></span><em>${n||''}</em><b>${lab[i]}</b></div>`).join('')}</div></div>`}
 const KWS=['激情','年輪','感染','残留','回帰','餞別','消滅','血闘','共喰い','怨','呪根','肉腫','回虫','屍兵','魂喰'];
-function builderList(){const m=countDeck(UI.deck),kin=UI.deck.filter(id=>D[id].g==='kin').length,q=(UI.bq||'').trim(),deckView=UI.bview==='deck';
+function builderList(){const m=countDeck(UI.deck),kin=UI.deck.filter(id=>D[id].g==='kin').length,dfs=new Set(UI.deck.map(id=>D[id].f)),q=(UI.bq||'').trim(),deckView=UI.bview==='deck';
   let list='';
   for(const f of facOrder){if(!deckView&&UI.tab!=='all'&&UI.tab!==f)continue;
     for(const g of ['kin','gou','zoku']){if(!deckView&&UI.bgr&&UI.bgr!==g)continue;
       const cs=CARDS.filter(c=>c.f===f&&c.g===g&&(deckView?m[c.id]:(!UI.onlyIn||m[c.id])&&(!q||(c.name+c.text+(c.kw||'')).includes(q))&&(!UI.bkw||c.kw===UI.bkw||MARK[c.id]===UI.bkw||(!['激情','年輪','感染'].includes(UI.bkw)&&(c.text||'').includes(UI.bkw)))));if(!cs.length)continue;
       list+=`<div class="grp">${FAC[f].k}・${GR[g].k}${deckView?` <small>${cs.reduce((a,c)=>a+m[c.id],0)}枚</small>`:''}</div>`+cs.map(c=>{const n=m[c.id]||0;return`<div class="crow f-${f} ${n?'in':''} ${deckView?'cmp':''}"><div class="k">${FAC[f].k}</div><div><b>${esc(c.name)}</b> <span class="m">支配力${c.pow}${c.kw?` ・ 【${c.kw}】`:''}${MARK[c.id]?` ・ 〔${MARK[c.id]}〕`:''} ・ ${GR[g].k}</span>${!deckView&&c.text?`<p>${esc(c.text)}</p>`:''}${!deckView&&c.man?`<p class="mf">${esc(c.man)}</p>`:''}</div>
-      <div class="qty"><button data-a="dec" data-id="${c.id}" aria-label="減らす" ${n?'':'disabled'}>−</button><span>${n}</span><button data-a="inc" data-id="${c.id}" aria-label="増やす" ${n>=GR[g].lim||(g==='kin'&&kin>=KIN_TOTAL)||UI.deck.length>=DECK?'disabled':''}>＋</button></div></div>`}).join('')}}
+      <div class="qty"><button data-a="dec" data-id="${c.id}" aria-label="減らす" ${n?'':'disabled'}>−</button><span>${n}</span><button data-a="inc" data-id="${c.id}" aria-label="増やす" ${n>=GR[g].lim||(g==='kin'&&kin>=KIN_TOTAL)||UI.deck.length>=DECK||(!dfs.has(f)&&dfs.size>=FAC_MAX)?'disabled':''}>＋</button></div></div>`}).join('')}}
   return list||`<p class="note">${deckView?'デッキは空です。上のテーマから選ぶか、「カードを探す」から足してください。':'条件に合うカードがありません。'}</p>`}
 function builder(){
   const iss=deckIssues(UI.deck),kin=UI.deck.filter(id=>D[id].g==='kin').length,n=UI.deck.length,deckView=UI.bview==='deck';
@@ -3338,7 +3339,7 @@ const reye=(cx,cy,s)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><path c
 const rpriest=(cx,cy,f,s=1)=>`<g transform="translate(${cx} ${cy}) scale(${s})"><path d="M0 -34 C-24 -34 -30 -8 -28 26 L28 26 C30 -8 24 -34 0 -34Z" style="fill:var(--${f})" class="rl" stroke-width="2"/><ellipse cy="-8" rx="11" ry="14" fill="#140a08"/><circle cx="-4" cy="-10" r="1.8" fill="#e8c46a"/><circle cx="4" cy="-10" r="1.8" fill="#e8c46a"/></g>`;
 const RFIG={
   // 1試合の流れ
-  flow:`<svg class="rfig" viewBox="0 0 640 214" role="img" aria-label="試合の流れ：手札を7枚まで引く、同時に1枚ずつ5回出す、祭壇の合計を比べる、勝った側へ天秤が傾く。悪神の腹が満ちるまでくり返し、満ちたら顕現の儀">
+  flow:`<svg class="rfig" viewBox="0 0 640 232" role="img" aria-label="試合の流れ：手札を7枚まで引く、同時に1枚ずつ5回出す、祭壇の合計を比べる、勝った側へ天秤が傾く。悪神の腹が満ちるまでくり返し、満ちたら顕現の儀。顕現の儀だけは手札10枚まで・献納7回">
     ${[10,170,330,490].map(x=>`<rect x="${x}" y="8" width="140" height="122" rx="8" class="rp"/>`).join('')}
     ${rarr(152,168,69)}${rarr(312,328,69)}${rarr(472,488,69)}
     <text x="80" y="30" class="rh">① 引く</text>${rcard(27,44,'rou',2)}${rcard(63,44,'sei',3)}${rcard(99,44,'byo',1)}<text x="80" y="118">手札を7枚まで</text>
@@ -3347,7 +3348,7 @@ const RFIG={
     <text x="560" y="30" class="rh">④ 天秤</text>${rscale(560,58,.5,14)}<text x="560" y="118" class="rs">勝った側へ傾く</text>
     <path class="rl" stroke-width="2" stroke-dasharray="5 4" d="M560 132 V150 H80 V138"/><path class="rf" d="M80 132 l-5 9 h10Z"/>
     <text x="320" y="170">悪神の腹が満ちるまで、①〜④をくり返す</text>
-    <text x="320" y="202" class="rh">満ちたら、最後の儀式「顕現の儀」で決着</text></svg>`,
+    <text x="320" y="200" class="rh">満ちたら、最後の儀式「顕現の儀」で決着</text><text x="320" y="224" class="rs">顕現の儀だけは、手札10枚まで・献納7回</text></svg>`,
   // 目的：寵愛の天秤
   goal:`<svg class="rfig" viewBox="0 0 640 196" role="img" aria-label="寵愛の天秤：あなたの側に傾けば＋、敵の側に傾けば−。決着のとき＋ならあなたの勝ち">
     ${rscale(320,34,1.25,10)}<text x="256" y="84" class="rs">敵の側</text><text x="384" y="108" class="rs">あなたの側</text>
@@ -3386,26 +3387,35 @@ const RFIG={
     <text x="231" y="100" class="rs">敵の効果</text><text x="409" y="100" class="rs">あなたの効果</text>
     <text x="320" y="124" class="rs">どちらも同時に発動する（片方が破壊されても、両方が働く）</text></svg>`
 };
-const RFAC=[['sei','激情','自分のカードが弱体・衰え・破壊を受けるたびに激情が溜まり、一気に爆発する'],['rou','年輪と衰え','祭壇に残り続けて育つ。相手の支配力を永久に衰えさせる'],['byo','症状','支配力−3の「症状」を相手の手札に送り込み、手札を汚す'],['shi','除外と代償','破壊と奪取が得意。使ったカードは除外され、二度と戻らない']];
+// 四つの勢力：勢力ごとの持ち味と、その中の3つの戦い方（テーマのデッキと同じ分け方）
+const RFAC=[
+ ['sei','自分のカードが傷つくほど激情を溜め、一気に爆発させる',[['激情','弱体・衰え・破壊を受けるたびに溜まり、強い札の力になる'],['共喰い','山札の札と食い合わせ、勝った方が負けた方の力を得る'],['血闘','同時に出した相手の札と一騎打ちし、勝てば斃して力を奪う']]],
+ ['rou','祭壇に残り続けて育ち、相手を永久に衰えさせる',[['年輪・残留','判定のあとも祭壇に残る。年輪は儀式を越えるたびに＋2'],['怨','伏せて置き、相手が条件に合う札を出すと噴き出す'],['呪根','相手の札が効果で＋を受けるたび、その半分を吸い上げる']]],
+ ['byo','相手を内から蝕み、病を祭壇に根付かせて増やす',[['症状','支配力−3の札を相手の手札へ送り込み、手札を汚す'],['肉腫','祭壇に根付き、自分のほかの札に力を植え付ける'],['回虫','相手の札に取り付き、次の儀式で宿主ごと引きずってくる']]],
+ ['shi','一瞬で破壊し、奪う。死の札はトラッシュでなく除外へ行き、除外が増えるほど強まる',[['破壊と代償','相手を破壊する代わりに、自分の最も弱い札を代償に差し出す'],['屍兵','トラッシュの札を屍兵として起こし、祭壇に並べる'],['魂喰','相手の強い札から支配力を少しずつ奪い取る']]]];
 const RULES=`<div class="rules"><h2>遊び方</h2>
 <p class="rlead">あなたは悪神に仕える司祭のひとり。もうひとりの司祭と同じ祭壇に向かい、生・老・病・死の四つの苦しみを札として捧げ合う。</p>
-<h3>目的：寵愛の天秤を自分へ傾ける</h3>${RFIG.goal}<p>最後の儀式が終わったとき、天秤が傾いている側の勝ち。あなたの側への傾きは＋、敵の側への傾きは−の数で表す（ふたりで対戦では、自分の側が＋）。</p>
+<h3>目的：寵愛の天秤を自分へ傾ける</h3>${RFIG.goal}<p>最後の儀式「顕現の儀」が終わったとき、天秤が傾いている側の勝ち。あなたの側への傾きは＋、敵の側への傾きは−の数で表す。</p>
 <h3>試合の流れ</h3>${RFIG.flow}
-<h3>1回の儀式</h3>${RFIG.round}<p>5回目の献納のあと、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>ぶん、天秤を自分の側へ引き寄せる。同点なら、供物は次の儀式へ持ち越される。</p>
-<h3>悪神の腹と顕現の儀</h3>${RFIG.belly}<p>腹が満ちると、最後の儀式「顕現の儀」が始まる。悪神の相が1枚めくられ、カードの【顕現】の効果がこの儀式でだけ働く。</p>
-<h3>四つの勢力</h3><div class="rfac">${RFAC.map(([f,k,d])=>`<div class="rfi" style="--fc:var(--${f})"><img src="art/ui/hand-${f}-s.png" alt=""><div><b>${FAC[f].k}：${k}</b><span>${d}</span></div></div>`).join('')}</div>
-<h3>司祭</h3>${RFIG.priest}<p>司祭は儀式をまたいで働き続ける。2つの勢力を混ぜて5枚続けて出すと、2色の司祭が現れることもある。</p>
+<h3>1回の儀式</h3>${RFIG.round}<p>5回目の献納のあと（両者の手札が尽きたらその時点で）、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>（供物）ぶん、天秤を自分の側へ引き寄せる。同点なら天秤は動かず、供物は次の儀式へ持ち越され、次の勝者がまとめて得る。判定のあと、祭壇の札はトラッシュへ行く（【残留】【年輪】などの札は残る）。</p>
+<h3>悪神の腹と顕現の儀</h3>${RFIG.belly}<p>判定のたびに、両者の祭壇の合計が悪神の腹に溜まる（勝ち負けや同点に関係なく）。腹が満ちるか、儀式の回数が上限（腹100なら10回、腹50なら5回）に達すると、最後の儀式「顕現の儀」が始まる。悪神の相が1枚めくられ、カードの【顕現】の効果がこの儀式でだけ働く。顕現の儀は手札10枚まで・献納7回（相によって変わる）。</p>
+<h3>四つの勢力</h3><div class="rfac">${RFAC.map(([f,d,w])=>`<div class="rfi" style="--fc:var(--${f})"><div class="rfh"><img src="art/ui/hand-${f}-s.png" alt=""><div><b>${FAC[f].k}</b><span>${d}</span></div></div><ul>${w.map(([k,t])=>`<li><em>${k}</em>${t}</li>`).join('')}</ul></div>`).join('')}</div><p>勢力ごとに3つの戦い方がある。デッキ作りの「テーマから選ぶ」は、この戦い方ごとの40枚。</p>
+<h3>司祭</h3>${RFIG.priest}<p>司祭は儀式をまたいで働き続け、勢力ごとの力を持つ。2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると、2色の司祭が現れる（2色の司祭は、1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る）。</p>
 <h3>同時の発動</h3>${RFIG.sync}<p>効果が重なるときは、支配力の高いカードの効果が優先される。</p>
-<h3>デッキ</h3><div class="rdeck"><span><b>40</b>枚</span><span><b>1〜4</b>勢力を自由に混ぜる</span><span>俗：同じカード<b>3</b>枚まで</span><span>業：<b>2</b>枚まで</span><span>禁忌：<b>1</b>枚ずつ、合計<b>3</b>枚まで</span></div>
+<h3>デッキ</h3><div class="rdeck"><span><b>40</b>枚</span><span>勢力は<b>2</b>つまで（1つでもよい）</span><span>俗：同じカード<b>3</b>枚まで</span><span>業：<b>2</b>枚まで</span><span>禁忌：<b>1</b>枚ずつ、合計<b>3</b>枚まで</span></div>
 <p class="note">試作版のため、カードの数値はすべて仮のもの。</p>
 <h3 class="rmh">くわしい決まり</h3>
 <details class="rmore"><summary>この世界</summary><p>勝った司祭は、両者が捧げたすべてを己の供物として悪神に差し出せる。供物が差し出されるたびに、悪神の寵愛の天秤はその司祭の側へ傾き、悪神の腹は満ちていく。</p><p>悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。悪神は祭壇の上に姿を現し、この儀式でだけ働く【顕現】の効果が目を覚ます。顕現の儀が終わったとき、天秤が傾いている側の司祭が寵愛を得て、もう一方は最後の供物として喰われる。</p></details>
 <details class="rmore"><summary>同時の発動（くわしく）</summary><p>同時に出したカードの効果は、勢力に関係なくすべて同時に発動する。一方が相手の効果で破壊・奪取されても、両方の効果が働く。効果が重なるときは、支配力の高いカードの効果が優先される（同じなら元の支配力の高い方、それも同じなら献納ごとに交互）。忘却の霧の無効化だけは、同時に出したカードに届く。</p></details>
 <details class="rmore"><summary>勢力（くわしく）</summary>
 <h4>生：激情</h4><p>自分のカードが弱体・衰え・破壊を受けるたびに激情が1つ溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない。判定のたびに0に戻る。</p>
-<h4>老：年輪と衰え</h4><p>老の【残留】カードは破壊されない限り祭壇に残り続け、儀式を越えるたびに＋2。「衰え」で下がった支配力は永久に戻らない。</p>
-<h4>病：症状</h4><p>症状（支配力−3）は相手の手札に送り込まれ、手札を汚す。祭壇に出すと消える。</p>
-<h4>死：除外と代償</h4><p>死のカードはトラッシュへ行くときは必ず除外され、二度と戻らない。破壊の効果を使うと、代償として自分の祭壇で最も弱いカードもトラッシュされる（祭壇が空なら手札で最も弱いカードを捨てる）。死の司祭がいれば、代償を払うたびに司祭が＋3される。</p></details>
+<h4>生：共喰い・血闘</h4><p>【共喰い】${KW['共喰い']}</p><p>【血闘】${KW['血闘']}</p>
+<h4>老：年輪・残留と衰え</h4><p>【残留】${KW['残留']}</p><p>【年輪】${KW['年輪']}</p><p>「衰え」で下がった支配力は永久に戻らない（トラッシュや山札に戻っても消えない）。</p>
+<h4>老：怨・呪根</h4><p>【怨】${KW['怨']}</p><p>【呪根】${KW['呪根']}</p>
+<h4>病：症状</h4><p>症状は支配力−3のカード。病の効果で「送る」と、まず自分の祭壇に潜伏する（−3として数える）。儀式の終わりまで残っていれば、次の儀式の始めに相手の手札へ移り、手札の1枚として数えられて手札を汚す。潜伏中に破壊・奪取されると、相手には移らずに消える。相手が手札から祭壇に出すと支配力を下げ、その儀式の終わりに消える。</p>
+<h4>病：肉腫・回虫</h4><p>【肉腫】${KW['肉腫']}</p><p>【回虫】${KW['回虫']}</p>
+<h4>死：除外と代償</h4><p>死のカードはトラッシュへ行くときは必ず除外される（除外から呼び戻すカードもある）。「代償あり」の効果を使うと、代償として自分の祭壇で最も弱いほかのカードも破壊される（差し出せるカードがなければ、手札で最も弱いカードを捨てる）。死の司祭がいれば、代償を払うたびに司祭が＋3される。</p>
+<h4>死：屍兵・魂喰</h4><p>【屍兵】${KW['屍兵']}</p><p>【魂喰】${KW['魂喰']}</p></details>
 <details class="rmore"><summary>司祭（くわしく）</summary><p>単色の司祭：同じ勢力のカードを5枚続けて出すと現れる。ほかの色のカード（相手から送られた症状も含む）を出した瞬間に去る。2色の司祭：2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると現れる。1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る。司祭は儀式をまたいで働き続ける。</p><ul>${Object.entries(PRIESTS).map(([f,p])=>`<li><b>${p.pair?p.pair.map(x=>FAC[x].k).join('×'):FAC[f].k}「${p.name}」</b>：${p.text}</li>`).join('')}</ul></details>
 <details class="rmore"><summary>亞神</summary><p>司祭がいる状態で儀式が始まると、最初の献納の前に亞神を呼ぶかどうか選べる。呼べるのは今の司祭と同じ組み合わせの亞神で、1試合に1回だけ。呼ぶと山札から2枚引き、亞神は豪華な枠で祭壇の左端に降臨する。支配力は0で、亞神以外の影響を受けない。呼んだ儀式が終わると去る（現れるときも去るときも、カードの効果には関わらない）。呼んだことは相手にも分かる。</p></details>
 <details class="rmore"><summary>キーワード</summary><ul>${Object.entries(KW).map(([k,v])=>`<li><b>【${k}】</b>${v}</li>`).join('')}</ul></details>
