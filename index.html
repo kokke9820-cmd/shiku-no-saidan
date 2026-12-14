@@ -248,7 +248,7 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 .tutc h3 em{font-style:normal;font-size:12px;margin-left:10px;padding:2px 8px;border:1px solid #d2ad62;border-radius:999px;color:#e8c46a;vertical-align:middle}
 .tutc.done{opacity:.85}
 .tutmsg{border-color:#d2ad62}
-body.tutg .op .opb{display:none}
+body.tutnb .op .opb{display:none}
 @media (prefers-reduced-motion:reduce){.tutbox,.tutspot{transition:none}}
 html.deco.d-tut .tutbox,html.deco.d-tut .tutask{border-radius:0;border:2px solid #c9a560;background:linear-gradient(#1c100bf7,#0d0706f7);box-shadow:0 0 0 1px #000,0 0 0 5px #c9a56040,0 8px 30px #000d}
 html.deco.d-tut .tutbox::before,html.deco.d-tut .tutask::before{content:"";position:absolute;inset:4px;border:1px solid #c9a56070;pointer-events:none}
@@ -2553,9 +2553,9 @@ function startRound(G,L){HG=G;if(G.endless&&G.round>=1&&G.round%5===0)recycleAll
   G.prevDestroyed=G.R.destroyed||0;G.TR={p:[],c:[]};G.round++;G.step=0;G.R.destroyed=0;G.inRitual=true;for(const s of ['p','c']){const P=G.P[s];P.streak=0;P.streakF=null;P.count={};P.pow=0;P.guard=false;P.hist=[];P.ritF={};P.rbDone=false}
   for(const s of ['p','c']){const F=G.F[s];F.pen=F.nextPen;F.nextPen=0;F.curse=F.nextCurse;F.nextCurse=0;F.passion=F.nextPassion+(G.P[s].f==='sei'?3:0);F.nextPassion=0;const o=F.src;F.src={pen:o.nextPen||[],curse:o.nextCurse||[],passion:o.nextPassion||[]};if(F.pen)L(`衰亡：${SN[s]}の合計 −${F.pen}`)}
   replant(G,'p');replant(G,'c');
-  const glut=G.manifest&&G.aspect==='gluttony';G.steps=G.manifest?(glut?10:7):5;if(G.tut)G.steps=G.tut.steps;
+  const glut=G.manifest&&G.aspect==='gluttony';G.steps=G.manifest?(glut?10:7):5;if(G.tut)G.steps=G.manifest&&G.tut.msteps||G.tut.steps;
   if(G.symQ)for(const s of ['p','c']){for(const y of G.symQ[s]){y.inc=false;y.side=s;y.owner=s;y.by=s;y.base=D.symptom.pow;y.mod=0;y.tmp=0;y.fx=[];G.S[s].hand.push(y)}if(G.symQ[s].length)L(`潜伏していた症状${G.symQ[s].length}枚が${SN[s]}の手札に移った`);G.symQ[s]=[]}
-  for(const s of ['p','c']){const lim=G.tut?G.tut.hand:G.manifest?(glut?12:10)-(7-G.F[s].limit):G.F[s].limit;G.F[s].limit=7;const ex=G.S[s].hand.filter(x=>x.rx).length;draw(G,s,lim+ex,L);G.S[s].hand.forEach(x=>x.rx=false)}
+  for(const s of ['p','c']){const lim=G.tut?(G.manifest&&G.tut.mhand||G.tut.hand):G.manifest?(glut?12:10)-(7-G.F[s].limit):G.F[s].limit;G.F[s].limit=7;const ex=G.S[s].hand.filter(x=>x.rx).length;draw(G,s,lim+ex,L);G.S[s].hand.forEach(x=>x.rx=false)}
   if(G.gifts)for(const s of ['p','c']){for(const c of G.gifts[s]){c.side=s;c.gifted=true;c.base=GIFT[c.id]??-2;c.mod=0;c.tmp=0;c.carried=true;c.stay=0;altar(G,s).push(c);L(`餞別――「${D[c.id].name}」が${SN[s]}の祭壇に置かれた（${eff(c)}）`)}G.gifts[s]=[]}
   for(const s of ['p','c'])for(let k=giftOn(G,s,'kuroketsu');k>0;k--){for(let i=0;i<2;i++){const h=G.S[s].hand;if(!h.length)break;const x=h.splice(lowHand(h),1)[0];L(`黒血の杯――${SN[s]}の手札から「${D[x.id].name}」が捨てられた`);toTrash(G,x)}}
   if(G.manifest&&G.aspect==='hades')for(const s of ['p','c']){const t=G.S[s].trash;for(let n=0;n<3&&t.length;n++){let k=0;t.forEach((x,i)=>{if(x.base-x.decay>t[k].base-t[k].decay)k=i});const x=t.splice(k,1)[0];G.S[s].hand.push(x);L(`冥府より「${D[x.id].name}」が${SN[s]}の手札へ`)}}
@@ -3134,7 +3134,7 @@ function recordsScreen(){const t=UI.rtab||'recent',rec=UI.records.filter(r=>!r.p
   const tabs=[['recent',`試合の記録（${rec.length}/10）`],['pinned',`保存した試合（${pin.length}）`],['decks',`保存したデッキ（${UI.decks.length}/5）`]].map(([k,l])=>`<button class="tab ${t===k?'on':''}" data-a="rtab" data-v="${k}">${l}</button>`).join('');
   const body=t==='decks'?`${deckRows(true)}<div class="row"><button class="btn ghost sm" data-a="impdeck">デッキを読み込む</button></div>`:(t==='pinned'?pin:rec).map(recRow).join('')||`<p class="note">${t==='pinned'?'保存した試合はまだありません。試合の記録から「保存する」を押すと、ここに残ります。':'まだ試合の記録がありません。'}</p>`;
   return`<div class="scr"><div class="shead"><button class="btn ghost" data-a="goto" data-s="title">戻る</button><h2>${HD('録','記録を見る','試合の記録と、保存した試合・デッキ')}</h2></div>${ioPanel()}<div class="tabs">${tabs}</div>${t==='recent'?'<p class="m">試合の記録は新しい10件まで残る。保存した試合は上書きされない。</p>':''}<div class="rlist">${body}</div></div>`}
-function addRecord(){if(!G||G.recorded)return;G.recorded=true;
+function addRecord(){if(!G||G.recorded||G.tut)return;G.recorded=true;
   const r={id:Date.now(),date:new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}),me:UI.meName||'',foe:UI.foeTheme||'',bal:G.bal,rounds:G.round,aspect:G.aspect&&ASPECTS[G.aspect]?ASPECTS[G.aspect].name:'',belly:BM(G),lvl:UI.lvl,pinned:false};
   const pin=UI.records.filter(x=>x.pinned),rec=[r,...UI.records.filter(x=>!x.pinned)].slice(0,10);UI.records=[...rec,...pin];saveRecords()}
 function startConfigured(){const S=UI.setup,me=mySpecIds(S.me);if(!me||deckIssues(me).length)return;
@@ -3385,7 +3385,7 @@ function board(){
   const ex=s=>S[s].exile.length?` ・ 除外 ${S[s].exile.length}`:'';
   return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}">${EYE('ir3',0,`<g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#17100b"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#c9a560" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#6a5228" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#c9a560" stroke-width="3" stroke-linecap="round"/></g>`)}<p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1><div class="rd">${G.manifest?'顕現の儀':`第${G.round}の儀式`} ・ 献納 ${Math.min(G.step+1,G.steps)}/${G.steps}${G.pot?` ・ 持ち越し ${G.pot}`:''}</div></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="nav" data-s="settings">設定</button></div></div>
   <div class="meters g-met"><div class="m"><div class="lb"><span>敵</span><b>寵愛の天秤：${lean}</b><span>あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
-  <div class="m">${G.tut?`<div class="lb"><span>手ほどき</span><b>${G.tut.name}</b></div><div class="m2">${G.tut.goal}</div>`:G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
+  <div class="m">${G.tut&&!G.tut.belly?`<div class="lb"><span>手ほどき</span><b>${G.tut.name}</b></div><div class="m2">${G.tut.goal}</div>`:G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
   <div class="side g-opp"><div class="sh"><div class="shl"><span class="who">敵${G.tut?'':' Lv'+UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}<div class="ohand" role="img" aria-label="敵の手札 ${G.S.c.hand.length}枚">${G.S.c.hand.map(()=>'<i></i>').join('')}</div></div><div class="shr">${fx('c')}<span class="tot">支配力<b>${total(G,'c')}</b>${totFloat('c')}</span></div></div><div class="alt">${alt('c')}</div></div>
   <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).map(l=>`<div class="${l.s}">${linkify(l.t)}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
   <div class="side g-me"><div class="sh"><div class="shl"><span class="who">あなた</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}<span class="tot">支配力<b>${total(G,'p')}</b>${totFloat('p')}</span></div></div><div class="alt">${alt('p')}</div></div>
@@ -3720,7 +3720,7 @@ function reviewPanel(){const r=UI.review,S=G.S,it=[],li=(t,hl)=>it.push(`<li cla
       if(P.f)li(P.count[P.f]?`${SN[s]}の司祭「${PRIESTS[P.f].name}」は働き続ける`:`${SN[s]}の司祭「${PRIESTS[P.f].name}」は眠りにつく`,!!P.count[P.f]);
       const dc=S[s].altar.filter(c=>c.decay>0&&c.stay<=0).length;if(dc)li(`${SN[s]}の衰えたカード ${dc}枚は、衰えたまま山札へ戻る`,0)}
     if(!r.win)li(`供物 ${r.offered+G.pot} が持ち越される`,1);
-    if(G.endless){if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1);else li(`仕切り直しまで、あと${5-G.round%5}回の儀式`,0)}else if(!G.tut)li(`悪神の腹 ${Math.min(r.belly,BM(G))} / ${BM(G)}${r.belly>=BM(G)||G.round>=MR(G)?'　― 次は顕現の儀':''}`,r.belly>=BM(G)||G.round>=MR(G));
+    if(G.endless){if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1);else li(`仕切り直しまで、あと${5-G.round%5}回の儀式`,0)}else if(!G.tut||G.tut.belly)li(`悪神の腹 ${Math.min(r.belly,BM(G))} / ${BM(G)}${r.belly>=BM(G)||G.round>=MR(G)?'　― 次は顕現の儀':''}`,r.belly>=BM(G)||G.round>=MR(G));
     if(!it.some(x=>x.includes('残る')||x.includes('戻る')||x.includes('渡る')))li('祭壇のカードはすべて片づけられる',0)}
   const last=G.manifest,btn=G.tut&&G.round>=G.tut.rounds?'手ほどきを終える':last?'結果を見る':(!G.endless&&(r.belly>=BM(G)||G.round>=MR(G)))?'顕現の儀へ進む':'次の儀式に進む';
   return`<div class="rvp"><div class="rvh"><div><h3>${G.manifest?'顕現の儀':`第${G.round}の儀式`}の判定：${head}</h3><p>敵 <b>${r.ct}</b> 対 あなた <b>${r.pt}</b>${G.manifest&&G.aspect==='duelist'?'（烈闘の相：最も強いカード1枚どうし）':''}。${res}</p></div><div class="rvbtn">${G.endless&&!last?'<button class="btn ghost" data-a="endnow">ここで決着</button>':''}<button class="btn" data-a="${last?'home':'advance'}">${last?'もう一度':btn}</button></div></div>
@@ -3881,7 +3881,15 @@ var TUTS=[
   me:['t_tear','scythe','t_ash','swell','t_bone'],foeDeck:['fever','t_tear','t_ash','t_bone','t_bone'],foe:[['fever','t_tear','t_ash']]},
  {n:2,name:'第二　引く勇気',goal:'負ける儀式で損を抑え、次で奪い返す',learn:'総取り。負けそうな儀式では弱い札を出し、強い札を次の儀式に残す',size:'儀式2回・献納3回ずつ',steps:3,hand:6,rounds:2,
   me:['t_bone','t_ash','t_tear','swell','scythe','t_heart','t_bone','t_ash','t_tear','t_bone','t_ash','t_tear'],
-  foeDeck:['t_fang','t_fang','t_beast','scythe','swell','swell','t_bone','t_bone','t_ash','t_bone','t_bone','t_ash'],foe:[['t_fang','t_fang','t_beast'],['scythe','swell','swell']]}];
+  foeDeck:['t_fang','t_fang','t_beast','scythe','swell','swell','t_bone','t_bone','t_ash','t_bone','t_bone','t_ash'],foe:[['t_fang','t_fang','t_beast'],['scythe','swell','swell']]},
+ {n:3,name:'第三　札の効果',goal:'効果で自分を強め、敵を弱める',learn:'効果の文の読み方。自分を強める効果、敵を弱める効果、同時に出した札の効果が両方とも働くこと',size:'儀式1回・献納4回',steps:4,hand:5,rounds:1,
+  me:['dope','mirrorOld','sleep','scythe','t_ash'],foeDeck:['fever','t_beast','itch','swell','t_bone'],foe:[['fever','t_beast','itch','swell']]},
+ // 第四：腹は20で満ち、相は憤怒の相に決めておく。顕現の儀は手札5枚・献納3回
+ {n:4,name:'第四　顕現',goal:'悪神の腹を満たし、顕現の儀で決着をつける',learn:'悪神の腹、顕現の儀、悪神の相、【顕現】の効果、最後の決着',size:'儀式1回と顕現の儀・献納3回ずつ',steps:3,hand:5,rounds:2,belly:20,aspect:'wrath',msteps:3,mhand:5,
+  me:['swell','scythe','t_tear','brink','t_ash','t_heart','t_tear','t_bone','t_bone','t_ash'],foeDeck:['fever','t_tear','swell','t_bone','t_ash','t_fang','swell','fever','t_bone','t_ash'],foe:[['fever','t_tear','swell'],['t_fang','swell','fever']]}];
+// 手札のその札を示す（選んだあとは『捧げる』を示す）
+function tutCardAt(id){if(tutSel())return TUT_PLAY;const c=G.S.p.hand.find(x=>x.id===id);return c?`.g-hand .hrow [data-u="${c.uid}"]`:'.g-hand .hrow'}
+var TUT_BELLY='.g-met > .m:last-child';
 var TUT_HAND='.g-hand .hrow',TUT_PLAY='.dbox [data-a="play"]',TUT_CLOSE='.vd [data-a="close"]',TUT_ADV='.rvbtn [data-a="advance"]',TUT_ONLY=['sel','play','pvopen'];
 // どの場面でも押せるもの（詳しい窓を閉じる・タイトルへ戻る）
 var TUT_ALWAYS=['totitle','dslide','infoclose','pclose','noop','none'];
@@ -3918,31 +3926,62 @@ var TUT_STEPS={
   {p:200,to:220,at:tutPlayAt,only:TUT_ONLY,t:()=>tutSelT('『捧げる』を押せ。','強い札から捧げよ。')},
   {p:260,next:1,at:'.vd .vdm',t:()=>{const r=UI.review;return r.win==='p'?`お前がこの儀式を奪った。総取りで ${r.amount} を取り返した。`:'敵がまた奪った。強い札が、手札に残っていなかったのだ。'}},
   {p:260,at:TUT_CLOSE,only:['close'],t:'『まとめを見る』を押せ。'},
-  {p:270,at:TUT_ADV,only:['advance'],t:()=>{const b=UI.review.bal;return(b>0?`天秤はお前の側に傾いている（${SGN(b)}）。負ける儀式では弱い札で損を抑え、勝てる儀式で強い札を使う。これが寵愛を得る道だ。`:`天秤は敵の側にある（${SGN(b)}）。負ける儀式で強い札を使うと、勝てる儀式で使う札がなくなる。もう一度試すがよい。`)+'『手ほどきを終える』を押せ。'}}]};
+  {p:270,at:TUT_ADV,only:['advance'],t:()=>{const b=UI.review.bal;return(b>0?`天秤はお前の側に傾いている（${SGN(b)}）。負ける儀式では弱い札で損を抑え、勝てる儀式で強い札を使う。これが寵愛を得る道だ。`:`天秤は敵の側にある（${SGN(b)}）。負ける儀式で強い札を使うと、勝てる儀式で使う札がなくなる。もう一度試すがよい。`)+'『手ほどきを終える』を押せ。'}}],
+ 3:[
+  {p:100,next:1,at:TUT_HAND,t:'この手ほどきの札には、<b>効果</b>がある。札を選ぶと、その効果の文が窓に出る。'},
+  {p:100,at:()=>tutSel()?'.dbox':tutCardAt('dope'),only:TUT_ONLY,card:'dope',t:()=>tutSelT('効果の文を読め。「このあと自分が出すカードはすべて＋1」。先に出すほど、あとの札が強まる。窓の『捧げる』を押せ。','まず『高揚する被験者』を選べ。')},
+  {p:110,next:1,at:'.g-me .alt',t:'効果は、札を出した瞬間に働く。このあとお前が出す札は、すべて＋1される。'},
+  {p:110,at:()=>tutSel()?'.dbox':tutCardAt('mirrorOld'),only:TUT_ONLY,card:'mirrorOld',t:()=>tutSelT('「相手が同時に出したカードに−3」。同じ時に敵が出す札を弱める。札の数字も＋1されて4になっている。『捧げる』を押せ。','次は『醜い老鏡守』を選べ。')},
+  {p:120,next:1,at:'.g-opp .alt',t:()=>{const c=G.S.c.altar.find(x=>x.id==='t_beast');return`敵は支配力8の『膨れた供犠獣』を出したが、老鏡守の効果で−3され、${c?eff(c):5}になった。札の左下の数字は、いまの支配力を示す。`}},
+  {p:120,at:()=>tutSel()?'.dbox':tutCardAt('sleep'),only:TUT_ONLY,card:'sleep',t:()=>tutSelT('「相手の祭壇で最も強いカードの支配力を、この儀式の間0にする」。敵のいちばん強い札を眠らせる。『捧げる』を押せ。','次は『葬送曲の弾き手』を選べ。')},
+  {p:130,next:1,at:'.g-opp .alt',t:'弾き手の効果で、敵の祭壇でいちばん強い札が0になった。'},
+  {p:130,next:1,at:'.g-me .alt',t:'だが敵も同じ時に『痒みの群れ』を出し、お前の祭壇の札すべてに−1を与えた。同時に出した札の効果は、<b>両方とも働く</b>。'},
+  {p:130,at:tutPlayAt,only:TUT_ONLY,t:()=>tutSelT('『捧げる』を押せ。','最後の1枚を選べ。札の効果は、選んだときの窓で確かめられる。')},
+  {p:160,next:1,at:'.vd .vs',t:()=>{const r=UI.review;return r.win==='p'?`合計 ${r.pt} 対 ${r.ct}。敵の札は数字の上では強かったが、効果で弱め、眠らせて上回った。`:`合計 ${r.pt} 対 ${r.ct}。効果で敵を弱めても、届かなかった。`}},
+  {p:160,at:TUT_CLOSE,only:['close'],t:'『まとめを見る』を押せ。'},
+  {p:170,at:TUT_ADV,only:['advance'],t:'札の効果は、数字だけでは見えない力になる。分からない言葉は、札の窓の言葉を押すか「用語集」で調べられる。『手ほどきを終える』を押せ。'}],
+ 4:[
+  {p:100,next:1,at:TUT_BELLY,t:'右上が<b>悪神の腹</b>。判定のたびに、両者が捧げた支配力の合計が、勝ち負けに関係なくここに溜まる。'},
+  {p:100,next:1,at:TUT_BELLY,t:'腹が満ちると、最後の儀式<b>顕現の儀</b>が始まる。この手ほどきでは、腹は20で満ちる（本番では、始める前に50〜200から選ぶ）。'},
+  {p:100,next:1,at:()=>tutCardAt('brink'),t:'手札の『焼け爛れた舞姫』を見よ。札の右下の「顕」は<b>【顕現】</b>の印。【顕現】の効果は、顕現の儀でだけ働く。今は出さずに残しておけ。'},
+  {p:100,to:120,at:tutPlayAt,only:TUT_ONLY,not:'brink',t:()=>tutSelT('『捧げる』を押せ。','舞姫のほかの札を捧げよ。')},
+  {p:160,next:1,at:'.vd .vdm',t:()=>`この儀式の供物 ${UI.review.offered} が、悪神の腹に溜まった。`},
+  {p:160,at:TUT_CLOSE,only:['close'],t:'『まとめを見る』を押せ。'},
+  {p:170,next:1,at:TUT_BELLY,t:'腹が満ちた。次の儀式が、最後の儀式となる。'},
+  {p:170,at:TUT_ADV,only:['advance'],t:'『顕現の儀へ進む』を押せ。'},
+  {p:180,next:1,at:'.ov .asp',t:'悪神が姿を現した。顕現の儀には<b>悪神の相</b>が1つ加わる。今回は<b>憤怒の相</b>。この儀式で動く寵愛が2倍になる。'},
+  {p:180,at:'.ov [data-a="go"]',only:['go'],t:'『顕現の儀を始める』を押せ。'},
+  {p:200,next:1,at:TUT_HAND,t:'顕現の儀が終わったとき、天秤が傾いている側が悪神の寵愛を得る。もう一方は、最後の供物として喰われる。'},
+  {p:200,at:()=>tutSel()?'.dbox':tutCardAt('brink'),only:TUT_ONLY,card:'brink',t:()=>tutSelT('【顕現】の効果「＋6」が、いま目覚めている。『捧げる』を押せ。','残しておいた『焼け爛れた舞姫』を選べ。')},
+  {p:210,next:1,at:'.g-me .alt',t:()=>{const c=G.S.p.altar.find(x=>x.id==='brink');return`舞姫は【顕現】で＋6され、支配力${c?eff(c):10}になった。`}},
+  {p:210,to:220,at:tutPlayAt,only:TUT_ONLY,t:()=>tutSelT('『捧げる』を押せ。','強い札で、敵を上回れ。')},
+  {p:260,next:1,at:'.vd .vdm',t:()=>{const r=UI.review;return(r.win==='p'?'お前が顕現の儀を奪った。':r.win==='c'?'敵が顕現の儀を奪った。':'同点だった。')+(r.win?`憤怒の相で、動く寵愛は2倍の ${r.amount}。`:'')}},
+  {p:260,at:'.vd [data-a="devour"]',only:['devour'],t:'『結末へ』を押せ。悪神が、敗れた司祭を喰らう。'},
+  {p:900,end:1,at:'.pan-fin',t:()=>{const b=UI.review?UI.review.bal:G.bal;return(b>0?'天秤はお前の側にあった。悪神はお前を寵愛し、敵の司祭は最後の供物となった。':b<0?'天秤は敵の側にあった。お前が最後の供物となった。':'天秤は均衡のまま止まった。')+'本番では、腹が満ちるまで何度も儀式が続き、四つの勢力の札がさまざまな効果を見せる。手ほどきは、これで終わりだ。'}}]};
 function tutDone(){try{return JSON.parse(localStorage.getItem('shiku.tutDone')||'[]')}catch(e){return[]}}
 function tutFoe(){const sc=(G.tut.foe[G.round-1]||[])[G.step],h=G.S.c.hand;return h.find(x=>x.id===sc)||h[0]||null}
 function tutStart(n){const T=TUTS[n-1];if(!T)return;
   G=newGame(T.me,T.foeDeck);G.S.p.deck=T.me.slice().reverse().map(id=>mk(id,'p'));G.S.c.deck=T.foeDeck.slice().reverse().map(id=>mk(id,'c'));
-  G.tut={n,name:T.name,goal:T.goal,steps:T.steps,hand:T.hand,rounds:T.rounds,foe:T.foe};G.noDeity=true;G.bellyMax=100;G.aiSides=['c'];
+  G.tut={n,name:T.name,goal:T.goal,steps:T.steps,hand:T.hand,rounds:T.rounds,foe:T.foe,belly:!!T.belly,msteps:T.msteps||0,mhand:T.mhand||0};G.noDeity=true;G.bellyMax=T.belly||100;if(T.aspect)G.aspectFix=T.aspect;G.aiSides=['c'];
   UI.screen='game';UI.log=[];UI.rev=null;UI.sel=null;UI.info=null;UI.review=null;UI.devour=null;UI.busy=false;UI.ghosts=[];UI.foeTheme='手ほどきの司祭';UI.meName='見習いの司祭';UI.tut={i:0,k:''};
   startRound(G,L);L('第1の儀式が始まる');UI.ov={t:'open'};render();window.scrollTo(0,0)}
 function tutFinish(){const n=G.tut.n,b=UI.review?UI.review.bal:G.bal,d=tutDone();if(!d.includes(n)){d.push(n);try{localStorage.setItem('shiku.tutDone',JSON.stringify(d))}catch(e){}}
-  UI.tutRes={n,bal:b};G=null;UI.review=null;UI.ov=null;UI.rev=null;UI.sel=null;UI.info=null;UI.screen='tut';render();window.scrollTo(0,0)}
-// 場面の番号：儀式×100 ＋ 献納×10（判定の窓は＋60、まとめは＋70）
-function tutP(){return G.round*100+(UI.review?(UI.ov&&UI.ov.t==='verdict'?60:70):G.step*10)}
+  UI.tutRes={n,bal:b};G=null;UI.review=null;UI.devour=null;UI.ov=null;UI.rev=null;UI.sel=null;UI.info=null;UI.screen='tut';render();window.scrollTo(0,0)}
+// 場面の番号：儀式×100 ＋ 献納×10（判定の窓は＋60、まとめは＋70、顕現の小窓は＋80）。最後の決着の窓は900
+function tutP(){const o=UI.ov&&UI.ov.t;if(o==='fin')return 900;if(o==='manifest')return G.round*100+80;return G.round*100+(UI.review?(o==='verdict'?60:70):G.step*10)}
 function tutCur(){if(!G||!G.tut||UI.screen!=='game'||!UI.tut)return null;const S=TUT_STEPS[G.tut.n];
   for(;;){const s=S[UI.tut.i];if(!s)return null;if(tutP()>(s.to||s.p)){UI.tut.i++;continue}return s}}
-function tutVis(s){if(UI.busy||UI.devour)return false;if(UI.ov&&UI.ov.t!=='verdict')return false;const P=tutP();return P>=s.p&&P<=(s.to||s.p)}
+function tutVis(s){if(UI.busy||(UI.devour&&!UI.devour.done))return false;if(UI.ov&&!['verdict','manifest','fin'].includes(UI.ov.t))return false;const P=tutP();return P>=s.p&&P<=(s.to||s.p)}
 var TUT_SHOWN=null;
 function tutDraw(){
-  const on=!!(G&&G.tut&&UI.screen==='game');document.body.classList.toggle('tutg',on);
+  const on=!!(G&&G.tut&&UI.screen==='game');document.body.classList.toggle('tutg',on);document.body.classList.toggle('tutnb',on&&!G.tut.belly);
   let box=document.getElementById('tutbox'),sp=document.getElementById('tutspot');
   const s=on?tutCur():null,vis=!!(s&&tutVis(s));TUT_SHOWN=vis?s:null;
   if(!vis){if(box)box.classList.add('off');if(sp)sp.classList.add('off');if(!on){if(box)box.remove();if(sp)sp.remove()}return}
   if(!box){box=document.createElement('div');box.id='tutbox';box.className='tutbox off';box.setAttribute('role','dialog');box.setAttribute('aria-live','polite');document.body.appendChild(box)}
   if(!sp){sp=document.createElement('div');sp.id='tutspot';sp.className='tutspot off';document.body.appendChild(sp)}
   const t=typeof s.t==='function'?s.t():s.t,S=TUT_STEPS[G.tut.n],k=UI.tut.i+'|'+t;
-  if(box.dataset.k!==k){box.dataset.k=k;box.innerHTML=`<div class="tbh"><span class="tbw">老祭司</span><span class="tbn">${esc(G.tut.name)}　${UI.tut.i+1} / ${S.length}</span></div><p>${t}</p><div class="tbr"><button class="tbq" data-a="tutquit">手ほどきを抜ける</button>${s.next?'<button class="btn tbnx" data-a="tutnext">次へ</button>':''}</div>`}
+  if(box.dataset.k!==k){box.dataset.k=k;box.innerHTML=`<div class="tbh"><span class="tbw">老祭司</span><span class="tbn">${esc(G.tut.name)}　${UI.tut.i+1} / ${S.length}</span></div><p>${t}</p><div class="tbr"><button class="tbq" data-a="tutquit">手ほどきを抜ける</button>${s.next?'<button class="btn tbnx" data-a="tutnext">次へ</button>':s.end?'<button class="btn tbnx" data-a="tutend">手ほどきを終える</button>':''}</div>`}
   box.classList.remove('off');
   const at=typeof s.at==='function'?s.at():s.at,el=at&&document.querySelector(at),nw=UI.tut.k!==UI.tut.i+'|'+at;UI.tut.k=UI.tut.i+'|'+at;
   if(el&&nw){const r=el.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}el.scrollIntoView({block:'center',behavior:rm?'auto':'smooth'})}}
@@ -3962,6 +4001,7 @@ document.addEventListener('click',e=>{
   if(a==='tutback'){stop();UI.tutRes=null;render();return}
   if(!G||!G.tut||UI.screen!=='game')return;
   if(a==='tutnext'){stop();UI.tut.i++;tutDraw();return}
+  if(a==='tutend'){stop();tutFinish();return}
   if(a==='tutquit'){stop();G=null;UI.review=null;UI.ov=null;UI.rev=null;UI.sel=null;UI.info=null;UI.tutRes=null;UI.screen='tut';render();window.scrollTo(0,0);return}
   if(a==='svnow'){stop();return}
   if(a==='advance'&&UI.review&&G.round>=G.tut.rounds){stop();tutFinish();return}
@@ -3969,14 +4009,17 @@ document.addEventListener('click',e=>{
   if(!(s.only||[]).includes(a)){stop();return}
   if(s.card&&a==='sel'){const c=G.S.p.hand.find(x=>x.uid===+b.dataset.u);if(c&&c.id!==s.card)stop()}
   if(s.card&&a==='play'){const c=G.S.p.hand.find(x=>x.uid===UI.sel);if(!c||c.id!==s.card)stop()}
+  // not：その札だけは選べない
+  if(s.not&&a==='sel'){const c=G.S.p.hand.find(x=>x.uid===+b.dataset.u);if(c&&c.id===s.not)stop()}
+  if(s.not&&a==='play'){const c=G.S.p.hand.find(x=>x.uid===UI.sel);if(!c||c.id===s.not)stop()}
 },true);
 function tutScreen(){const d=tutDone(),R=UI.tutRes,nx=TUTS.find(t=>!d.includes(t.n));
-  const msg=R?`<section class="sbox tutmsg"><h3>${esc(TUTS[R.n-1].name)}　修了</h3><p class="m">最後の寵愛の天秤は <b>${SGN(R.bal)}</b>。${R.n===1?'札を捧げ、合計で競い、天秤を傾ける。これが儀式のすべての土台となる。':'負ける儀式で損を抑え、勝てる儀式で奪い返す。総取りの儀式では、どの儀式に強い札を使うかが勝負を分ける。'}</p>
+  const msg=R?`<section class="sbox tutmsg"><h3>${esc(TUTS[R.n-1].name)}　修了</h3><p class="m">最後の寵愛の天秤は <b>${SGN(R.bal)}</b>。${['札を捧げ、合計で競い、天秤を傾ける。これが儀式のすべての土台となる。','負ける儀式で損を抑え、勝てる儀式で奪い返す。総取りの儀式では、どの儀式に強い札を使うかが勝負を分ける。','札の効果は、数字に見えない力になる。自分を強め、敵を弱め、同じ時に出した札どうしで効果がぶつかり合う。','悪神の腹が満ちれば顕現の儀。【顕現】の札は、その時のために残しておく。手ほどきはすべて終わった。本番の儀式で、悪神の寵愛を奪い取れ。'][R.n-1]}</p>
    <div class="row">${TUTS[R.n]?`<button class="btn glow" data-a="tutgo" data-n="${R.n+1}">${esc(TUTS[R.n].name)}へ進む</button>`:`<button class="btn glow" data-a="goto" data-s="setup">本番の儀式を始める</button>`}<button class="btn ghost" data-a="tutgo" data-n="${R.n}">もう一度</button><button class="btn ghost" data-a="tutback">一覧を見る</button></div></section>`:'';
   return`<div class="bhead"><button class="btn ghost" data-a="goto" data-s="title">← 戻る</button><b class="cnt">${HD('導','手ほどき','遊びながら覚える')}</b></div>
   ${msg}${R?'':`<p class="note">短い練習の儀式で、遊び方を一つずつ覚える。引く札と敵の出す札は決まっているので、何度でも同じ流れで試せる。練習の結果は記録に残らない。</p>
   <div class="tutl">${TUTS.map(t=>{const ok=d.includes(t.n);return`<section class="sbox tutc ${ok?'done':''}"><h3>${esc(t.name)}${ok?'<em>修了</em>':''}</h3><p class="m">覚えること：${esc(t.learn)}</p><p class="m">${esc(t.size)}</p><div class="row"><button class="btn ${nx===t?'glow':ok?'ghost':''}" data-a="tutgo" data-n="${t.n}">${ok?'もう一度':'始める'}</button></div></section>`}).join('')}</div>
-  <p class="note">札の効果、顕現の儀の手ほどきは、これから加わる。くわしい決まりは「遊び方」と「用語集」にある。</p>`}`}
+  <p class="note">司祭・亞神・四つの勢力の戦い方など、くわしい決まりは「遊び方」と「用語集」にある。</p>`}`}
 // 初めてタイトルを開いた人に、一度だけ手ほどきを勧める
 function tutAsk(){let seen=true;try{seen=!!localStorage.getItem('shiku.tutAsk')||tutDone().length>0||!!localStorage.getItem(SV_CUR)}catch(e){}if(seen)return'';
   return`<div class="tutask" role="dialog" aria-label="手ほどきの案内"><p><b>初めての儀式か。</b>短い練習の儀式で、遊び方を覚えられる。</p><div class="row"><button class="btn glow" data-a="tutask" data-v="1">手ほどきを受ける</button><button class="btn ghost" data-a="tutask" data-v="0">今はよい</button></div></div>`}
