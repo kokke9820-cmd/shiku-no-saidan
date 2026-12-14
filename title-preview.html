@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タイトル案</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Antique&family=Hina+Mincho&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0606;color:#e8dcc4;font-family:'Shippori Mincho B1',serif;overflow:hidden}
+.v{position:fixed;inset:0;display:none;overflow:hidden}
+.v.on{display:block}
+.sw{position:fixed;right:8px;top:8px;z-index:9;display:flex;gap:4px}
+.sw a{background:#000a;color:#c9a54e;border:1px solid #c9a54e66;padding:4px 9px;text-decoration:none;font-size:13px}
+.sw a.on{background:#c9a54e;color:#000}
+.lab{position:fixed;left:8px;top:8px;z-index:9;background:#000b;color:#e8dcc4;font-size:13px;padding:4px 10px;border-left:3px solid #c9a54e}
+/* 共通：文字とボタン */
+.gt{background:linear-gradient(180deg,#fff2c0 0%,#e2b85a 38%,#9a6a22 62%,#f0cf78 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #2a1606) drop-shadow(0 0 14px #0009)}
+.sub{font-size:14px;letter-spacing:.2em;opacity:.8}
+.bt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:200px;padding:10px 20px;border:1px solid #c9a54e88;background:linear-gradient(#2a1410,#140806);color:#efe1c2;font-size:19px;letter-spacing:.15em}
+.bt small{font-size:11px;letter-spacing:.05em;opacity:.7;margin-top:3px}
+.bt.hi{background:linear-gradient(#8a5a1c,#4a2a0c);border-color:#f0cf78;box-shadow:0 0 18px #c9a54e55}
+.row{display:flex;gap:12px;justify-content:center}
+.mini{display:flex;gap:14px;justify-content:center;font-size:12px;opacity:.65;letter-spacing:.1em}
+
+/* A 三連祭壇画 */
+#a{background:radial-gradient(ellipse at 50% 35%,#3a1410 0,#140606 60%,#050202 100%)}
+#a .trip{position:absolute;left:50%;top:5%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px;height:52%}
+#a .pn{position:relative;height:100%;aspect-ratio:5/7;padding:8px;background:url(art/ui/gold.jpg) center/cover;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);box-shadow:0 10px 30px #000}
+#a .pn.s{height:78%}
+#a .pn img{width:100%;height:100%;object-fit:cover;clip-path:polygon(0 18%,50% 0,100% 18%,100% 100%,0 100%);display:block}
+#a .plq{position:absolute;left:50%;top:59%;transform:translateX(-50%);padding:10px 56px 8px;background:url(art/ui/gold.jpg) center/cover;box-shadow:inset 0 0 0 2px #5a3a12,inset 0 0 0 5px #e2b85a,inset 0 0 0 7px #6a1e14,0 8px 22px #000;text-align:center;white-space:nowrap}
+#a .plq h1{margin:0;font-size:54px;font-weight:800;letter-spacing:.3em;color:#3a1808;text-shadow:0 1px 0 #f6dc94,0 -1px 0 #4a2a0a}
+#a .plq .sub{color:#4a2410;opacity:1;font-size:12px}
+#a .btns{position:absolute;left:0;right:0;bottom:6%;display:flex;flex-direction:column;gap:12px}
+
+/* B 金箔の翼ある眼 */
+#b{background:#2a1c0c url(art/ui/gold.jpg) center/cover}
+#b::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#0000 0,#0000 25%,#0007 90%)}
+#b .rays{position:absolute;left:50%;top:28%;width:130vmax;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(#7a4a1018 0 2deg,#0000 2deg 6deg);mask:radial-gradient(circle,#000 10%,#0000 45%);animation:spin 120s linear infinite}
+#b .we{position:absolute;left:50%;top:5%;width:min(46vw,58vh);transform:translateX(-50%);mix-blend-mode:multiply;mask:radial-gradient(ellipse 50% 50%,#000 70%,#0000 100%)}
+#b h1{position:absolute;left:0;right:0;top:47%;margin:0;text-align:center;font-size:72px;font-weight:800;letter-spacing:.32em;color:#7a1a10;text-shadow:0 1px 0 #f2d48a,0 -1px 0 #2a0a04;mix-blend-mode:multiply}
+#b .sub{position:absolute;left:0;right:0;top:61%;text-align:center;color:#2a1406}
+#b .line{position:absolute;left:20%;right:20%;top:59%;height:3px;border-top:1px solid #5a2a0c;border-bottom:1px solid #5a2a0c}
+#b .btns{position:absolute;left:0;right:0;bottom:7%;display:flex;flex-direction:column;gap:12px}
+#b .bt{background:linear-gradient(#1a0c08,#0a0403);border-color:#3a200a}
+#b .bt.hi{background:linear-gradient(#7a1a10,#3a0a06);border-color:#2a0a04;box-shadow:0 4px 12px #0006}
+#b .mini{color:#2a1406;opacity:.85}
+
+/* C 黒い太陽と行列 */
+#c{background:#070404}
+#c .sun{position:absolute;left:50%;top:40%;width:min(92vh,80vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:url(art/op/op1.jpg) center/cover;mask:radial-gradient(circle,#000 45%,#0000 70%);opacity:.4;animation:spin2 160s linear infinite}
+#c::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 34% 14% at 50% 37%,#000a 0,#0000 100%),radial-gradient(circle at 50% 40%,#0000 0,#0000 20%,#000c 75%);pointer-events:none}
+#c .ttl{position:absolute;left:0;right:0;top:30%;text-align:center;z-index:2}
+#c h1{margin:0;font-size:78px;font-weight:800;letter-spacing:.3em;padding-left:.3em}
+#c .sub{margin-top:8px;color:#e8dcc4}
+#c .band{position:absolute;left:0;right:0;bottom:0;height:16%;background:url(art/op/op8.jpg) 0 50%/auto 100% repeat-x;animation:band 90s linear infinite;z-index:2;box-shadow:0 -1px 0 #c9a54e,0 -4px 0 #000,0 -5px 0 #c9a54e88}
+#c .btns{position:absolute;left:0;right:0;bottom:21%;z-index:3;display:flex;flex-direction:column;gap:12px}
+
+/* D 縦書きの題字と信仰者 */
+#d{background:#120505}
+#d .art{position:absolute;right:0;top:0;bottom:0;width:62%;background:url(art/op/op10.jpg) 35% 50%/cover;mask:linear-gradient(90deg,#0000 0,#000 30%)}
+#d .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 60%,#120505 100%)}
+#d .tdark{position:absolute;right:0;top:0;bottom:0;width:24%;background:linear-gradient(90deg,#0000,#120505e6 45%);z-index:1}
+#d .tate{position:absolute;right:7%;top:7%;writing-mode:vertical-rl;z-index:2;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+#d h1{margin:0;white-space:nowrap;font-size:84px;font-weight:800;letter-spacing:.12em;line-height:1}
+#d .tate .sub{white-space:nowrap;font-size:15px;letter-spacing:.35em;color:#f0e0c0;background:#0009;padding:10px 4px}
+#d .seal{position:absolute;right:15%;top:80%;width:74px;height:74px;background:#9a1e14;color:#f6e4c4;font-size:18px;display:grid;place-items:center;line-height:1.05;text-align:center;border-radius:6px;box-shadow:inset 0 0 0 3px #9a1e14,inset 0 0 0 5px #f6e4c488;z-index:2;transform:rotate(-4deg)}
+#d .btns{position:absolute;left:6%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:14px;z-index:2}
+#d .bt{align-items:flex-start;min-width:260px;border-width:0 0 0 3px;border-color:#7a1a10;background:linear-gradient(90deg,#2a0c08ee,#2a0c0800)}
+#d .bt.hi{border-color:#f0cf78;background:linear-gradient(90deg,#6a3a10ee,#6a3a1000)}
+#d .mini{position:absolute;left:6%;bottom:6%;flex-direction:column;gap:6px;z-index:2}
+#d .rule{position:absolute;left:6%;top:14%;font-size:13px;letter-spacing:.4em;color:#c9a54e;z-index:2}
+
+/* E 四つの手の祭壇 */
+/* 金糸の刺繍の額：深紅の布地に、金糸の縫い目・撚り紐・四隅の飾り */
+  background:repeating-linear-gradient(45deg,#ffffff06 0 1px,#0000 1px 4px),radial-gradient(ellipse,#4a0e0a,#260605);
+  box-shadow:0 0 0 1px #000,0 0 0 3px #8a6a2a,0 0 0 4px #000,0 16px 40px #000}
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  -webkit-mask:radial-gradient(circle,#000 62%,#0000 64%);mask:radial-gradient(circle,#000 62%,#0000 64%)}
+  text-shadow:1.2px 0 0 #b8944c,-1.2px 0 0 #b8944c,0 1.2px 0 #b8944c,0 -1.2px 0 #b8944c,.9px .9px 0 #b8944c,-.9px .9px 0 #b8944c,.9px -.9px 0 #b8944c,-.9px -.9px 0 #b8944c,0 4px 10px #000c}
+html.nosynth #e h1{font-weight:400}
+/* ⑦ 金の字に黒い影。字ごとに、送られた黒い飾りの絵（art/ui/k-*.png）を下にしく */
+#e.t7 h1{display:flex;gap:.12em;letter-spacing:0;padding:0;font-size:calc(var(--fs)*.78)}
+#e.t7 h1 span{position:relative;z-index:0;width:1.75em;height:1.75em;display:grid;place-items:center;color:#e9c872;text-shadow:0 3px 0 #000,0 0 6px #000,0 0 14px #000c}
+#e.t7 h1 span::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--k) center/contain no-repeat;filter:drop-shadow(0 6px 10px #000a)}
+#e.t7 h1 span:nth-child(3){font-size:.8em;width:2.1em;height:2.1em}
+/* ⑧ 金の字に黒い影。字ごとに、赤い眼の丸い紋（art/back-eye.jpg）を下にしく */
+#e.t8 h1{display:flex;gap:.18em;letter-spacing:0;padding:0;font-size:calc(var(--fs)*.74)}
+#e.t8 h1 span{position:relative;z-index:0;width:1.7em;height:1.7em;display:grid;place-items:center;color:#f0d27c;text-shadow:0 3px 0 #000,0 0 4px #000,0 0 10px #000,0 0 18px #000}
+#e.t8 h1 span::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:url(art/back-eye.jpg) center/150%;box-shadow:0 0 0 2px #3a2008,0 0 0 4px #e2b85a,0 6px 14px #000c}
+#e.t8 h1 span:nth-child(3){font-size:.8em;width:2.1em;height:2.1em}
+/* メニューのボタン：送られた飾りの絵を板に使う */
+#e{background:radial-gradient(ellipse at 50% 30%,#241008 0,#0a0404 70%)}
+#e .eye{position:absolute;left:50%;top:2%;width:min(14vw,17vh);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:url(art/back-eye.jpg) center/150%;box-shadow:0 0 0 3px #3a2008,0 0 0 6px #e2b85a,0 0 40px #e2b85a55;z-index:3}
+#e .hands{position:absolute;left:50%;top:4.5%;transform:translateX(-50%);display:flex;gap:min(21vw,26vh);z-index:2}
+#e .hands .r{display:flex;gap:14px}
+#e .ofe{position:relative;width:min(9vw,11.5vh);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#0000 0 3deg,#7a4a1430 3deg 6deg),radial-gradient(circle,#f6dc94,#c9973c 60%,#8a5a1c);box-shadow:inset 0 0 0 2px #2a1404,inset 0 0 0 4px #8a2a1c,inset 0 0 0 6px #2a1404,0 0 0 2px #e2b85a,0 6px 16px #000a}
+#e .ofe i{position:absolute;inset:11%;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 2px 3px #2a1404aa)}
+/* 金糸の刺繍の額。中の絵は 3:2 のまま全部見せる（赤い眼が欠けない） */
+#e .emb{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:20px;
+  background:repeating-linear-gradient(45deg,#ffffff06 0 1px,#0000 1px 4px),radial-gradient(ellipse,#4a0e0a,#260605);
+  box-shadow:0 0 0 1px #000,0 0 0 3px #8a6a2a,0 0 0 4px #000,0 16px 40px #000}
+#e .emb::before{content:"";position:absolute;inset:4px;border:1.5px dashed #d8b45c;border-radius:2px;opacity:.9}
+#e .emb .rope{position:absolute;inset:9px;padding:5px;background:repeating-linear-gradient(60deg,#f2d78a 0 2px,#9a7030 2px 3.5px,#5a3a12 3.5px 5px);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#e .emb .cn{position:absolute;width:34px;height:34px;background:radial-gradient(circle,#8a1a12 0 4px,#f2d78a 4px 6px,#0000 6px),repeating-conic-gradient(#e2bd66 0 10deg,#0000 10deg 30deg);border-radius:50%;
+  -webkit-mask:radial-gradient(circle,#000 62%,#0000 64%);mask:radial-gradient(circle,#000 62%,#0000 64%)}
+#e .cn.c1{left:-4px;top:-4px}#e .cn.c2{right:-4px;top:-4px}#e .cn.c3{left:-4px;bottom:-4px}#e .cn.c4{right:-4px;bottom:-4px}
+#e{--fs:calc((53vh - 40px)*.17)}#e.hc{--fs:calc((57vh - 40px)*.17)}
+#e .pic{position:relative;height:calc(53vh - 40px);aspect-ratio:3/2;background:url(art/op/op10.jpg) center/100% 100%;box-shadow:0 0 0 1px #000,0 0 0 2px #d8b45c;display:grid;place-items:center}
+/* 手を四隅に置く形：上の手の列をなくし、額を大きく、四隅の飾りを手の光輪に替える */
+#e.hc .hands{display:none}
+#e.hc .eye{top:1.5%;width:min(11vw,13.5vh)}
+#e.hc .emb{top:17%}
+#e.hc .pic{height:calc(57vh - 40px)}
+#e.hc .cn{width:min(11vw,14vh);height:auto;aspect-ratio:1;background:none;-webkit-mask:none;mask:none;z-index:2}
+#e.hc .cn .ofe{width:100%}
+#e.hc .cn.c1{left:0;top:0;transform:translate(-42%,-42%)}#e.hc .cn.c2{right:0;top:0;left:auto;transform:translate(42%,-42%)}
+#e.hc .cn.c3{left:0;bottom:0;top:auto;transform:translate(-42%,42%)}#e.hc .cn.c4{right:0;bottom:0;left:auto;top:auto;transform:translate(42%,42%)}
+#e:not(.hc):not(.hb) .cn .ofe{display:none}
+/* 絵を画面いっぱいの背景にする形（h=b）：額をやめ、手は画面の四隅、眼は心臓と重なるので出さない */
+#e.hb{background:#120505 url(art/op/op10.jpg) center/cover}
+#e.hb .eye,#e.hb .hands,#e.hb .rope,#e.hb::before{display:none}
+#e.hb{--fs:calc(min(100vw,150vh)*.075)}
+#e.hb .emb{position:absolute;inset:0;transform:none;padding:0;background:none;box-shadow:none}
+#e.hb .emb::before{display:none}
+#e.hb .pic{position:absolute;inset:0;height:auto;aspect-ratio:auto;background:none;box-shadow:none;padding-bottom:6vh}
+#e.hb .cn{position:absolute;width:min(12vw,15vh);height:auto;aspect-ratio:1;background:none;-webkit-mask:none;mask:none;z-index:2}
+#e.hb .cn .ofe{display:block;width:100%}
+#e.hb .cn.c1{left:2.5vw;top:3vh}#e.hb .cn.c2{right:2.5vw;top:3vh;left:auto}#e.hb .cn.c3{left:2.5vw;bottom:3vh;top:auto}#e.hb .cn.c4{right:2.5vw;bottom:3vh;left:auto;top:auto}
+#e.hb .btns{bottom:4%}
+/* 手を中心へ寄せ、光輪をやめて絵に描きこんだように：金地に掛け合わせ（multiply）で重ね、まわりに薄い染みを置く */
+#e.hb .cn{width:min(15vw,19vh)}
+#e.hb .cn.c1{left:19vw;top:5vh}#e.hb .cn.c2{right:19vw;top:5vh}#e.hb .cn.c3{left:8vw;bottom:auto;top:52vh}#e.hb .cn.c4{right:8vw;bottom:auto;top:52vh}
+#e.hb .cn .ofe{background:radial-gradient(circle,#6a3a1030 0,#6a3a1018 45%,#0000 70%);box-shadow:none;mix-blend-mode:multiply}
+#e.hb .cn .ofe i{inset:4%;filter:sepia(.25) contrast(.95);opacity:.92}
+/* 手を題字の眼の紋と同じ大きさの光輪に戻し、眼のまわりに均等に置く（p=row：題字の左右に2つずつ一列／p=x：題字の中心から同じ距離の斜め4か所） */
+#e.hb{--rs:calc(var(--fs)*.74*1.7)}
+#e.hb.pr .cn,#e.hb.px .cn{width:var(--rs);mix-blend-mode:normal}
+#e.hb.pr .cn .ofe,#e.hb.px .cn .ofe{background:repeating-conic-gradient(#0000 0 3deg,#7a4a1430 3deg 6deg),radial-gradient(circle,#f6dc94,#c9973c 60%,#8a5a1c);mix-blend-mode:normal;box-shadow:0 0 0 2px #3a2008,0 0 0 4px #e2b85a,0 6px 14px #000c}
+#e.hb.pr .cn .ofe i,#e.hb.px .cn .ofe i{inset:11%;filter:drop-shadow(0 2px 3px #2a1404aa);opacity:1}
+#e.hb.pr .cn{top:calc(47vh - var(--rs)/2)!important;bottom:auto!important;left:auto;right:auto}
+#e.hb.pr .cn.c1{left:calc(50% - var(--rs)*4.93)}#e.hb.pr .cn.c2{left:calc(50% - var(--rs)*3.83)}#e.hb.pr .cn.c3{left:calc(50% + var(--rs)*2.83)}#e.hb.pr .cn.c4{left:calc(50% + var(--rs)*3.93)}
+#e.hb.pr .cn.c2,#e.hb.pr .cn.c3{right:auto}
+#e.hb.px .cn{left:calc(50% - var(--rs)/2 + var(--dx))!important;top:calc(47vh - var(--rs)/2 + var(--dy))!important;right:auto!important;bottom:auto!important}
+#e.hb.px .cn.c1{--dx:calc(var(--rs)*-1.9);--dy:calc(var(--rs)*-1.55)}#e.hb.px .cn.c2{--dx:calc(var(--rs)*1.9);--dy:calc(var(--rs)*-1.55)}
+#e.hb.px .cn.c3{--dx:calc(var(--rs)*-1.9);--dy:calc(var(--rs)*1.55)}#e.hb.px .cn.c4{--dx:calc(var(--rs)*1.9);--dy:calc(var(--rs)*1.55)}
+/* 下の小さな項目：背景の絵（1600×1067）の下の縁の金の帯で、飾りの四角のあいだの6つの空き（中心 x=213,448,683,917,1152,1387、y=1031）に1つずつ収める。
+   絵は画面いっぱい（cover）なので、絵の1ピクセルの大きさ --s を求めて位置を計算する */
+#e.hb{--s:max(100vw / 1600,100vh / 1067)}
+#e.hb .mini{position:fixed;inset:0;pointer-events:none;opacity:1;margin:0;display:block}
+#e.hb .mini span{position:absolute;left:calc(50vw + (var(--x) - 800) * var(--s));top:calc(50vh + (1031 - 533.5) * var(--s));transform:translate(-50%,-50%);
+  width:calc(176 * var(--s));height:calc(24 * var(--s));display:grid;place-items:center;padding:0;border:0!important;white-space:nowrap;
+  font-size:calc(17.5 * var(--s));font-weight:700;letter-spacing:.08em;color:#2a1206;text-shadow:0 1px 0 #f2d78a;
+  background:linear-gradient(90deg,#0000,#d6b066 12%,#d6b066 88%,#0000)}
+#e.hb .mini span:nth-child(1){--x:213}#e.hb .mini span:nth-child(2){--x:448}#e.hb .mini span:nth-child(3){--x:683}#e.hb .mini span:nth-child(4){--x:917}#e.hb .mini span:nth-child(5){--x:1152}#e.hb .mini span:nth-child(6){--x:1387}
+#e.hb .btns{bottom:calc(100vh - (1005 - 533.5) * var(--s) - 50vh + 10px)}
+/* 題字の見せ方 6通り（どれも題字フォント --fjt で描く） */
+#e h1{margin:0;font-family:var(--fjt);font-size:var(--fs);font-weight:800;letter-spacing:.3em;padding-left:.3em;line-height:1.1;white-space:nowrap}
+html.nosynth #e h1{font-weight:400}
+#e.t1 h1{color:#0c0806;text-shadow:1.2px 0 0 #b8944c,-1.2px 0 0 #b8944c,0 1.2px 0 #b8944c,0 -1.2px 0 #b8944c,.9px .9px 0 #b8944c,-.9px .9px 0 #b8944c,.9px -.9px 0 #b8944c,-.9px -.9px 0 #b8944c,0 4px 10px #000c}
+#e.t2 h1{background:url(art/ui/gold.jpg) center/300px;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(1px 0 0 #1a0c04) drop-shadow(-1px 0 0 #1a0c04) drop-shadow(0 1px 0 #1a0c04) drop-shadow(0 -1px 0 #1a0c04) drop-shadow(0 4px 6px #000b)}
+#e.t3 h1{color:#8e1a10;text-shadow:1.5px 0 0 #120806,-1.5px 0 0 #120806,0 1.5px 0 #120806,0 -1.5px 0 #120806,1px 1px 0 #120806,-1px 1px 0 #120806,1px -1px 0 #120806,-1px -1px 0 #120806,0 0 2px #e2b85a,0 4px 10px #000c}
+#e.t4 h1{font-size:calc(var(--fs)*.78);color:#2a1206;padding:14px 26px 12px calc(26px + .3em);background:url(art/ui/gold.jpg) center/cover;text-shadow:0 1px 0 #f6dc94,0 -1px 0 #3a1a06;
+  box-shadow:inset 0 0 0 2px #4a2a0a,inset 0 0 0 5px #e2b85a,inset 0 0 0 7px #6a1e14,0 0 0 1px #000,0 10px 26px #000c}
+#e.t5 h1{color:#e8dcc4;text-shadow:1.2px 0 0 #0c0806,-1.2px 0 0 #0c0806,0 1.2px 0 #0c0806,0 -1.2px 0 #0c0806,0 4px 0 #5a0a06,0 6px 12px #000c}
+#e.t6 h1{display:flex;gap:.3em;letter-spacing:0;padding:0;font-size:calc(var(--fs)*.72)}
+#e.t6 h1 span{width:1.6em;height:1.6em;display:grid;place-items:center;position:relative;z-index:0;color:#e2c47a;text-shadow:0 2px 3px #000}
+#e.t6 h1 span::before{content:"";position:absolute;inset:8px;z-index:-1;transform:rotate(45deg);background:#0c0806;box-shadow:inset 0 0 0 1px #000,inset 0 0 0 3px #b8944c,inset 0 0 0 5px #0c0806,inset 0 0 0 6px #b8944c88,0 6px 14px #000c}
+#e.t6 h1 span:nth-child(3){font-size:.78em}
+/* メニューのボタン：b1 金の炎の額縁（art/ui/flfr.jpg の縁）、b2 黒漆に茨の帯（art/ui/k-thorn.png） */
+#e .btns{position:absolute;left:0;right:0;bottom:3%;display:flex;flex-direction:column;gap:10px;align-items:center}
+#e .row{align-items:center;gap:14px}
+#e .bt{position:relative;min-width:0;padding:0;box-shadow:none;filter:drop-shadow(0 4px 8px #000a);font-size:18px}
+#e .bt small{font-size:10.5px}
+#e.b1 .bt{width:210px;height:74px;border:13px solid;border-image:url(art/ui/flfr.jpg) 44 fill/13px stretch;background:none;color:#2a1206;text-shadow:0 1px 0 #f6dc94}
+#e.b1 .bt.hi{width:236px;height:84px;font-size:21px;color:#6a1408}#e.b1 .bt small{color:#4a2410;opacity:1;text-shadow:none}
+#e.b2 .bt{width:210px;height:70px;border:1px solid #6a5028;background:linear-gradient(#1c1210,#0a0606);color:#efe0bf;box-shadow:inset 0 0 0 3px #0a0606,inset 0 0 0 4px #b8944c66}
+#e.b2 .bt::after{content:"";position:absolute;left:-6%;right:-6%;bottom:-16px;height:24px;background:url(art/ui/k-thorn.png) center/100% 100% no-repeat}
+#e.b2 .bt.hi{width:236px;height:80px;font-size:21px;color:#f6dc94;border-color:#b8944c;background:linear-gradient(#3a0c08,#1a0504)}
+#e.b3 .bt{width:214px;height:76px;border:13px solid;border-image:url(art/ui/flfr.jpg) 44 fill/13px stretch;background:none;color:#efe0bf;text-shadow:0 1px 2px #000}
+#e.b3 .bt::before{content:"";position:absolute;inset:-2px;z-index:-1;background:linear-gradient(#1c1210,#0a0606);box-shadow:inset 0 0 0 1px #000}
+#e.b3 .bt{z-index:0}
+#e.b3 .bt.hi{width:240px;height:86px;font-size:21px;color:#f6dc94}
+#e.b3 .bt.hi::before{background:linear-gradient(#4a0e08,#1a0504)}
+#e .mini{opacity:.8;font-size:12px;gap:0;margin-top:6px}
+#e .mini span{padding:0 10px}#e .mini span+span{border-left:1px solid #c9a54e55}
+/* ===== 大きなボタン3つの置き場所（q=1〜4）と見た目（b=4〜6）の案 ===== */
+/* q2：題字の下、人物の胴の上に縦に3つ重ねる */
+#e.hb.q2 .btns{bottom:auto;top:calc(47vh + var(--rs)*.72)}
+#e.hb.q2 .row{flex-direction:column;gap:8px}
+/* q3：「悪神に捧げる」を下の真ん中に、ほかの2つを左右の赤い眼の端に（三角の並び） */
+#e.hb.q3 .row,#e.hb.q4 .row{display:block}
+#e.hb.q3 .bt,#e.hb.q4 .bt{position:fixed!important;transform:translate(-50%,-50%)}
+#e.hb.q3 .bt:nth-child(1){left:15vw;top:63vh}#e.hb.q3 .bt:nth-child(3){left:85vw;top:63vh}
+#e.hb.q3 .bt:nth-child(2){left:50vw;top:calc(50vh + (960 - 533.5) * var(--s))}
+/* q4：「悪神に捧げる」を題字のすぐ下に大きく、ほかの2つを下の左右の隅に */
+#e.hb.q4 .bt:nth-child(2){left:50vw;top:calc(47vh + var(--rs)*1.25)}
+#e.hb.q4 .bt:nth-child(1){left:15vw;top:calc(50vh + (945 - 533.5) * var(--s))}#e.hb.q4 .bt:nth-child(3){left:85vw;top:calc(50vh + (945 - 533.5) * var(--s))}
+/* b4：赤い眼の形（両端のとがった楕円）の黒い板に金の縁 */
+#e.b4 .bt{position:relative;z-index:0;width:230px;height:70px;border:0;background:none;color:#efe0bf;text-shadow:0 1px 2px #000;font-size:18px}
+#e.b4 .bt::before,#e.b4 .bt::after{content:"";position:absolute;z-index:-1;clip-path:polygon(0 50%,8% 30%,20% 14%,35% 4%,50% 0,65% 4%,80% 14%,92% 30%,100% 50%,92% 70%,80% 86%,65% 96%,50% 100%,35% 96%,20% 86%,8% 70%)}
+#e.b4 .bt::before{inset:0;background:linear-gradient(#f2d78a,#a8782e 50%,#e2b85a)}
+#e.b4 .bt::after{inset:3px 6px;background:radial-gradient(ellipse at 50% 40%,#2a1a14,#0a0606 75%)}
+#e.b4 .bt.hi{width:270px;height:86px;font-size:21px;color:#f6dc94}
+#e.b4 .bt.hi::after{background:radial-gradient(ellipse at 50% 40%,#8a1a10,#3a0604 75%)}
+/* b5：赤い布の吊り旗（両端に切れこみ）に金糸の縁取り */
+#e.b5 .bt{position:relative;z-index:0;width:230px;height:66px;border:0;background:none;color:#f6e4c4;text-shadow:0 1px 2px #000;font-size:18px}
+#e.b5 .bt::before,#e.b5 .bt::after{content:"";position:absolute;z-index:-1;clip-path:polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%)}
+#e.b5 .bt::before{inset:0;background:linear-gradient(#e2bd66,#8a6020)}
+#e.b5 .bt::after{inset:3px 4px;background:linear-gradient(180deg,#0000 0 5px,#d8b45c 5px 6px,#0000 6px calc(100% - 6px),#d8b45c calc(100% - 6px) calc(100% - 5px),#0000 0),repeating-linear-gradient(90deg,#ffffff08 0 2px,#0000 2px 5px),linear-gradient(#7a140c,#3a0604)}
+#e.b5 .bt.hi{width:270px;height:80px;font-size:21px;color:#f6dc94}
+#e.b5 .bt.hi::after{background:linear-gradient(180deg,#0000 0 5px,#d8b45c 5px 6px,#0000 6px calc(100% - 6px),#d8b45c calc(100% - 6px) calc(100% - 5px),#0000 0),repeating-linear-gradient(90deg,#ffffff08 0 2px,#0000 2px 5px),linear-gradient(#1a0a08,#050202)}
+/* b6：金箔の銘板に焦げ茶の彫り文字（題字の眼の紋と同じ金の縁） */
+#e.b6 .bt{position:relative;width:220px;height:64px;border:0;background:url(art/ui/gold.jpg) center/cover;color:#2a1206;text-shadow:0 1px 0 #f6dc94;font-size:18px;
+  box-shadow:inset 0 0 0 2px #4a2a0a,inset 0 0 0 4px #e2b85a,inset 0 0 0 6px #6a1e14,0 0 0 1px #000,0 8px 18px #000c}
+#e.b6 .bt small{color:#4a2410;opacity:1}
+#e.b6 .bt.hi{width:262px;height:78px;font-size:21px;color:#6a1408}
+/* 金の銘板のボタンの文字を読みやすくする工夫（l=1〜5） */
+#e.b6 .bt{font-weight:800}
+html.nosynth #e.b6 .bt{font-weight:400}
+/* l1：板を少し暗い古金にし、字を濃く大きく、副題も濃く */
+#e.b6.l1 .bt{background:linear-gradient(#0000,#0000),linear-gradient(#5a3a1040,#3a200a40),url(art/ui/gold.jpg) center/cover;color:#1a0804;font-size:20px;text-shadow:0 1px 0 #f6dc9499}
+#e.b6.l1 .bt small{color:#2a1206;font-size:11.5px;font-weight:700}
+#e.b6.l1 .bt.hi{font-size:23px;color:#5a0c04}
+/* l2：金の板の真ん中に黒い札をはめ、金の字で書く */
+#e.b6.l2 .bt{z-index:0;color:#f2d78a;text-shadow:0 1px 2px #000}
+#e.b6.l2 .bt::before{content:"";position:absolute;inset:9px 12px;z-index:-1;background:linear-gradient(#1c1210,#0a0606);box-shadow:inset 0 0 0 1px #b8944c88}
+#e.b6.l2 .bt small{color:#d8c09a}
+#e.b6.l2 .bt.hi::before{background:linear-gradient(#4a0e08,#1a0504)}
+/* l3：字のまわりに明るい金のにじみを置き、背景の模様から字を浮かせる */
+#e.b6.l3 .bt{color:#1a0804;font-size:20px;text-shadow:0 0 3px #fbe9b4,0 0 6px #fbe9b4,0 0 10px #f2d78acc}
+#e.b6.l3 .bt small{color:#2a1206;font-weight:700;text-shadow:0 0 3px #fbe9b4,0 0 6px #fbe9b4}
+#e.b6.l3 .bt.hi{font-size:23px;color:#5a0c04}
+/* l4：板の中を朱の漆にし、骨色の字で書く（縁は金のまま） */
+#e.b6.l4 .bt{z-index:0;color:#f6e8c8;text-shadow:0 1px 2px #000}
+#e.b6.l4 .bt::before{content:"";position:absolute;inset:7px;z-index:-1;background:radial-gradient(ellipse at 50% 30%,#8a2418,#4a0c06)}
+#e.b6.l4 .bt small{color:#f0d8b0}
+#e.b6.l4 .bt.hi{color:#fbe39a}
+#e.b6.l4 .bt.hi::before{background:radial-gradient(ellipse at 50% 30%,#2a1a14,#0a0606)}
+/* l5：板の外を太い黒の縁で囲んで背景から切り離し、板は明るい金のまま字を濃く */
+#e.b6.l5 .bt{color:#1a0804;font-size:20px;text-shadow:0 1px 0 #fbe9b4;box-shadow:inset 0 0 0 2px #4a2a0a,inset 0 0 0 4px #e2b85a,inset 0 0 0 6px #6a1e14,0 0 0 3px #0a0604,0 0 0 4px #b8944c,0 0 0 7px #0a0604,0 10px 22px #000}
+#e.b6.l5 .bt small{color:#2a1206;font-weight:700}
+#e.b6.l5 .bt.hi{font-size:23px;color:#5a0c04}
+/* 縦長の画面：題字と手を画面の幅に合わせて大きく、大きなボタンは縦に3つ、
+   小さな項目は絵の下の縁の帯に6つ並ばない（絵の左右が切れる）ので、同じ金の帯を描いて2段×3つで並べる */
+@media (orientation:portrait){
+ #e.hb{--fs:calc(100vw * .095)}
+ #e.hb .btns{bottom:calc(68px + 2vh)}
+ #e.hb .row{flex-direction:column;gap:9px;align-items:center}
+ #e.b6 .bt{width:min(64vw,290px);height:58px}
+ #e.b6 .bt.hi{width:min(74vw,330px);height:70px}
+ #e.hb .mini{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px 0;padding:5px 0 6px;
+   background:linear-gradient(#7a140c,#4a0806);box-shadow:0 -2px 0 #d6b066,0 -3px 0 #2a1206,0 -6px 14px #000a}
+ #e.hb .mini span{position:relative;left:auto;top:auto;transform:none;width:auto;height:28px;font-size:min(3.6vw,15px);
+   background:linear-gradient(#e6c47a,#c89a4a);box-shadow:inset 0 1px 0 #2a1206,inset 0 -1px 0 #2a1206}
+ #e.hb .mini span:not(:nth-child(3n+1))::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;transform:translateY(-50%) rotate(45deg);background:#2a1206;box-shadow:0 0 0 2px #c89a4a,0 0 0 3px #2a1206;z-index:1}
+}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes spin2{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes band{to{background-position:-3400px 50%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (orientation:portrait){
+ #a .trip{height:38%;top:8%}#a .plq{top:50%}#a .plq h1{font-size:40px}
+ #d .art{width:100%;mask:linear-gradient(180deg,#000 40%,#0000 75%)}#d .btns{top:auto;bottom:12%;transform:none}
+ #e .hands{gap:22vw}
+}
+</style></head><body>
+<div class="sw"><a href="?v=a">A</a><a href="?v=b">B</a><a href="?v=c">C</a><a href="?v=d">D</a><a href="?v=e">E</a></div>
+
+<section class="v" id="a" data-n="A 三連祭壇画">
+ <div class="trip">
+  <div class="pn s"><img src="art/op/op11.jpg" alt=""></div>
+  <div class="pn"><img src="art/op/op12.jpg" alt=""></div>
+  <div class="pn s"><img src="art/op/op7.jpg" alt=""></div>
+ </div>
+ <div class="plq"><h1>四苦の祭壇</h1><div class="sub">悪神の寵愛を奪い合う二人の司祭</div></div>
+ <div class="btns"><div class="row"><div class="bt">続きから<small>第1の儀式 献納1/5</small></div><div class="bt hi">悪神に捧げる<small>デッキと相手を選ぶ</small></div><div class="bt">軍勢を組織する<small>デッキを組む</small></div></div>
+ <div class="mini"><span>カード一覧</span><span>用語集</span><span>遊び方</span><span>イラストを見る</span><span>ふたりで対戦</span><span>記録を見る</span></div></div>
+</section>
+
+<section class="v" id="b" data-n="B 金箔の翼ある眼">
+ <div class="rays"></div>
+ <img class="we" src="art/ui/weye.jpg" alt="">
+ <h1>四苦の祭壇</h1><div class="line"></div>
+ <div class="sub">悪神の寵愛を奪い合う二人の司祭</div>
+ <div class="btns"><div class="row"><div class="bt">続きから<small>第1の儀式 献納1/5</small></div><div class="bt hi">悪神に捧げる<small>デッキと相手を選ぶ</small></div><div class="bt">軍勢を組織する<small>デッキを組む</small></div></div>
+ <div class="mini"><span>カード一覧</span><span>用語集</span><span>遊び方</span><span>イラストを見る</span><span>ふたりで対戦</span><span>記録を見る</span></div></div>
+</section>
+
+<section class="v" id="c" data-n="C 黒い太陽と異形の行列">
+ <div class="sun"></div>
+ <div class="ttl"><h1 class="gt">四苦の祭壇</h1><div class="sub">悪神の寵愛を奪い合う二人の司祭</div></div>
+ <div class="btns"><div class="row"><div class="bt">続きから<small>第1の儀式 献納1/5</small></div><div class="bt hi">悪神に捧げる<small>デッキと相手を選ぶ</small></div><div class="bt">軍勢を組織する<small>デッキを組む</small></div></div>
+ <div class="mini"><span>カード一覧</span><span>用語集</span><span>遊び方</span><span>イラストを見る</span><span>ふたりで対戦</span><span>記録を見る</span></div></div>
+ <div class="band"></div>
+</section>
+
+<section class="v" id="d" data-n="D 縦書きの題字と信仰者">
+ <div class="art"></div><div class="tdark"></div>
+ <div class="tate"><h1 class="gt">四苦の祭壇</h1><div class="sub">悪神の寵愛を奪い合う二人の司祭</div></div>
+ <div class="seal">悪神<br>奉献</div>
+ <div class="rule">― 生 ・ 老 ・ 病 ・ 死 ―</div>
+ <div class="btns"><div class="bt">続きから<small>第1の儀式 献納1/5</small></div><div class="bt hi">悪神に捧げる<small>デッキと相手を選んで儀式を始める</small></div><div class="bt">軍勢を組織する<small>デッキを組む・保存する</small></div><div class="bt">記録を見る<small>試合の記録</small></div></div>
+ <div class="mini"><span>カード一覧　用語集　遊び方</span><span>イラストを見る　ふたりで対戦</span></div>
+</section>
+
+<section class="v" id="e" data-n="E 四つの手と心臓を掲げる者">
+ <div class="hands">
+  <div class="r"><div class="ofe" style="--m:url(art/ui/hand-sei.png)"><i></i></div><div class="ofe" style="--m:url(art/ui/hand-rou.png)"><i></i></div></div>
+  <div class="r"><div class="ofe" style="--m:url(art/ui/hand-byo.png)"><i></i></div><div class="ofe" style="--m:url(art/ui/hand-shi.png)"><i></i></div></div>
+ </div>
+ <div class="eye"></div>
+ <div class="emb"><div class="rope"></div><i class="cn c1"><div class="ofe" style="--m:url(art/ui/hand-sei.png)"><i></i></div></i><i class="cn c2"><div class="ofe" style="--m:url(art/ui/hand-rou.png)"><i></i></div></i><i class="cn c3"><div class="ofe" style="--m:url(art/ui/hand-byo.png)"><i></i></div></i><i class="cn c4"><div class="ofe" style="--m:url(art/ui/hand-shi.png)"><i></i></div></i><div class="pic"><h1>四苦の祭壇</h1></div></div>
+ <div class="btns"><div class="row"><div class="bt pl">続きから<small>第1の儀式 献納1/5</small></div><div class="bt hi">悪神に捧げる<small>デッキと相手を選ぶ</small></div><div class="bt pl">軍勢を組織する<small>デッキを組む</small></div></div>
+ <div class="mini"><span>カード一覧</span><span>用語集</span><span>遊び方</span><span>イラストを見る</span><span>ふたりで対戦</span><span>記録を見る</span></div></div>
+</section>
+
+<div class="lab"></div>
+<script>
+const FJ={shippori:"'Shippori Mincho B1'",antique:"'Zen Antique'",hina:"'Hina Mincho'",syuku:"'Yuji Syuku'"};const fq=new URLSearchParams(location.search).get("f")||"shippori";document.documentElement.style.setProperty("--fjt",FJ[fq]);document.documentElement.classList.toggle("nosynth",fq!=="shippori");
+{const q=new URLSearchParams(location.search),e=document.getElementById("e");e.classList.add("t"+(q.get("t")||1),"b"+(q.get("b")||1));if(q.get("h")==="c")e.classList.add("hc");if(q.get("h")==="b")e.classList.add("hb");if(q.get("l"))e.classList.add("l"+q.get("l"));if(q.get("q"))e.classList.add("q"+q.get("q"));if(q.get("p"))e.classList.add("p"+q.get("p")[0]);if(["6","7","8"].includes(q.get("t"))){const K=["diaeye","dagger","heart","hood","face"],h=e.querySelector("h1");h.innerHTML=[...h.textContent].map((c,i)=>'<span style="--k:url(art/ui/k-'+K[i]+'.png)">'+c+"</span>").join("")}}
+const v=(new URLSearchParams(location.search).get('v')||'a');
+const s=document.getElementById(v)||document.getElementById('a');s.classList.add('on');
+document.querySelector('.lab').textContent='案 '+s.dataset.n;
+document.querySelectorAll('.sw a').forEach(a=>{if(a.getAttribute('href')==='?v='+s.id)a.classList.add('on')});
+</script>
+</body></html>

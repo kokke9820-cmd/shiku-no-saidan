@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>枠の作例</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0807;--ink:#e9dcc0;--mute:#9a8d78;--gold:#c9a560;--gold2:#8a6a3a;--red:#9e2a1e;
+  --sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd;
+  --ft:'Shippori Mincho B1',serif;--fb:'Zen Kaku Gothic New',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#1c1310,#0b0807 60%);color:var(--ink);font:15px/1.7 var(--fb)}
+main{max-width:920px;margin:0 auto;padding:22px 16px 60px}
+h1{font:800 26px var(--ft);margin:0 0 4px;color:#f0dfb4}
+.lead{color:var(--mute);margin:0 0 22px;font-size:13px}
+section{margin:0 0 34px}
+.no{font:800 13px var(--ft);color:var(--gold);letter-spacing:.15em}
+h2{font:800 19px var(--ft);margin:0 0 2px;color:#f0dfb4}
+.src{font-size:12px;color:var(--mute);margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+
+/* ===== 枠：border-image で角の飾りは崩さず、辺だけ伸ばす ===== */
+.fr{border:14px solid transparent;border-image:var(--fr) 24 / 24px stretch;background:#140e0b;padding:6px 10px}
+.fr.sm{border-width:9px;border-image:var(--frs) 14 / 14px stretch;padding:2px 8px}
+
+/* ① 小窓（情報の入れ物） */
+.panel{flex:1 1 260px}
+.panel h3{font:800 15px var(--ft);margin:0 0 4px;color:#f0dfb4}
+.panel p{margin:0;font-size:13px;color:#cdbf9f}
+
+/* ② ボタン */
+.btn{font:700 15px var(--ft);color:#f0dfb4;cursor:pointer;min-width:120px;text-align:center;letter-spacing:.08em}
+.btn.sm{font-size:13px;min-width:0}
+.btn.main{--frs:var(--frs-red);background:linear-gradient(#3a120e,#22100c)}
+.btn:hover{filter:brightness(1.15)}
+.tbtn{font:700 14px var(--ft);color:#d8c49a;background:none;border:0;border-bottom:1px solid #8a6a3a88;padding:4px 2px;cursor:pointer}
+.ring{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 17px var(--ft);color:#f0dfb4;background:#140e0b;
+  box-shadow:0 0 0 1.5px var(--gold),inset 0 0 0 4px #140e0b,inset 0 0 0 5px #c9a56099;position:relative}
+.ring::before,.ring::after{content:"";position:absolute;width:4px;height:4px;background:var(--red);transform:rotate(45deg)}
+.ring::before{top:-2px;left:21px}.ring::after{bottom:-2px;left:21px}
+.dia{width:34px;height:34px;display:grid;place-items:center;position:relative;font:800 15px var(--ft);color:#f0dfb4}
+.dia::before{content:"";position:absolute;inset:4px;transform:rotate(45deg);background:#140e0b;border:1.5px solid var(--gold);box-shadow:inset 0 0 0 2px #140e0b,inset 0 0 0 3px #c9a56088}
+.dia b{position:relative}
+.tabs{display:inline-flex;gap:0}
+.tab{font:700 13px var(--ft);color:#bfae8a;padding:5px 14px;background:none;border:0;border-bottom:1px solid #8a6a3a66;cursor:pointer}
+.tab.on{color:#f6e6bf;background:linear-gradient(90deg,#0000,#7a1c14aa 20%,#7a1c14aa 80%,#0000);border-bottom-color:var(--gold)}
+
+/* ③ 見出しの帯（リボン） */
+.rib{position:relative;display:inline-block;padding:6px 46px 9px;font:800 18px var(--ft);color:#f0dfb4;letter-spacing:.12em}
+.rib svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.rib{z-index:0}
+.hdline{display:flex;align-items:center;gap:10px;font:800 17px var(--ft);color:#f0dfb4}
+.hdline::before,.hdline::after{content:"";flex:1;height:5px;border-top:1px solid #c9a56099;border-bottom:1px solid #c9a56044}
+.hdline i{width:6px;height:6px;background:var(--red);transform:rotate(45deg)}
+
+/* ④ 長い板（記録・帯） */
+.plate{border:10px solid transparent;border-image:var(--frl) 18 40 / 18px 40px stretch;background:#140e0b;padding:4px 18px;font-size:13px}
+.plate div+div{border-top:1px solid #c9a56022}
+
+/* ⑤ 勢力の枠 */
+.facs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.fac{min-height:120px;display:flex;flex-direction:column;justify-content:flex-end}
+.fac .k{font:800 34px var(--ft);line-height:1;color:var(--fc)}
+.fac b{font:800 15px var(--ft);color:#f0dfb4}
+.fac span{font-size:12px;color:var(--mute)}
+.fac.on{background:linear-gradient(#140e0b 40%,color-mix(in srgb,var(--fc) 22%,#140e0b))}
+
+/* ⑥ 札の詳細の小窓 */
+.dlg{max-width:560px;display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start}
+.cardm{width:110px;aspect-ratio:5/7;border:9px solid transparent;border-image:var(--fr-sei) 14 / 14px stretch;background:linear-gradient(160deg,#5a1a12,#1a0c0a);
+  display:flex;flex-direction:column;justify-content:space-between;padding:0 2px;font:800 12px var(--ft);color:#f0dfb4}
+.dlg h3{font:800 18px var(--ft);margin:0;color:#f0dfb4}
+.dlg .m{font-size:12px;color:var(--mute)}
+.dlg p{margin:6px 0 10px;font-size:14px}
+
+/* ⑦ 羊皮紙（用語・遊び方の小窓） */
+.paper{max-width:420px;background:#e4d6b4;color:#2a1c12;padding:16px 20px;font-size:14px;
+  clip-path:polygon(0 3%,4% 0,30% 1.5%,33% 0,70% 1%,74% 0,100% 2%,99% 30%,100% 34%,99.5% 70%,100% 98%,70% 99%,66% 100%,30% 98.5%,4% 100%,0 96%,1% 60%,0 55%,.5% 20%);
+  box-shadow:inset 0 0 30px #8a6a3a88}
+.paper b{font:800 16px var(--ft)}
+
+/* ⑧ 画面に置いた例 */
+.mock{border:1px solid #2a201a;padding:12px;background:#0d0908}
+.mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mtop .t{font:800 18px var(--ft);color:#f0dfb4}
+.mside{margin-bottom:10px}
+.msh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chip{font-size:12px;color:#cdbf9f;margin-right:6px}
+.slot{height:64px;border:1px dashed #8a6a3a55;display:grid;place-items:center;color:#6d6252;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>枠の作例</h1>
+<p class="lead">送られた5枚の枠から、形と飾りだけを取り出しました。地は黒、線は細い金、差し色は赤い小さな菱形にとどめ、文字の読みやすさを優先しています。<br>勢力の飾り（骨・根・病の粒・鐘）は、勢力を選ぶ所など一部だけに使う想定です。</p>
+
+<section>
+<div class="no">① 小窓</div><h2>基本の枠（情報の入れ物）</h2>
+<p class="src">もと：3枚目の黒い額縁。二重の細い金線と、角の唐草・赤い菱形。</p>
+<div class="row">
+  <div class="fr panel"><h3>悪神の腹</h3><p>喰らった供物 42 / 100。満ちたとき顕現の儀が始まる。</p></div>
+  <div class="fr panel"><h3>今の儀式を判定すると</h3><p>あなたが 1 上回る ・ 動く寵愛 7</p></div>
+</div>
+</section>
+
+<section>
+<div class="no">② ボタン</div><h2>押すもの</h2>
+<p class="src">もと：3枚目の額縁を小さくしたもの・丸い額・菱形の額。</p>
+<div class="row" style="align-items:center">
+  <button class="fr sm btn main">捧げる</button>
+  <button class="fr sm btn">儀式を始める</button>
+  <button class="fr sm btn sm">戻る</button>
+  <button class="tbtn">遊び方</button>
+  <button class="ring" aria-label="設定">設</button>
+  <span class="dia"><b>5</b></span>
+  <span class="tabs"><button class="tab on">表示する</button><button class="tab">隠す</button></span>
+</div>
+<p class="note">大事な決定（捧げる）だけ赤い地。ほかは黒地に金の枠。小さな操作は文字だけ。丸い額は設定などの印、菱形は支配力などの数に使う想定です。</p>
+</section>
+
+<section>
+<div class="no">③ 見出し</div><h2>帯と線の見出し</h2>
+<p class="src">もと：3枚目のリボン（場面の名前に）と、額縁の二重線（ふつうの見出しに）。</p>
+<div style="text-align:center;margin-bottom:16px"><span class="rib" id="rib">第一の儀式</span></div>
+<div class="hdline"><i></i>軍勢を組織する<i></i></div>
+</section>
+
+<section>
+<div class="no">④ 長い板</div><h2>記録・帯の入れ物</h2>
+<p class="src">もと：3枚目の横長の額（端の唐草と編み目の線）。</p>
+<div class="plate"><div>敵：「疼く朽縄」を捧げた（3）</div><div>あなた：「血の大蜥蜴」を捧げた（4）</div><div>第1の儀式が始まる</div></div>
+</section>
+
+<section>
+<div class="no">⑤ 勢力の枠</div><h2>勢力ごとの飾り</h2>
+<p class="src">もと：生＝赤い骨と眼の額、老＝根と砂時計の額、病＝病の粒と道具の額、死＝骨と鐘・炎の額。角の小さな飾りだけを引用。</p>
+<div class="facs">
+  <div class="fr fac" style="--fc:var(--sei);border-image:var(--fr-sei) 24 / 24px stretch"><span class="k">生</span><b>血と骨の軍勢</b><span>激情で押し切る</span></div>
+  <div class="fr fac on" style="--fc:var(--rou);border-image:var(--fr-rou) 24 / 24px stretch"><span class="k">老</span><b>根と砂の軍勢</b><span>時を重ねて強まる</span></div>
+  <div class="fr fac" style="--fc:var(--byo);border-image:var(--fr-byo) 24 / 24px stretch"><span class="k">病</span><b>腐りの軍勢</b><span>相手を蝕む</span></div>
+  <div class="fr fac" style="--fc:var(--shi);border-image:var(--fr-shi) 24 / 24px stretch"><span class="k">死</span><b>葬列の軍勢</b><span>倒れても戻る</span></div>
+</div>
+<p class="note">選んでいるもの（老）は、地にうっすら勢力の色が差します。</p>
+</section>
+
+<section>
+<div class="no">⑥ 札の詳細</div><h2>小窓と札の縁</h2>
+<p class="src">もと：基本の枠＋札の縁に勢力の飾り（ここでは生）。</p>
+<div class="fr dlg">
+  <div class="cardm"><span>欲血の大蜥蜴</span><span style="text-align:left">3</span></div>
+  <div><h3>欲血の大蜥蜴</h3><div class="m">生・業・支配力 3</div><p>【加護】激情＋2。この儀式で激情が5以上になったら、このカードに＋5（1回だけ）。</p>
+  <button class="fr sm btn main">捧げる</button></div>
+</div>
+</section>
+
+<section>
+<div class="no">⑦ 羊皮紙</div><h2>用語・遊び方の小窓（使うなら）</h2>
+<p class="src">もと：3枚目の破れた紙。明るい地に黒い文字なので、長い説明でも読みやすい。</p>
+<div class="paper"><b>激情</b><br>生の札が貯める力。たまると、強い効果が起きる札がある。儀式が終わると0に戻る。</div>
+</section>
+
+<section>
+<div class="no">⑧ 画面に置いた例</div><h2>対戦画面の上の部分</h2>
+<div class="mock">
+  <div class="mtop"><span class="t">四苦の祭壇</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="tbtn">一覧</button><button class="tbtn">用語</button><button class="tbtn">遊び方</button><button class="fr sm btn sm">保存</button><button class="ring" style="width:38px;height:38px;font-size:14px">設</button></span></div>
+  <div class="fr mside"><div class="msh"><span><b style="font-family:var(--ft)">敵 Lv2</b>　<span class="chip">手札 7</span><span class="chip">山札 33</span></span><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute)">支配力<span class="dia"><b>3</b></span></span></div><div class="slot">祭壇は空</div></div>
+  <div style="text-align:center;margin:4px 0 10px"><span class="rib rib2">第一の儀式</span></div>
+  <div style="text-align:right"><button class="fr sm btn main">捧げる</button></div>
+</div>
+</section>
+</main>
+<script>
+// 枠の絵（SVG）を作る。左上の飾りを描き、残りの3つの角は反転して写す
+const G='#c9a560',R='#9e2a1e';
+const svg=(s,body)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">${body}</svg>`)+'")';
+function frame(s,motif,col,lines=true){const e=s;const c=col||G;
+  const m=`<g id="m">${motif}</g>`;
+  return svg(s,`<defs>${m}</defs>${lines?`<rect x="3" y="3" width="${e-6}" height="${e-6}" fill="none" stroke="${c}" stroke-width="1.3"/><rect x="7" y="7" width="${e-14}" height="${e-14}" fill="none" stroke="${c}" stroke-width=".6" opacity=".6"/>`:''}
+  <use xlink:href="#m"/><use xlink:href="#m" transform="translate(${e} 0) scale(-1 1)"/><use xlink:href="#m" transform="translate(0 ${e}) scale(1 -1)"/><use xlink:href="#m" transform="translate(${e} ${e}) scale(-1 -1)"/>`)}
+// 基本：唐草と赤い菱形
+const base=`<path d="M3 16 Q3 3 16 3" fill="#140e0b" stroke="${G}" stroke-width="1.3"/><path d="M12 7 q7 0 9 5 M7 12 q0 7 5 9" fill="none" stroke="${G}" stroke-width=".8"/><rect x="7" y="7" width="4" height="4" fill="${R}" transform="rotate(45 9 9)"/>`;
+const baseS=`<path d="M2 10 Q2 2 10 2" fill="#140e0b" stroke="${G}" stroke-width="1.1"/><rect x="4.5" y="4.5" width="3" height="3" fill="${R}" transform="rotate(45 6 6)"/>`;
+const frs=svg(28,`<defs><g id="m">${baseS}</g></defs><rect x="2" y="2" width="24" height="24" fill="none" stroke="${G}" stroke-width="1.1"/><rect x="5" y="5" width="18" height="18" fill="none" stroke="${G}" stroke-width=".5" opacity=".55"/><use xlink:href="#m"/><use xlink:href="#m" transform="translate(28 0) scale(-1 1)"/><use xlink:href="#m" transform="translate(0 28) scale(1 -1)"/><use xlink:href="#m" transform="translate(28 28) scale(-1 -1)"/>`);
+const frsRed=svg(28,`<defs><g id="m">${baseS.replace('#140e0b','#3a120e')}</g></defs><rect x="2" y="2" width="24" height="24" fill="none" stroke="${G}" stroke-width="1.1"/><rect x="5" y="5" width="18" height="18" fill="none" stroke="#e0a080" stroke-width=".5" opacity=".5"/><use xlink:href="#m"/><use xlink:href="#m" transform="translate(28 0) scale(-1 1)"/><use xlink:href="#m" transform="translate(0 28) scale(1 -1)"/><use xlink:href="#m" transform="translate(28 28) scale(-1 -1)"/>`);
+// 勢力の飾り
+const sei=`<g stroke="#b3261c" stroke-linecap="round"><path d="M8 8 L19 19" stroke-width="2.4"/><circle cx="7" cy="9.5" r="1.8" fill="#b3261c" stroke="none"/><circle cx="9.5" cy="7" r="1.8" fill="#b3261c" stroke="none"/><circle cx="18" cy="20.5" r="1.8" fill="#b3261c" stroke="none"/><circle cx="20.5" cy="18" r="1.8" fill="#b3261c" stroke="none"/></g><path d="M25 4 q2.4 3.4 0 5 q-2.4-1.6 0-5Z M4 25 q2.4 3.4 0 5 q-2.4-1.6 0-5Z" fill="#b3261c"/>`;
+const rou=`<g fill="none" stroke="#a8844a" stroke-width="1" stroke-linecap="round"><path d="M3 10 q7 1 9 7 q1 4 5 6 M10 3 q1 7 7 9 q4 1 6 5 M9 9 q2 5 0 10"/></g><path d="M16 15 h6 l-6 7 h6 Z" fill="#140e0b" stroke="#c9a560" stroke-width=".9"/>`;
+const byo=`<g stroke="#8fae4a" stroke-width="1" stroke-linecap="round"><circle cx="13" cy="13" r="4.2" fill="#2a3318"/>${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180,x1=13+4.2*Math.cos(r),y1=13+4.2*Math.sin(r),x2=13+7*Math.cos(r),y2=13+7*Math.sin(r);return`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r=".9" fill="#8fae4a"/>`}).join('')}</g>`;
+const shi=`<g stroke="#b9a4d8" stroke-linecap="round" stroke-width="1.6"><path d="M6 6 L18 18 M18 6 L6 18"/></g><g fill="#b9a4d8"><circle cx="5" cy="7" r="1.3"/><circle cx="7" cy="5" r="1.3"/><circle cx="19" cy="17" r="1.3"/><circle cx="17" cy="19" r="1.3"/><circle cx="17" cy="5" r="1.3"/><circle cx="19" cy="7" r="1.3"/><circle cx="5" cy="17" r="1.3"/><circle cx="7" cy="19" r="1.3"/></g><path d="M21 24 q0-5 3-5 q3 0 3 5 h1.5 v1 h-9 v-1Z" fill="#140e0b" stroke="#c9a560" stroke-width=".8"/>`;
+const d=document.documentElement.style;
+d.setProperty('--fr',frame(72,base));d.setProperty('--frs',frs);d.setProperty('--frs-red',frsRed);
+d.setProperty('--fr-sei',frame(72,sei,'#8a3a2a'));d.setProperty('--fr-rou',frame(72,rou,'#8a6a3a'));d.setProperty('--fr-byo',frame(72,byo,'#5e6e34'));d.setProperty('--fr-shi',frame(72,shi,'#6a5a86'));
+// 長い板：端の唐草と、上下の編み目の線
+d.setProperty('--frl',svg(96,`<defs><g id="m"><path d="M3 14 Q3 3 14 3" fill="#140e0b" stroke="${G}" stroke-width="1.2"/><path d="M10 7 q8 0 12 4 q4 4 12 4" fill="none" stroke="${G}" stroke-width=".7"/><rect x="6" y="6" width="3.5" height="3.5" fill="${R}" transform="rotate(45 7.75 7.75)"/></g></defs><rect x="3" y="3" width="90" height="90" fill="none" stroke="${G}" stroke-width="1.2"/><path d="M40 8 H56 M40 88 H56" stroke="${G}" stroke-width=".8" stroke-dasharray="2 2"/><use xlink:href="#m"/><use xlink:href="#m" transform="translate(96 0) scale(-1 1)"/><use xlink:href="#m" transform="translate(0 96) scale(1 -1)"/><use xlink:href="#m" transform="translate(96 96) scale(-1 -1)"/>`));
+// リボン
+document.querySelectorAll('.rib').forEach(el=>el.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 300 50" preserveAspectRatio="none"><path d="M0 20 L26 20 L18 33 L26 46 L0 46 L10 33Z M300 20 L274 20 L282 33 L274 46 L300 46 L290 33Z" fill="#100a08" stroke="${G}" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M22 6 Q150 -4 278 6 L278 40 Q150 30 22 40Z" fill="#1a110d" stroke="${G}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M28 11 Q150 2 272 11 M28 35 Q150 26 272 35" fill="none" stroke="${G}" stroke-width=".6" opacity=".55" vector-effect="non-scaling-stroke"/><circle cx="140" cy="8" r="1.6" fill="${R}"/><circle cx="150" cy="7.6" r="1.6" fill="${R}"/><circle cx="160" cy="8" r="1.6" fill="${R}"/></svg>`));
+</script>
+</body>
+</html>

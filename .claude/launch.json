@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"local","runtimeExecutable":"powershell","runtimeArgs":["-NoProfile","-ExecutionPolicy","Bypass","-File","C:\\Users\\admin\\AppData\\Local\\Temp\\claude\\s\\986510803792\\scratchpad\\srv.ps1"],"port":8765}]}
