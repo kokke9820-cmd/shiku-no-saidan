@@ -1810,7 +1810,7 @@ const SFX=(()=>{
 <script id="game">
 {
 /* ===== ルール ===== */
-const BELLY=100,DECK=40,KIN_TOTAL=3,FAC_MAX=2;
+const BELLY=200,DECK=40,KIN_TOTAL=3,FAC_MAX=2;
 const BM=G=>G&&G.bellyMax||BELLY,MR=G=>Math.round(10*BM(G)/100);
 const FAC={
   sei:{k:'生',ord:3,d:'激情を溜めて、一気に爆発させる。自分のカードが弱体・衰え・破壊・奪取・除外などを受けるほど激情が溜まる。'},
@@ -1830,10 +1830,10 @@ const KW={
   '肉腫':'破壊されるまで祭壇に残る。祭壇にある間、肉腫の数値を自分のほかのカードに均等に分け与えて植え付ける（割り切れない分は元の支配力が高いカードから1ずつ。カードが増えると配り直す。複数の肉腫は重ねがけできる）。儀式を越えるたびに数値が1増える。儀式の途中で肉腫が祭壇を離れると、その＋を持っていたカードは引きちぎられ、＋が消えて2倍の−が残る。',
   '回虫':'出すと、決まった相手のカードに取り付き、相手の祭壇に置かれる（前の儀式から祭壇に残っているカードには取り付けない。腸破りだけは例外）。取り付いている間、回虫自身は0として数え、宿主に回虫の支配力を足す。儀式が終わると回虫と宿主は自分の祭壇へ移り、次の儀式では両方を数える（宿主は祭壇にある間の効果だけ働く）。その儀式が終わると宿主は持ち主のトラッシュへ。回虫が祭壇を離れると宿主も持ち主のトラッシュへ。取り付く相手がいなければ、自分の祭壇にふつうに置かれる。',
   '屍兵':'屍兵を指定した効果以外は受けない（弱体・破壊・奪取・強化などが効かない）。儀式が終わると除外される。屍兵として起こされたカードは、元の支配力だけを持ち、効果やキーワードは働かず、儀式の終わりに起こした側の除外に加わる。',
-  '魂喰':'出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。伏せ札・屍兵・取り付いた回虫からは奪えない。',
+  '魂喰':'出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。さらに奪った分は「魂の蓄え」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出すカードすべてに＋1。伏せ札・屍兵・取り付いた回虫からは奪えない。',
   '共喰い':'出すと同時に山札の一番上をめくって祭壇に出し（効果は発動しない）、2枚の支配力を比べる。強い方が残って負けた方の支配力を足し、負けた方は破壊される。同じなら両方とも破壊される。何回も食い合うカードは、勝ち残っているかぎり次の1枚をめくり続ける。',
   '呪根':'自分の祭壇にある間、相手の祭壇のカードがカードの効果で＋を受けるたびに、その半分（切り上げ）を自分に足す（年輪・肉腫・昂りなど、祭壇に残ることや続く効果による＋は吸わない）。吸い上げるのは置いたあとの＋だけ。残留も持つ呪根は祭壇に残り、年輪で育ちながら吸い続ける。',
-  '血闘':'その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される。同じなら相打ち：両方とも破壊されるが、それぞれの支配力はその儀式の合計に残る。相手が見送ったときは何も起きない。儀式のあと祭壇に残っていた血闘カードは、ふつうのカードと同じくトラッシュへ送られる。'
+  '血闘':'その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される。同じなら相打ち：両方とも破壊されるが、それぞれの支配力はその儀式の合計に残る。相手が見送ったときは何も起きない。血闘を4回するごとに（勝ち負けは問わない）、そのあと自分が出す血闘カードに＋1（闘いの蓄え）。血闘に勝ったカードが判定まで祭壇に残っていれば、儀式のあと自分の手札に戻る（戻ったカードは手札の上限に数えない）。負けたカードや、勝っていない血闘カードは、ふつうのカードと同じくトラッシュへ送られる。'
 };
 const CARDS=[];
 const C=(f,g,id,name,pow,kw,text,man)=>CARDS.push({f,g,id,name,pow,kw,text,man});
@@ -1866,14 +1866,14 @@ C('sei','zoku','grimace','引きつった相貌',2,'','次の儀式の最初に�
 C('sei','kin','greed','強欲な剣の王者',10,'血闘','出したとき、自分の祭壇のほかの生のカード1枚につき＋2。血闘に勝ったら、相手の手札をランダムに2枚捨てさせ、その支配力を加える。','【顕現】出したとき、ほかの生のカード1枚につき＋4。血闘に勝ったら3枚捨てさせ、その支配力をすべて加える。血闘に負けても、相手の手札を1枚捨てさせる。');
 C('sei','gou','giant','巨躯の闘士',7,'血闘','効果なし。');
 C('sei','gou','overlord','狂奔の覇者',3,'血闘','血闘に勝ったら、相手の祭壇で最も強いカードとも続けて血闘する（連闘・1回まで）。');
-C('sei','gou','tuner','諍いの調律師',2,'','この儀式で、このあと自分が出す【血闘】のカードはすべて＋3。');
-C('sei','zoku','whet','歪な研ぎ師',2,'','自分の祭壇で最も強い【血闘】のカードに＋3。【血闘】のカードがなければ、自分の祭壇で最も強いカードに＋2。');
-C('sei','zoku','young','若き闘士',3,'血闘','血闘の相手が−を受けていれば（弱体・衰え・呪いなど）、この血闘では＋3。');
-C('sei','gou','poison','毒刃の闘士',3,'血闘','血闘に負けたとき、相手の祭壇のランダムなカード1枚に−3。');
+C('sei','gou','tuner','諍いの調律師',2,'','この儀式で、このあと自分が出す【血闘】のカードはすべて＋4。');
+C('sei','zoku','whet','歪な研ぎ師',2,'','自分の祭壇で最も強い【血闘】のカードに＋4。【血闘】のカードがなければ、自分の祭壇で最も強いカードに＋2。');
+C('sei','zoku','young','若き闘士',3,'血闘','血闘の相手が−を受けていれば（弱体・衰え・呪いなど）、この血闘では＋5。');
+C('sei','gou','poison','毒刃の闘士',4,'血闘','血闘に負けたとき、相手の祭壇のランダムなカード1枚に−3。');
 C('sei','zoku','scorch','焦げ付く抱擁者',2,'血闘','血闘のあと、勝っても負けても自分は破壊される。そして相手の祭壇で最も強いカードを破壊する。');
 C('sei','zoku','rage','怒れる肉塊',3,'血闘','血闘のあと、勝っても負けても、次のどれかがランダムに起きる：相手の祭壇で最も強いカードに−4／相手の祭壇のランダムなカードを破壊／相手の手札をランダムに1枚捨てさせる。');
-C('sei','zoku','gaudy','華美な闘士',3,'血闘','血闘のあと、勝っても負けても激情＋2。');
-C('sei','kin','bloodmiko','血飲の巫女',6,'','祭壇にある間、自分の【血闘】のカードが血闘に勝つたびに、自分の祭壇の【血闘】のカードすべてに＋2。','【顕現】自分の【血闘】のカードすべてに【加護】を与える。勝つたびに＋4。');
+C('sei','zoku','gaudy','華美な闘士',4,'血闘','血闘のあと、勝っても負けても激情＋2。');
+C('sei','kin','bloodmiko','血飲の巫女',6,'','祭壇にある間、自分の【血闘】のカードが血闘に勝つたびに、自分の祭壇の【血闘】のカードすべてに＋3。','【顕現】自分の【血闘】のカードすべてに【加護】を与える。勝つたびに＋4。');
 // 生：共喰い
 C('sei','gou','headsman','争乱の断頭者',5,'共喰い','5回まで食い合い続ける。');
 C('sei','kin','horde','狂乱の大群衆',2,'','この儀式で祭壇に出た自分の生のカード1枚につき＋2。さらに、この儀式で破壊された自分のカード1枚につき＋2。','【顕現】どちらも1枚につき＋4。');
@@ -1953,7 +1953,7 @@ C('sei','zoku','keidai','継代の酔舞',2,'回帰','激情＋2。この儀式�
 C('sei','gou','kuroketsu','黒血の杯',2,'餞別','自分の手札で最も弱いカードを1枚捨て、激情＋3。相手の祭壇では、儀式の始めごとに相手の手札の弱いカードを2枚捨てさせる。');
 C('sei','gou','chidamari','血溜まりの樂隊',2,'回帰','自分の祭壇にある、またはこの儀式でこのあと祭壇に出る自分の【血闘】【共喰い】のカードに＋3。');
 C('sei','zoku','hitsubo','火壺',1,'餞別','激情＋1。');
-C('sei','zoku','kaijin','灰燼の拳闘士',2,'血闘','【回帰】も持つ（判定まで祭壇に残っていれば、一度だけ手札に戻る）。');
+C('sei','zoku','kaijin','灰燼の拳闘士',3,'血闘','【回帰】も持つ（判定まで祭壇に残っていれば、一度だけ手札に戻る）。');
 C('sei','zoku','gesu','下劣な衆',1,'餞別','この儀式で出した自分の生のカード1枚につき激情＋1。相手の祭壇では、相手が生以外のカードを出すたびに、そのカードに−1。');
 C('rou','gou','furukizu','古傷',2,'回帰','自分の祭壇のほかの【年輪】のカード1枚につき＋1。相手の祭壇で最も強いカードに衰え−3。');
 C('rou','gou','ihin','呪われた遺品',3,'餞別','効果なし。');
@@ -2033,9 +2033,9 @@ C('shi','zoku','coffin','黒い棺',2,'','自分の除外にある、名前に�
 C('shi','zoku','makeup','死化粧',4,'','相手の祭壇で弱体・衰えを受けているカードのうち、最も強い1枚を破壊する。代償あり。');
 C('shi','zoku','keeper','墓守',2,'','両者の除外2枚につき＋1。');
 C('shi','zoku','gravedig','墓穴の解除人',2,'','このカードが破壊されたら、相手の祭壇で最も強いカードも破壊する（代償なし）。');
-C('shi','zoku','executioner','駆け足の首級狩り',3,'','相手の祭壇の支配力が0未満のカードをすべて破壊し、1枚につき＋3。代償あり。');
+C('shi','zoku','executioner','駆け足の首級狩り',3,'','相手の祭壇の支配力が0未満のカードをすべて破壊し、1枚につき＋4。代償あり。');
 C('shi','zoku','princess','皮骨の将姫',0,'','両者の除外が合わせて3枚以上なら＋5、10枚以上なら＋10。');
-C('shi','zoku','knell','弔鐘番',2,'','この儀式で破壊された両者のカード1枚につき＋2。');
+C('shi','zoku','knell','弔鐘番',2,'','この儀式で破壊された両者のカード1枚につき＋3。');
 C('shi','zoku','socket','虚ろな眼窩',4,'','相手が同時に出したカードの支配力が3以下なら破壊する。代償あり。');
 C('shi','zoku','okuribi','迎え火',1,'消滅','山札から死のカードを1枚手札に加える。');
 C('shi','zoku','void','虚無への供物',0,'消滅','自分の手札で最も弱いカードを除外し、天秤を自分側へ5傾ける。');
@@ -2060,28 +2060,28 @@ C('shi','kin','ghoul','古跡の魂喰鬼',5,'魂喰','この儀式で自分が�
 C('shi','gou','jaw','魂喰らいの大顎',3,'魂喰','【魂喰】で、1枚から2ずつ奪う。');
 C('shi','gou','procession','抜け殻の葬列',1,'','相手の祭壇の支配力0以下のカード1枚につき＋2。');
 C('shi','gou','deathbug','死食い蟲',2,'','相手の祭壇の支配力0以下のカードをすべて破壊する。代償あり。');
-C('shi','zoku','imp','魂喰いの小鬼',1,'魂喰','【魂喰】で、1枚から1ずつ奪う。');
-C('shi','gou','starved','飢えた亡者',2,'魂喰','奪った合計が4以上（死の司祭がいるときだけ届く）なら、さらに＋2。');
-C('shi','zoku','candle','魂の燭台',0,'魂喰','奪った分を、このカードではなく自分の祭壇で最も強いほかのカードに灯す。');
+C('shi','zoku','imp','魂喰いの小鬼',1,'魂喰','【魂喰】で、1枚から2ずつ奪う。');
+C('shi','gou','starved','飢えた亡者',2,'魂喰','奪った合計が3以上なら、さらに＋3。');
+C('shi','zoku','candle','魂の燭台',2,'魂喰','奪った分を、このカードではなく自分の祭壇で最も強いほかのカードに灯す。');
 C('shi','zoku','ogreworship','鬼の崇拝者',1,'','山札から【魂喰】のカードを2枚手札に加える。');
 C('shi','zoku','panic','恐慌',3,'','この儀式で自分が奪った支配力の合計と同じ枚数だけ、両者は山札の上からカードを捨てる。');
-C('shi','zoku','shard','魂片を拾う者',1,'','この儀式で自分が奪った支配力の半分（切り捨て）を加える。');
+C('shi','zoku','shard','魂片を拾う者',1,'','この儀式で自分が奪った支配力と同じだけ加える。');
 // 死：奔走する葬送者（追加）
-C('shi','gou','dancepriestess','葬送の舞踏巫女',2,'','この儀式で自分が代償を払うたびに＋3（すでに払った分も数える）。');
+C('shi','gou','dancepriestess','葬送の舞踏巫女',2,'','この儀式で自分が代償を払うたびに＋4（すでに払った分も数える）。');
 C('shi','zoku','martyr','殉ずる従者',1,'','代償になったら、相手の祭壇で最も強いカードを破壊する。');
 // 加護の業（各テーマ1枚）
 C('sei','gou','daitokage','歓血の大蜥蜴',3,'','【加護】。激情＋2。この儀式で激情が5以上になったら、このカードに＋5（1回だけ）。');
 C('sei','gou','nikushoku','肉食教主',3,'共喰い','【加護】。4回まで食い合う。加護があれば、負けても破壊されずに食い合いを続ける。');
-C('sei','gou','kofutou','不倒の古闘士',4,'血闘','【加護】。血闘に負けたら、血闘の相手に−4。');
+C('sei','gou','kofutou','不倒の古闘士',5,'血闘','【加護】。血闘に負けたら、血闘の相手に−4。');
 C('rou','gou','shinju','神樹の残骸',2,'年輪','【加護】。儀式を越えるたびに、自分の祭壇で最も強いほかの【年輪】のカードに＋1（年輪の＋と同じく、祭壇にある間残る）。');
 C('rou','gou','yoroisasori','長命の錆蠍',8,'','【加護】。出したとき、山札から【怨】のカードを1枚、自分の祭壇に伏せる。祭壇にある間、自分の【怨】のカードも【加護】を得る。自分の怨が噴き出すたびに、このカードに栄華＋2。');
 C('rou','gou','sanba','祝呪の惨婆',2,'呪根','【残留】【加護】。出したとき、両者の祭壇のカードすべてに＋2を施す。');
 C('byo','gou','kurogane','黒鉄の痂',2,'','【加護】。相手の手札に症状を1枚送る。相手の手札の症状が3枚以上なら＋4。');
 C('byo','gou','shinseiyou','深青瘍',3,'肉腫','【加護】。肉腫2。');
 C('byo','gou','chuukaichu','鋳回虫',6,'回虫','【加護】。相手の祭壇で最も強いカードに取り付く。宿主はこの儀式の間、破壊されない。');
-C('shi','gou','sentoku','断頭宣告人',3,'','【加護】。自分が代償を払うたびに、相手の祭壇で最も弱いカードに−3。');
+C('shi','gou','sentoku','断頭宣告人',3,'','【加護】。自分が代償を払うたびに、相手の祭壇で最も弱いカードに−4。');
 C('shi','gou','hatate','屍の旗手',2,'','【加護】。自分の祭壇の屍兵1枚につき、このカードと自分の屍兵すべてに＋2。');
-C('shi','gou','oogui','揺るがぬ大食鬼',2,'魂喰','【加護】。【魂喰】で、1枚から1ずつ奪う。この儀式で自分が魂喰を使った回数だけ、さらに＋。');
+C('shi','gou','oogui','揺るがぬ大食鬼',2,'魂喰','【加護】。【魂喰】で、1枚から2ずつ奪う。この儀式で自分が魂喰を使った回数だけ、さらに＋。');
 const D={};CARDS.forEach(c=>D[c.id]=c);
 // 手ほどき専用の札（効果なし）。CARDS に入れないので、カード一覧・デッキ作り・敵のデッキには出てこない
 [['t_bone','shi','zoku','供物の骨片',1],['t_ash','rou','zoku','祈りの灰',2],['t_tear','sei','zoku','乾いた涙',3],['t_heart','sei','gou','捧げられた心臓',8],['t_beast','byo','gou','膨れた供犠獣',8],['t_fang','shi','gou','悪神の牙',9]].forEach(([id,f,g,name,pow])=>D[id]={f,g,id,name,pow,kw:'',text:'効果なし。',tut:1});
@@ -2165,7 +2165,7 @@ const THEMES=[
   {f:'byo',id:'plague',name:'蔓延する症状',d:'症状を相手の手札に送り込み、病を並べて増殖させる。',m:{'shrine':1,'carrier':2,'claw':2,'fever':1,'itch':1,'kurogane':2,'mother':1,'scab':3,'bleed':1,'saisei':2,'tumor':2,'feverish':1,'bigtumor':1,'nausea':1,'bouquet':2,'well':3,'shubako':2,'host':2,'kaijinmushi':2,'yugo':1,'blood':1,'damp':1,'rash':1,'chain':2,'dope':1,'dose':1}},
   {f:'byo',id:'tumors',name:'神秘の肉腫',d:'肉腫を祭壇に根付かせ、すべてのカードを膨れ上がらせる。肉腫を失えば、引きちぎられる。',m:{'crown':1,'miko':1,'shrine':1,'root':2,'shinseiyou':2,'saisei':1,'surgeon':1,'claw':2,'sprout':2,'damp':1,'tumor':2,'kaijinmushi':2,'splat':1,'nest':1,'believer':2,'ruin':1,'sower':3,'shubako':2,'ache':2,'feverish':3,'yugo':2,'dose':1,'swollen':2,'cricket':1,'host':1}},
   {f:'byo',id:'worms',name:'飢えた蟲',d:'回虫を相手の強いカードに取り付かせ、次の儀式で宿主ごと引きずってくる。',m:{'castle':1,'dragon':1,'host':1,'swap':3,'saisei':1,'wormdoc':1,'thinworm':3,'nematode':3,'bleed':2,'chuukaichu':1,'swarm':1,'wormbeggar':2,'claw':1,'gutbreak':3,'crawlworm':2,'fatworm':1,'kaijinmushi':1,'feverish':3,'mushiyaku':2,'fever':2,'tumor':2,'yugo':1,'nest':1,'shrine':1}},
-  {f:'shi',id:'death',name:'奔走する葬送者',d:'破壊と代償で相手の祭壇を刈り取り、除外が増えるほど強まる。',m:{'funeral':1,'lord':1,'ultimate':1,'erase':2,'sasou':3,'scythe':2,'coffin':1,'void':3,'inshou':2,'sleep':1,'corpse':1,'sentoku':2,'makeup':1,'princess':2,'keeper':2,'dance':2,'zouo':3,'executioner':1,'gaki':1,'tsuri':1,'knell':2,'socket':1,'martyr':1,'dancepriestess':1,'sever':1,'crow':1}},
+  {f:'shi',id:'death',name:'奔走する葬送者',d:'破壊と代償で相手の祭壇を刈り取り、除外が増えるほど強まる。自分の死のカードが4枚除外されるごとに、そのあと出すこのテーマのカードに＋1（葬列の蓄え）。',m:{'funeral':1,'lord':1,'ultimate':1,'erase':2,'sasou':3,'scythe':2,'coffin':1,'void':3,'inshou':2,'sleep':1,'corpse':1,'sentoku':2,'makeup':1,'princess':2,'keeper':2,'dance':2,'zouo':3,'executioner':1,'gaki':1,'tsuri':1,'knell':2,'socket':1,'martyr':1,'dancepriestess':1,'sever':1,'crow':1}},
   {f:'shi',id:'corpse',name:'群屍の復讐',d:'相手のトラッシュから屍兵を起こして並べ、相手のデッキを痩せさせる。',m:{'legion':1,'forgotten':1,'lord':1,'necro':2,'stitch':2,'hatate':2,'guide':1,'zouo':1,'fighter':2,'sleep':1,'scav':3,'scythe':2,'bonesetter':2,'sever':1,'crow':1,'howl':1,'hauler':2,'princess':2,'mound':1,'socket':2,'tsuri':1,'corpse':2,'sandcurse':3,'kokuhai':1,'gaki':1,'sasou':1}},
   {f:'shi',id:'soul',name:'魂喰鬼の行軍',d:'相手の祭壇から魂を少しずつ喰らい、抜け殻になったカードを葬る。',m:{'soulking':1,'kokuhai':2,'lord':1,'jaw':2,'sleep':1,'socket':3,'procession':1,'inshou':1,'imp':2,'deathbug':2,'keeper':2,'oogui':2,'corpse':1,'panic':2,'starved':1,'crow':1,'candle':3,'ogreworship':1,'sever':1,'mound':2,'gaki':2,'scythe':2,'princess':2,'okuribi':1,'coffin':1}},
   {f:'sei',id:'cannibal',name:'相食む謝肉祭',d:'自分のカード同士を食い合わせて育て、破壊されたカードを狂宴で呼び戻す。',m:{'headsman':1,'fury':2,'horde':1,'burst':1,'feast':1,'brink':1,'nikushoku':2,'dancer':3,'clown':2,'sob':3,'wail':1,'bloodsea':1,'bones':1,'hitsubo':1,'mirror':2,'pecking':2,'kuroketsu':2,'eagle':2,'gesu':1,'envy':2,'welcome':1,'sweat':2,'swell':1,'lump':1,'blade':1,'grief':1,'grimace':1}},
@@ -2201,7 +2201,7 @@ const nm=c=>c.hid&&c.side==='c'?`${SN[c.side]}の伏せ札`:`${SN[c.side]}の「
 let UID=0;
 let CUR=null,ACT=null;
 let HG=null,ROOTING=false;
-const PASSIVE_PLUS=new Set(['神樹','年輪','肉腫','昂り','腫れ','調律','舞踏','処刑長']);
+const PASSIVE_PLUS=new Set(['神樹','年輪','肉腫','昂り','腫れ','調律','舞踏','処刑長','魂の蓄え','葬列の蓄え','闘いの蓄え']);
 function addFx(c,t,n,src){if(!n)return;n=deityFx(c,n);if(n>0&&HG&&!ROOTING&&!PASSIVE_PLUS.has(t))rootHook(HG,c,n);c.fx.push({t,n,src:src===undefined?CUR:src});if(c.fx.length>14)c.fx.shift()}
 function setSrc(G,s,k,id){const S=G.F[s].src;(S[k]=S[k]||[]).push(id===undefined?CUR:id)}
 const mk=(id,owner)=>({tn:TN[id]||0,pl:{},att:false,ret:false,hosts:[],hostOf:0,hid:false,age:0,setAt:0,sprung:0,fx:[],borrowed:false,uid:++UID,id,base:D[id].pow,mod:0,tmp:0,decay:0,owner,side:owner,by:owner,stay:0,carried:false,sealed:false,sealedBy:0,bleed:false,done:false});
@@ -2221,8 +2221,8 @@ function decayC(G,c,n,L){if(n<=0||c.hid||isCorpse(c))return;if(wd(G,c)){L(`${nm(
 function boost(c,n,L,why){if(!n||c.hid||isCorpse(c))return;c.mod+=n;addFx(c,why||'強化',n);L(`${nm(c)} ${n>0?'＋':'−'}${Math.abs(n)}（${why}）`)}
 // 亡古の石像：年輪が3つ以上になったら、1回だけ＋5（祭壇を離れると数え直し）
 function mossStatue(c,L){if(c.id==='statue'&&(c.rings||0)>=3&&!c.mossed){c.mossed=true;c.mod+=5;addFx(c,'苔',5,'statue');L(`${nm(c)}は苔むして力を得た（＋5）`)}}
-function reset(c){c.mossed=false;if(c.gifted){c.gifted=false;c.base=D[c.id].pow}c.rings=0;c.corpse=false;c.hid=false;c.age=0;c.tn=TN[c.id]||0;c.pl={};c.att=false;c.ret=false;c.hosts=[];c.hostOf=0;c.fx=c.fx.filter(e=>e.t==='衰え');c.mod=0;c.tmp=0;c.stay=0;c.carried=false;c.sealed=false;c.sealedBy=0;c.bleed=false;c.side=c.owner}
-function exileHook(G,c){if(G.inRitual&&G.P[c.owner].f==='rou_shi'){const t=top(G,c.owner);if(t){t.glory=(t.glory||0)+1;addFx(t,'栄華',1,null)}}if(G.inRitual&&D[c.id].f==='shi'&&G.P[c.owner].f==='shi')G.P[c.owner].pow+=PRIESTS.shi.per}
+function reset(c){c.mossed=false;c.dwin=false;if(c.gifted){c.gifted=false;c.base=D[c.id].pow}c.rings=0;c.corpse=false;c.hid=false;c.age=0;c.tn=TN[c.id]||0;c.pl={};c.att=false;c.ret=false;c.hosts=[];c.hostOf=0;c.fx=c.fx.filter(e=>e.t==='衰え');c.mod=0;c.tmp=0;c.stay=0;c.carried=false;c.sealed=false;c.sealedBy=0;c.bleed=false;c.side=c.owner}
+function exileHook(G,c){if(D[c.id].f==='shi'&&G.F){const F=G.F[c.owner];F.exiled=(F.exiled||0)+1}if(G.inRitual&&G.P[c.owner].f==='rou_shi'){const t=top(G,c.owner);if(t){t.glory=(t.glory||0)+1;addFx(t,'栄華',1,null)}}if(G.inRitual&&D[c.id].f==='shi'&&G.P[c.owner].f==='shi')G.P[c.owner].pow+=PRIESTS.shi.per}
 function toTrash(G,c){if(c.id==='symptom')return;if(G&&G.inRitual){G.TR=G.TR||{p:[],c:[]};G.TR[c.owner].push(c.uid)}if(c.gifted){toExile(G,c);return}reset(c);c.borrowed=false;if(D[c.id].f==='shi'){c.glory=0;G.S[c.owner].exile.push(c);exileHook(G,c)}else G.S[c.owner].trash.push(c)}
 function toExile(G,c){if(c.id==='symptom')return;reset(c);c.glory=0;c.gifted=false;c.borrowed=false;G.S[c.owner].exile.push(c);exileHook(G,c)}
 // ===== 肉腫 =====
@@ -2255,7 +2255,7 @@ function corpseBoost(G,m,n,L,why,ex){for(const x of altar(G,m))if(isCorpse(x)&&x
 // ===== 魂喰 =====
 function drain(G,m,c,per,L,to,cap){const o=other(m);G.F[m].soulUses++;if(G.F[o].immune){L(`${SN[o]}の祭壇は皮膚に守られ、魂を奪えなかった`);return 0}
   let t=0;for(const x of altar(G,o).filter(x=>!x.hid&&!x.att&&!isCorpse(x)&&!wd(G,x)).sort((a,b)=>eff(b)-eff(a)).slice(0,cap||3)){x.tmp-=per;addFx(x,'魂喰',-per);t+=per}
-  if(t){if(G.P[m].f==='shi')t+=1;harm(G,o);G.F[m].drained+=t;L(`${nm(c)}が${SN[o]}の祭壇から魂を ${t} 喰らった`);const tg=to||c;tg.tmp+=t;addFx(tg,'魂',t,c.id)}
+  if(t){if(G.P[m].f==='shi')t+=1;harm(G,o);G.F[m].drained+=t;L(`${nm(c)}が${SN[o]}の祭壇から魂を ${t} 喰らった`);{const b0=G.F[m].bank||0;G.F[m].bank=b0+t;const n1=Math.floor(G.F[m].bank/10);if(n1>Math.floor(b0/10))L(`魂の蓄え ${G.F[m].bank}――${SN[m]}がこれから出すカードは＋${n1}`)}const tg=to||c;tg.tmp+=t;addFx(tg,'魂',t,c.id)}
   return t}
 // ===== 共喰い =====
 function cannibal(G,m,c,max,L){const S=G.S[m];let wins=0,cur=c;
@@ -2299,7 +2299,7 @@ function destroy(G,c,L,quiet){
   return true;
 }
 function exileOne(G,x,L){const s=x.side,a=altar(G,s),i=a.indexOf(x);if(i<0||x.hid)return false;if(wd(G,x)){L(`${nm(x)}は加護に守られ、除外されない`);return false}a.splice(i,1);harm(G,s);leaveHook(G,s,x,L);L(`${nm(x)}は除外された`);toExile(G,x);return true}
-function toll(G,m,c,L){G.F[m].tolls=(G.F[m].tolls||0)+1;for(const x of altar(G,m))if(x.id==='sentoku'&&!x.hid&&!x.corpse){const u=low(G,other(m));if(u){L('断頭宣告人が刑を告げる');weaken(G,u,3,L)}}if(G.P[m].f==='shi'){G.P[m].pow+=3;L('代償を捧げ、処刑長が猛る（＋3）')}for(const x of altar(G,m))if(x.id==='dancepriestess'&&x!==c){x.mod+=3;addFx(x,'舞踏',3,'dancepriestess')}
+function toll(G,m,c,L){G.F[m].tolls=(G.F[m].tolls||0)+1;for(const x of altar(G,m))if(x.id==='sentoku'&&!x.hid&&!x.corpse){const u=low(G,other(m));if(u){L('断頭宣告人が刑を告げる');weaken(G,u,4,L)}}if(G.P[m].f==='shi'){G.P[m].pow+=3;L('代償を捧げ、処刑長が猛る（＋3）')}for(const x of altar(G,m))if(x.id==='dancepriestess'&&x!==c){x.mod+=3;addFx(x,'舞踏',3,'dancepriestess')}
   if(G.P[m].f==='sei_shi'){const h=G.S[m].hand,ix=h.reduce((k,x,i)=>D[x.id].f==='sei'&&(k<0||x.base-x.decay<h[k].base-h[k].decay)?i:k,-1);if(ix>=0){const x=h.splice(ix,1)[0];L(`代償として手札の「${D[x.id].name}」が捧げられた`);toTrash(G,x);G.P[m].pow+=2;G.F[m].passion++;L('葬火が燃え上がる（司祭＋2・激情＋1）');return}}
   let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&!isCorpse(x)&&!wd(G,x)&&(!t||eff(x)<eff(t)))t=x;if(t){L(`代償として${nm(t)}が捧げられた`);destroy(G,t,()=>{},true);if(t.id==='martyr'){const u=top(G,other(m));if(u){L('殉ずる従者が道連れにする');destroy(G,u,L)}}return}
   const h=G.S[m].hand;if(!h.length)return;const x=h.splice(lowHand(h),1)[0];L(`代償として${SN[m]}の手札から「${D[x.id].name}」が捨てられた`);toTrash(G,x)}
@@ -2326,11 +2326,11 @@ function springOne(G,m,os,t,oc,L){const c0=CUR,a0=ACT;t.hid=false;t.mod=3;t.tmp=
 function discardRandom(G,s,L){const h=G.S[s].hand;if(!h.length)return null;const x=h.splice(Math.floor(Math.random()*h.length),1)[0];const v=x.base-x.decay;L(`${SN[s]}の手札から「${D[x.id].name}」が失われた`);toTrash(G,x);return v}
 const rnd=a=>{a=a.filter(x=>!x.hid&&!isCorpse(x));return a.length?a[Math.floor(Math.random()*a.length)]:null};
 // 血闘：c が t と支配力を比べる。結果は c から見た 'win'/'lose'/'tie'
-function mikoWin(G,w,L){if(altar(G,w).some(x=>x.id==='bloodmiko'&&!x.hid)){let k=0;for(const x of altar(G,w))if(D[x.id].kw==='血闘'&&!x.hid){const b=G.manifest?4:2;x.mod+=b;addFx(x,'血飲',b,'bloodmiko');k++}if(k)L(`血飲の巫女が勝利の血を注ぐ――${SN[w]}の血闘カード＋${G.manifest?4:2}`)}}
-function duel(G,c,t,L){c.foe=t;t.foe=c;const s=c.side,o=t.side,wk=x=>x.decay>0||x.tmp<0||x.fx.some(e=>e.n<0);let a=eff(c),b=eff(t);if(c.id==='young'&&wk(t))a+=3;if(t.id==='young'&&wk(c))b+=3;
+function mikoWin(G,w,L){if(altar(G,w).some(x=>x.id==='bloodmiko'&&!x.hid)){let k=0;for(const x of altar(G,w))if(D[x.id].kw==='血闘'&&!x.hid){const b=G.manifest?4:3;x.mod+=b;addFx(x,'血飲',b,'bloodmiko');k++}if(k)L(`血飲の巫女が勝利の血を注ぐ――${SN[w]}の血闘カード＋${G.manifest?4:2}`)}}
+function duel(G,c,t,L){c.foe=t;t.foe=c;const s=c.side,o=t.side;G.F[s].duels=(G.F[s].duels||0)+1;if(D[t.id].kw==='血闘')G.F[o].duels=(G.F[o].duels||0)+1;const wk=x=>x.decay>0||x.tmp<0||x.fx.some(e=>e.n<0);let a=eff(c),b=eff(t);if(c.id==='young'&&wk(t))a+=5;if(t.id==='young'&&wk(c))b+=5;
   L(`血闘：${nm(c)}（${a}）対 ${nm(t)}（${b}）`);
-  if(a>b){ACT=s;destroy(G,t,L);ACT=null;if(b>0)boost(c,b,L,'血闘');G.F[s].passion+=2;setSrc(G,s,'passion');L(`${SN[s]}の激情＋2`);if(D[c.id].kw==='血闘')mikoWin(G,s,L);return'win'}
-  if(a<b){if(a>0)boost(t,a,L,'血闘');ACT=o;destroy(G,c,L);ACT=null;G.F[o].passion+=2;setSrc(G,o,'passion');if(D[t.id].kw==='血闘')mikoWin(G,o,L);return'lose'}
+  if(a>b){ACT=s;destroy(G,t,L);ACT=null;if(D[c.id].kw==='血闘')c.dwin=true;if(b>0)boost(c,b,L,'血闘');G.F[s].passion+=2;setSrc(G,s,'passion');L(`${SN[s]}の激情＋2`);if(D[c.id].kw==='血闘')mikoWin(G,s,L);return'win'}
+  if(a<b){if(D[t.id].kw==='血闘')t.dwin=true;if(a>0)boost(t,a,L,'血闘');ACT=o;destroy(G,c,L);ACT=null;G.F[o].passion+=2;setSrc(G,o,'passion');if(D[t.id].kw==='血闘')mikoWin(G,o,L);return'lose'}
   L('相打ち――両者とも斃れたが、その力は祭壇に残る');G.F[s].echo+=a;G.F[o].echo+=b;setSrc(G,s,'echo');setSrc(G,o,'echo');destroy(G,c,L,true);destroy(G,t,L,true);return'tie'}
 const BLOOD={
   greed:(G,m,o,c,r,L)=>{if(r==='lose'&&G.manifest){discardRandom(G,o,L);return}if(r!=='win')return;let v=0;for(let i=0;i<(G.manifest?3:2);i++)v+=Math.max(0,discardRandom(G,o,L)||0);if(v>0&&altar(G,m).includes(c))boost(c,v,L,'強欲')},
@@ -2423,8 +2423,8 @@ const FX={
   kokuhai:(G,m,o,c,oc,L)=>{const n=Math.floor(G.S[m].exile.length/3);if(n)boost(c,n,L,'黒牌')},
   zouo:(G,m,o,c,oc,L)=>{const n=G.prevDestroyed||0;if(n)boost(c,n,L,'葬列')},
   inshou:(G,m,o,c,oc,L)=>{G.bal+=m==='p'?3:-3;L(`不吉な印章――天秤が${SN[m]}へ3傾く`)},
-  imp:(G,m,o,c,oc,L)=>drain(G,m,c,1,L),
-  starved:(G,m,o,c,oc,L)=>{const t=drain(G,m,c,1,L);if(t>=4)boost(c,2,L,'飢え')},
+  imp:(G,m,o,c,oc,L)=>drain(G,m,c,2,L),
+  starved:(G,m,o,c,oc,L)=>{const t=drain(G,m,c,1,L);if(t>=3)boost(c,3,L,'飢え')},
   candle:(G,m,o,c,oc,L)=>drain(G,m,c,1,L,top(G,m,c)||c),
   procession:(G,m,o,c,oc,L)=>boost(c,2*altar(G,o).filter(x=>!x.hid&&!x.att&&!isCorpse(x)&&eff(x)<=0).length,L,'葬列'),
   deathbug:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(!x.hid&&!x.att&&!isCorpse(x)&&eff(x)<=0){if(destroy(G,x,L))k++}if(k)toll(G,m,c,L)},
@@ -2451,14 +2451,14 @@ const FX={
   crawlworm:(G,m,o,c,oc,L)=>{let t=null;for(const x of hostable(G,o))if(!t||eff(x)<eff(t))t=x;infest(G,m,c,[t],null,L)},
   burial:(G,m,o,c,oc,L)=>{const S=G.S[o];const a=[];for(let i=0;i<2&&S.deck.length;i++)a.push(S.deck.pop());if(!a.length)return;a.sort((x,y)=>(y.base-y.decay)-(x.base-x.decay));const x=a[0];if(a[1])toTrash(G,a[1]);
     reset(x);x.corpse=true;x.owner=m;x.side=m;x.by=m;if(G.P[m].f==='shi'){x.mod+=1;addFx(x,'処刑長',1,null)}altar(G,m).push(x);L(`巧妙な埋葬――「${D[x.id].name}」が屍兵として${SN[m]}の祭壇に起き上がった（${eff(x)}）`)},
-  shard:(G,m,o,c,oc,L)=>boost(c,Math.floor(G.F[m].drained/2),L,'魂片'),
+  shard:(G,m,o,c,oc,L)=>boost(c,G.F[m].drained,L,'魂片'),
   cauldron:(G,m,o,c,oc,L)=>{const n=G.F[m].passion,t=top(G,o);if(n&&t){L('煮え立つ流砂が呑み込む');weaken(G,t,n,L)}},
   carver:(G,m,o,c,oc,L)=>{if(G.P[m].f==='sei_rou')G.F[m].passion++;let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&isRing(x)&&(!t||eff(x)>eff(t)))t=x;if(t){t.mod+=2;addFx(t,'年輪',2,'carver');t.rings=(t.rings||0)+1;L(`${nm(t)}に年輪が刻まれた`);mossStatue(t,L)}},
   rash:(G,m,o,c,oc,L)=>boost(c,2*G.S[o].hand.filter(x=>x.id==='symptom').length,L,'発疹'),
   well:(G,m,o,c,oc,L)=>{byoShi(G,m);const d=G.S[o].deck;for(let i=0;i<2;i++)d.splice(Math.floor(Math.random()*(d.length+1)),0,mk('symptom',o));L(`${SN[o]}の山札に症状が混ぜ込まれた`)},
-  dancepriestess:(G,m,o,c,oc,L)=>{const n=G.F[m].tolls||0;if(n)boost(c,3*n,L,'舞踏')},
-  tuner:(G,m,o,c,oc,L)=>{G.F[m].duelBuff+=3;setSrc(G,m,'duelBuff');L(`${SN[m]}がこの後に出す血闘カードは＋${G.F[m].duelBuff}`)},
-  whet:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,m))if(D[x.id].kw==='血闘'&&(!t||eff(x)>eff(t)))t=x;if(t)boost(t,3,L,'研ぎ');else{const u=top(G,m);if(u)boost(u,2,L,'研ぎ')}},
+  dancepriestess:(G,m,o,c,oc,L)=>{const n=G.F[m].tolls||0;if(n)boost(c,4*n,L,'舞踏')},
+  tuner:(G,m,o,c,oc,L)=>{G.F[m].duelBuff+=4;setSrc(G,m,'duelBuff');L(`${SN[m]}がこの後に出す血闘カードは＋${G.F[m].duelBuff}`)},
+  whet:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,m))if(D[x.id].kw==='血闘'&&(!t||eff(x)>eff(t)))t=x;if(t)boost(t,4,L,'研ぎ');else{const u=top(G,m);if(u)boost(u,2,L,'研ぎ')}},
   daitokage:(G,m,o,c,oc,L)=>{G.F[m].passion+=2;L(`${SN[m]}の激情＋2`)},
   nikushoku:(G,m,o,c,oc,L)=>cannibal(G,m,c,4,L),
   yoroisasori:(G,m,o,c,oc,L)=>{const d=G.S[m].deck,rank=x=>(D[x.id].g==='kin'?100:D[x.id].g==='gou'?50:0)+x.base;let k=-1;d.forEach((x,i)=>{if(D[x.id].kw==='怨'&&(k<0||rank(x)>rank(d[k])))k=i});if(k<0)return;const x=d.splice(k,1)[0];x.side=m;x.by=m;x.hid=true;x.age=1;x.pl={};x.mod=0;x.tmp=0;x.stay=1;x.setAt=G.round*10+G.step;altar(G,m).push(x);L(`錆蠍が${SN[m]}の祭壇に怨を伏せた`)},
@@ -2466,7 +2466,7 @@ const FX={
   kurogane:(G,m,o,c,oc,L)=>{sendSymptom(G,m,1,L);if(G.S[o].hand.filter(x=>x.id==='symptom').length>=3)boost(c,4,L,'黒鉄')},
   chuukaichu:(G,m,o,c,oc,L)=>{const h=topHost(G,o);infest(G,m,c,[h],null,L);if(h&&h.hostOf===c.uid)h.wg=true},
   hatate:(G,m,o,c,oc,L)=>{const n=altar(G,m).filter(x=>x!==c&&isCorpse(x)&&!x.hid).length;if(!n)return;boost(c,2*n,L,'旗手');corpseBoost(G,m,2*n,L,'旗手')},
-  oogui:(G,m,o,c,oc,L)=>{drain(G,m,c,1,L);if(altar(G,m).includes(c))boost(c,G.F[m].soulUses,L,'大食')},
+  oogui:(G,m,o,c,oc,L)=>{drain(G,m,c,2,L);if(altar(G,m).includes(c))boost(c,G.F[m].soulUses,L,'大食')},
   // 老
   senility:(G,m,o,c,oc,L)=>{const n=altar(G,m).filter(x=>D[x.id].f==='rou').length*(G.manifest?2:1);for(const x of [...altar(G,o)])decayC(G,x,n,L)},
   mumyo:(G,m,o,c,oc,L)=>{for(const x of altar(G,o))if(x.mod>0){x.mod=0;x.fx=x.fx.filter(e=>e.n<0)}if(G.manifest)for(const x of altar(G,o)){x.stay=0;x.carried=false;x.glory=0;x.noguard=true}Object.assign(G.F[o],{passion:0,buff:0,nextPassion:0});L(`${SN[o]}のすべては無明に還った`)},
@@ -2524,9 +2524,9 @@ const FX={
   coffin:(G,m,o,c,oc,L)=>boost(c,2*G.S[m].exile.filter(x=>D[x.id].name.includes('死')).length,L,'黒い棺'),
   makeup:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,o))if((x.decay>0||x.tmp<0)&&(!t||eff(x)>eff(t)))t=x;if(t&&destroy(G,t,L))toll(G,m,c,L)},
   keeper:(G,m,o,c,oc,L)=>boost(c,Math.floor((G.S.p.exile.length+G.S.c.exile.length)/2),L,'墓守'),
-  executioner:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)<0&&destroy(G,x,L))k++;if(k){boost(c,3*k,L,'処刑');toll(G,m,c,L)}},
+  executioner:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)<0&&destroy(G,x,L))k++;if(k){boost(c,4*k,L,'処刑');toll(G,m,c,L)}},
   princess:(G,m,o,c,oc,L)=>{const n=G.S.p.exile.length+G.S.c.exile.length;boost(c,n>=10?10:n>=3?5:0,L,'将姫')},
-  knell:(G,m,o,c,oc,L)=>boost(c,2*G.R.destroyed,L,'弔鐘の響き'),
+  knell:(G,m,o,c,oc,L)=>boost(c,3*G.R.destroyed,L,'弔鐘の響き'),
   socket:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&eff(oc)<=3&&destroy(G,oc,L))toll(G,m,c,L)},
   okuribi:(G,m,o,c,oc,L)=>search(G,m,'shi',L),
   void:(G,m,o,c,oc,L)=>{const h=G.S[m].hand;if(h.length){const x=h.splice(lowHand(h),1)[0];toExile(G,x);L(`「${D[x.id].name}」は虚無に捧げられた`)}G.bal+=m==='p'?5:-5;L(`寵愛が5、${SN[m]}へ傾いた`)},
@@ -2545,11 +2545,11 @@ function newGame(pIds,cIds){
   const fl=()=>({harmed:false,buff:0,limit:7,passion:0,nextPassion:0,curse:0,nextCurse:0,pen:0,nextPen:0,seiCount:0,byoCount:0,lost:0,immune:false,doomed:false,sealNext:false,echo:0,duelBuff:0,splat:false,drained:0,soulUses:0,placed:0,lostSei:0,lostUids:[],src:{},bandBuff:0});
   const pr=()=>({f:null,pow:0,streak:0,streakF:null,count:{}});
   const dz=()=>({used:false,k:null,pow:0,steal:0,debtT:0,debtE:0});
-  return{aiSides:['p','c'],D:{p:dz(),c:dz()},round:0,step:0,steps:5,bal:0,belly:0,pot:0,manifest:false,aspect:null,over:false,inRitual:false,R:{destroyed:0},P:{p:pr(),c:pr()},S:{p:side(pIds,'p'),c:side(cIds,'c')},F:{p:fl(),c:fl()}};
+  return{aiSides:['p','c'],D:{p:dz(),c:dz()},round:0,step:0,steps:5,bal:0,belly:0,pot:0,manifest:false,aspect:null,over:false,inRitual:false,R:{destroyed:0},P:{p:pr(),c:pr()},S:{p:side(pIds,'p'),c:side(cIds,'c')},F:{p:fl(),c:fl()},race:null,store:{p:0,c:0}};
 }
 function draw(G,s,n,L){const S=G.S[s];while(S.hand.length<n){if(!S.deck.length){if(!S.trash.length)break;S.deck=shuffle(S.trash);S.trash=[];L(`${SN[s]}はトラッシュから山札を作り直した`)}S.hand.push(S.deck.pop())}}
 function recycleAll(G,L){for(const s of ['p','c']){const S=G.S[s];const back=[...S.trash,...S.exile].filter(x=>x.id!=='symptom');S.trash=[];S.exile=[];for(const x of back){reset(x);x.side=s;x.borrowed=false;S.deck.push(x)}shuffle(S.deck);if(back.length)L(`仕切り直し――${SN[s]}のトラッシュと除外 ${back.length}枚が山札に戻り、切り直された`)}}
-function startRound(G,L){HG=G;if(G.endless&&G.round>=1&&G.round%5===0)recycleAll(G,L);
+function startRound(G,L){HG=G;if((G.endless||G.race)&&G.round>=1&&G.round%5===0)recycleAll(G,L);
   G.prevDestroyed=G.R.destroyed||0;G.TR={p:[],c:[]};G.round++;G.step=0;G.R.destroyed=0;G.inRitual=true;for(const s of ['p','c']){const P=G.P[s];P.streak=0;P.streakF=null;P.count={};P.pow=0;P.guard=false;P.hist=[];P.ritF={};P.rbDone=false}
   for(const s of ['p','c']){const F=G.F[s];F.pen=F.nextPen;F.nextPen=0;F.curse=F.nextCurse;F.nextCurse=0;F.passion=F.nextPassion+(G.P[s].f==='sei'?3:0);F.nextPassion=0;const o=F.src;F.src={pen:o.nextPen||[],curse:o.nextCurse||[],passion:o.nextPassion||[]};if(F.pen)L(`衰亡：${SN[s]}の合計 −${F.pen}`)}
   replant(G,'p');replant(G,'c');
@@ -2566,7 +2566,7 @@ function placeOn(G,s,c){
   c.side=s;c.by=s;c.stay=isStay(c)?1:0;
   {const gs=giftOn(G,s,'gesu');if(gs&&D[c.id].f!=='sei'&&c.id!=='symptom'&&!GW(G,s,c)){c.tmp-=gs;addFx(c,'下劣',-gs,'gesu')}const yg=giftOn(G,s,'yugo');if(yg&&c.id==='symptom'){const t=top(G,s);if(t&&!wd(G,t)){t.tmp-=2*yg;addFx(t,'融合菌床',-2*yg,'yugo')}}
    const bd=G.F[s].bandBuff||0;if(bd&&(D[c.id].kw==='血闘'||D[c.id].kw==='共喰い')){c.mod+=bd;addFx(c,'樂隊',bd,'chidamari')}}
-  const F=G.F[s];if(!isCorpse(c)){const cu=GW(G,s,c)?0:F.curse;c.mod+=F.buff-cu;addFx(c,'昂り',F.buff,(F.src.buff||[])[0]||null);addFx(c,'呪い',-cu,(F.src.curse||[])[0]||null)}
+  const F=G.F[s];if(!isCorpse(c)){const cu=GW(G,s,c)?0:F.curse;c.mod+=F.buff-cu;addFx(c,'昂り',F.buff,(F.src.buff||[])[0]||null);addFx(c,'呪い',-cu,(F.src.curse||[])[0]||null);const sb=Math.floor((F.bank||0)/10);if(sb&&c.id!=='symptom'){c.mod+=sb;addFx(c,'魂の蓄え',sb,null)}const eb=CAT[c.id]==='death'?Math.floor((F.exiled||0)/4):0;if(eb){c.mod+=eb;addFx(c,'葬列の蓄え',eb,null)}const db=D[c.id].kw==='血闘'?Math.floor((F.duels||0)/4):0;if(db){c.mod+=db;addFx(c,'闘いの蓄え',db,null)}}
   const th=DY(G,s)==='rou'?0:altar(G,other(s)).filter(x=>x.id==='throne'&&!x.corpse).length;if(th&&!isCorpse(c)&&!GW(G,s,c)){c.mod-=th;addFx(c,'玉座',-th,'throne')}
   if(D[c.id].kw==='血闘'&&G.P[s].f==='sei'){c.mod+=1;addFx(c,'舞踏',1,null)}
   if(F.duelBuff&&D[c.id].kw==='血闘'){c.mod+=F.duelBuff;addFx(c,'調律',F.duelBuff,'tuner')}
@@ -2647,6 +2647,7 @@ function judge(G,L){HG=G;
   if(G.manifest&&G.aspect==='wrath')amount*=2;
   if(win){G.bal+=win==='p'?amount:-amount;G.pot=0}else G.pot+=offered;
   if(!G.manifest)G.belly+=offered;
+  if(G.race){G.store.p+=Math.max(0,tp);G.store.c+=Math.max(0,tc);G.bal=G.store.p-G.store.c;G.pot=0}
   G.inRitual=false;
   for(const s of ['p','c']){const P=G.P[s];if(P.f==='rou'){const o=other(s);let t=null;for(const x of altar(G,o))if(x.id!=='symptom'&&!x.hid&&!isCorpse(x)&&!wd(G,x)&&(!t||eff(x)>eff(t)))t=x;
     if(t){const a=altar(G,o);a.splice(a.indexOf(t),1);reset(t);t.side=s;t.borrowed=true;G.S[s].hand.push(t);L(`蜘蛛翁が「${D[t.id].name}」を${SN[s]}の手札へ奪った`)}}}
@@ -2677,6 +2678,7 @@ function judge(G,L){HG=G;
       if(isRing(c)){const r=G.P[s].f==='rou'?3:2;c.mod+=r;addFx(c,'年輪',r,null);if(G.P[s].f==='sei_rou')G.F[s].nextPassion++;c.rings=(c.rings||0)+1;mossStatue(c,L);}else{c.stay--;if(c.id==='swollen'){const v=eff(c)-c.tmp;if(v>0){addFx(c,'腫れ',v,'swollen');c.mod+=v}}}
       c.carried=true;c.tmp=0;c.bleed=false;keep.push(c)}
     else if(c.id==='symptom'){}
+    else if(c.dwin&&D[c.id].kw==='血闘'){reset(c);c.rx=true;G.S[c.owner].hand.push(c);L(`${nm(c)}は勝ち残り、手札に戻る`)}
     else if(isRet(c)&&!c.retDone){reset(c);c.retDone=true;c.rx=true;G.S[c.owner].hand.push(c)}
     else if(kw==='餞別'&&!c.gifted){const to=other(c.by);reset(c);G.gifts=G.gifts||{p:[],c:[]};G.gifts[to].push(c)}
     else toTrash(G,c)}
@@ -2686,6 +2688,7 @@ function judge(G,L){HG=G;
 }
 function afterJudge(G){
   if(G.manifest){G.over=true;return'end'}
+  if(G.race){if(G.store.p>=G.race||G.store.c>=G.race||G.round>=60){G.over=true;return'end'}return'next'}
   if(G.endless)return'next';
   if(G.belly>=BM(G)||G.round>=MR(G)){G.manifest=true;const k=Object.keys(ASPECTS);G.aspect=G.aspectFix&&ASPECTS[G.aspectFix]?G.aspectFix:k[Math.floor(Math.random()*k.length)];return'manifest'}
   return'next';
@@ -2724,7 +2727,7 @@ function determinize(G,me){const g=structuredClone(G),o=other(me),S=g.S[o];for(c
   const pool=shuffle(unk.concat(S.deck));S.hand=known.concat(pool.splice(0,unk.length));S.deck=pool;shuffle(g.S[me].deck);return g}
 function decaySum(g,s){let n=0;const S=g.S[s];for(const z of [S.deck,S.hand,S.trash,S.altar])for(const c of z)n+=c.decay;return n}
 function evalState(g,s,bal0){const o=other(s),sg=s==='p'?1:-1,bal=g.bal*sg;
-  if(g.manifest)return(bal>0?1000:bal<0?-1000:0)+bal;
+  if(g.manifest||(g.race&&g.over))return(bal>0?1000:bal<0?-1000:0)+bal;
   let v=bal-bal0;
   for(const x of g.S[s].altar)v+=0.8*eff(x)+(D[x.id].f==='rou'?1.5:0)+(x.hid?3+x.age:0);
   for(const x of g.S[o].altar)if(x.hid)v-=3+x.age;
@@ -2772,7 +2775,7 @@ window.__dbg={get G(){return G},get UI(){return UI},render:()=>render(),callDeit
 let G=null;
 const UI={devour:null,review:null,lvl:2,gq:'',gterm:null,stack:[],lq:'',lfac:'all',lgr:[],ltags:[],prev:'title',info:null,screen:'title',pick:[],sel:null,ov:null,log:[],rev:null,busy:false,deck:[],tab:'all',onlyIn:false};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-UI.decks=LS.get('shiku.decks',[]).filter(d=>d&&Array.isArray(d.ids)).map(d=>({...d,ids:d.ids.filter(id=>D[id])}));UI.records=LS.get('shiku.records',[]);UI.setup={me:null,foe:{mode:'random',themes:[]},belly:100,aspect:'random'};UI.army={themes:[]};UI.io=null;UI.editId=null;
+UI.decks=LS.get('shiku.decks',[]).filter(d=>d&&Array.isArray(d.ids)).map(d=>({...d,ids:d.ids.filter(id=>D[id])}));UI.records=LS.get('shiku.records',[]);UI.setup={me:null,foe:{mode:'random',themes:[]},belly:200,aspect:'random'};UI.army={themes:[]};UI.io=null;UI.editId=null;
 try{const s=JSON.parse(localStorage.getItem('shiku.deck')||'[]');if(Array.isArray(s))UI.deck=s.filter(id=>D[id])}catch(e){}
 try{const v=+localStorage.getItem('shiku.lvl');if(v>=1&&v<=3)UI.lvl=v;else if(localStorage.getItem('shiku.smart')==='0')UI.lvl=1}catch(e){}
 const confirmDel=n=>{try{return window.confirm(`「${n}」を削除しますか`)}catch(e){return true}};
@@ -2844,7 +2847,7 @@ const TERMS=[
  ['基本ルール','exile','除外','ゲームから取り除かれる場所。トラッシュと違い、山札が尽きても山札に戻らない（踊る屍肉など除外から呼び戻すカードや、果てしない祀戰の仕切り直しは例外）。死のカードはトラッシュへ行くときは必ず除外される。','除外',['trash','destroy']],
  ['基本ルール','offering','供物','その儀式で両者が出した支配力の合計。判定の勝者が寵愛として得る（総取り）。同点なら次の儀式へ持ち越される。悪神の腹にも溜まる。',null,['takeall','tie','belly']],
  ['基本ルール','pass','見送り','手札がないとき、その献納では何も出さないこと。手札があるときは、必ず1枚出す（自分から見送ることはできない）。司祭への連続は途切れる。',null,['streak']],
- ['悪神・司祭・亞神','belly','悪神の腹','判定のたびに、両者の祭壇の合計（供物）が溜まっていく（勝ち負けや同点に関係なく）。上限（はじめに 50・100・150・200 から選ぶ。ふつうは100）に達するか、儀式の回数が上限（腹100なら10回、腹50なら5回）に達すると、最後の儀式「顕現の儀」が始まる。',null,['manifest']],
+ ['悪神・司祭・亞神','belly','悪神の腹','判定のたびに、両者の祭壇の合計（供物）が溜まっていく（勝ち負けや同点に関係なく）。上限（はじめに 50・100・150・200 から選ぶ。ふつうは200）に達するか、儀式の回数が上限（腹200なら20回、腹100なら10回）に達すると、最後の儀式「顕現の儀」が始まる。',null,['manifest']],
  ['悪神・司祭・亞神','manifest','顕現の儀','最後の儀式。悪神の腹が満ちるか、儀式の回数が上限に達すると始まる。手札を10枚まで引き、献納は7回（貪食の相では12枚・10回）。悪神の相が1枚めくられ、カードの【顕現】の効果が働く。この儀式の供物は腹に溜まらず、終わったときの天秤で勝敗が決まる。',null,['aspect','kw_man']],
  ['悪神・司祭・亞神','aspect','悪神の相','顕現の儀に加わる特殊なルール。憤怒の相・貪食の相・冥府の相・烈闘の相・激昂の相・愚弄の相の6種類。',null,['manifest']],
  ['悪神・司祭・亞神','priest','司祭','単色の司祭：1回の儀式の中で、同じ勢力のカードを5枚続けて出すと現れる。ほかの色のカード（相手から送られた症状も含む。症状は病のカード）を出した瞬間に去る。2色の司祭：1回の儀式の中で、2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると現れる。1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る。司祭は儀式をまたいで働き続け、支配力と常に働く効果を持つ。',null,['streak']],
@@ -2858,12 +2861,12 @@ const TERMS=[
  ['キーワード','kw_vanish','消滅','効果を使ったらすぐ祭壇を離れる。支配力は数えない。','消滅',['exile']],
  ['キーワード','kw_cannibal','共喰い','出すと同時に山札の一番上をめくって祭壇に出し（効果は発動しない）、2枚の支配力を比べる。強い方が残って負けた方の支配力を足し、負けた方は破壊される（激情が溜まる）。同じなら両方とも破壊される。何回も食い合うカードは、勝ち残っているかぎり次の1枚をめくり続ける。','共喰い',['destroy','passion']],
  ['キーワード','kw_root','呪根','自分の祭壇にある間、相手の祭壇のカードがカードの効果で＋を受けるたびに、その半分（切り上げ）を自分に足す。年輪・肉腫・昂りなど、祭壇に残ることや続く効果による＋は吸わない（吸い上げた＋がさらに吸い上げられることはない）。残留も持つ呪根は祭壇に残り、年輪で育ちながら吸い続ける。','呪根',['boost','rings']],
- ['キーワード','kw_soul','魂喰','出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。伏せ札・屍兵・取り付いた回虫からは奪えない。垂れ下がる皮膚の守りは魂喰も防ぐ。','魂喰',['decay']],
+ ['キーワード','kw_soul','魂喰','出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。さらに奪った分は「魂の蓄え」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出すカードすべてに＋1。伏せ札・屍兵・取り付いた回虫からは奪えない。垂れ下がる皮膚の守りは魂喰も防ぐ。','魂喰',['decay']],
  ['キーワード','kw_corpse','屍兵','屍兵は、屍兵を指定した効果以外は受けない（弱体・破壊・奪取・強化などが効かない）。儀式が終わると除外される。トラッシュから屍兵として起こされたカードは、元の支配力だけを持ち、効果やキーワードは働かず、儀式の終わりに起こした側の除外に加わる（死の司祭の除外にも数える）。','屍兵',['exile','trash']],
  ['キーワード','kw_tumor','肉腫','破壊されるまで祭壇に残り、肉腫の数値を自分のほかのカードに均等に分け与えて植え付ける（割り切れない分は元の支配力が高いカードから。複数の肉腫は重ねがけできる）。儀式を越えるたびに数値が1増える。植えられた＋は儀式の終わりにリセット。儀式の途中で肉腫が祭壇を離れると、その＋を持っていたカードは引きちぎられ、＋が消えて2倍の−が残る。','肉腫',['rip']],
  ['キーワード','kw_worm','回虫','相手のカード（宿主）に取り付いて相手の祭壇に置かれ、宿主に回虫の支配力を足す（回虫自身は0）。儀式が終わると回虫と宿主は自分の祭壇へ移り、次の儀式では両方を数える。宿主は祭壇にある間の効果だけ働き、その儀式の終わりに持ち主のトラッシュへ。回虫が祭壇を離れると宿主も持ち主のトラッシュへ。','回虫',['steal']],
  ['キーワード','kw_trap','怨','手札から出すと祭壇に伏せて置かれ、相手には「怨」としか見えない。伏せた時点で積怨1を持ち、伏せたまま儀式を越えるたびに積怨が1増える。伏せている間は積怨×2を支配力として数え、どのカードの効果の対象にもならない。次の献納から、相手が条件に合うカードを出した瞬間に噴き出して表になり、効果を発揮して＋3を得る（条件に合う怨が複数あれば古い1つだけ）。噴き出すまでは儀式を越えても残り、積怨が深いほど効果が強まる。噴き出した怨はその儀式の終わりにトラッシュへ行く。','怨',['hidden','rings']],
- ['キーワード','kw_duel','血闘','その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される（破壊なので激情＋1）。相手が見送ったときは何も起きない。両方が血闘カードなら闘いは1回だけ。儀式のあと祭壇に残っていた血闘カードは、ふつうのカードと同じくトラッシュへ送られる。','血闘',['echo','destroy','passion','simul']],
+ ['キーワード','kw_duel','血闘','その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される（破壊なので激情＋1）。相手が見送ったときは何も起きない。両方が血闘カードなら闘いは1回だけ。血闘を4回するごとに（勝ち負けは問わない）、そのあと自分が出す血闘カードに＋1（闘いの蓄え）。血闘に勝ったカードが判定まで祭壇に残っていれば、儀式のあと自分の手札に戻る（戻ったカードは手札の上限に数えない）。負けたカードや、勝っていない血闘カードは、ふつうのカードと同じくトラッシュへ送られる。','血闘',['echo','destroy','passion','simul']],
  ['キーワード','kw_man','【顕現】','カードに書かれた【顕現】の効果。最後の儀式「顕現の儀」でだけ、通常の効果に加えて、または代わりに働く。','顕現',['manifest']],
  ['状態','weaken','弱体','その儀式の間だけ支配力を下げる。残留したカードも、次の儀式では元に戻る。','弱体',['decay']],
  ['状態','decay','衰え','永久に支配力を下げる。トラッシュや山札に戻っても消えない。老の得意技。','衰え',['weaken']],
@@ -3111,9 +3114,10 @@ function setupScreen(){const S=UI.setup,sp=S.me,ids=mySpecIds(sp),ok=ids&&ids.le
    <div class="chosen">${ok?`選んだデッキ：<b>${esc(mySpecName(sp))}</b>`:'デッキを選んでください'}</div></section>
   <section class="sbox"><h3>相手のデッキ</h3><div class="tabs"><button class="tab ${foe.mode==='random'?'on':''}" data-a="foemode" data-v="random">ランダム</button><button class="tab ${foe.mode==='themes'?'on':''}" data-a="foemode" data-v="themes">テーマを指定</button></div>
    ${foe.mode==='themes'?`<div class="m">1つか2つを選ぶ</div>${themeGrid(foe.themes,'pickfoe')}<div class="chosen">${foe.themes.length?`相手：<b>${esc(nameOfThemes(foe.themes))}</b>`:'テーマを選んでください'}</div>`:'<div class="m">12のテーマから1つがランダムに選ばれる</div>'}</section>
-  <section class="sbox"><h3>儀式の終わり方</h3><div class="tabs"><button class="tab ${!S.endless?'on':''}" data-a="endless" data-v="0">顕現の儀で決着</button><button class="tab ${S.endless?'on':''}" data-a="endless" data-v="1">果てしない祀戰</button></div><div class="m">${S.endless?'顕現の儀は来ない。儀式がくり返され、5回の儀式ごとに両者のトラッシュと除外が山札に戻って切り直される（仕切り直し）。カードの効果やコンボ、デッキの動きを何度も試すための形式。儀式の判定のあとに「ここで決着」を選ぶと終わる。':'悪神の腹が満ちると最後の儀式「顕現の儀」が始まり、そこで決着する。'}</div></section>
-  ${S.endless?'':`<section class="sbox"><h3>悪神の満腹</h3><div class="tabs">${[50,100,150,200].map(v=>`<button class="tab ${S.belly===v?'on':''}" data-a="belly" data-v="${v}">${v}</button>`).join('')}</div><div class="m">満腹に達するか、儀式が${Math.round(S.belly/10)}回に達すると顕現の儀が始まる</div></section>`}
-  <section class="sbox"><h3>顕現の儀（悪神の相）</h3><div class="tabs"><button class="tab ${S.aspect==='random'?'on':''}" data-a="aspect" data-v="random">ランダム</button>${Object.entries(ASPECTS).map(([k,a])=>`<button class="tab ${S.aspect===k?'on':''}" data-a="aspect" data-v="${k}">${a.name}</button>`).join('')}</div>${S.aspect!=='random'?`<div class="m">${esc(ASPECTS[S.aspect].text)}</div>`:''}</section>
+  <section class="sbox"><h3>儀式の終わり方</h3><div class="tabs"><button class="tab ${!S.endless&&!S.race?'on':''}" data-a="endless" data-v="0">顕現の儀で決着</button><button class="tab ${S.race?'on':''}" data-a="racemode" data-v="1">捧げ比べ</button><button class="tab ${S.endless?'on':''}" data-a="endless" data-v="1">果てしない祀戰</button></div><div class="m">${S.race?'寵愛の天秤も顕現の儀もない。儀式ごとに、自分の祭壇の合計（支配力）が勝ち負けに関係なく自分の蓄えに加わり、先に目標に届いた側が勝つ。同じ儀式で両者が届いたら、多く蓄えた側の勝ち。5回の儀式ごとに両者のトラッシュと除外が山札に戻る。':S.endless?'顕現の儀は来ない。儀式がくり返され、5回の儀式ごとに両者のトラッシュと除外が山札に戻って切り直される（仕切り直し）。カードの効果やコンボ、デッキの動きを何度も試すための形式。儀式の判定のあとに「ここで決着」を選ぶと終わる。':'悪神の腹が満ちると最後の儀式「顕現の儀」が始まり、そこで決着する。'}</div></section>
+  ${S.race?`<section class="sbox"><h3>目標の量</h3><div class="tabs">${[300,500,800].map(v=>`<button class="tab ${S.race===v?'on':''}" data-a="racen" data-v="${v}">${v}</button>`).join('')}</div><div class="m">先に${S.race}を蓄えた側の勝ち</div></section>`:''}
+  ${S.endless||S.race?'':`<section class="sbox"><h3>悪神の満腹</h3><div class="tabs">${[50,100,150,200].map(v=>`<button class="tab ${S.belly===v?'on':''}" data-a="belly" data-v="${v}">${v}</button>`).join('')}</div><div class="m">満腹に達するか、儀式が${Math.round(S.belly/10)}回に達すると顕現の儀が始まる</div></section>`}
+  ${S.race?'':`<section class="sbox"><h3>顕現の儀（悪神の相）</h3><div class="tabs"><button class="tab ${S.aspect==='random'?'on':''}" data-a="aspect" data-v="random">ランダム</button>${Object.entries(ASPECTS).map(([k,a])=>`<button class="tab ${S.aspect===k?'on':''}" data-a="aspect" data-v="${k}">${a.name}</button>`).join('')}</div>${S.aspect!=='random'?`<div class="m">${esc(ASPECTS[S.aspect].text)}</div>`:''}</section>`}
   <section class="sbox setsum"><div><h3>敵のレベル・手がかり</h3><div class="m">敵のレベル${UI.lvl}・判定の見通し：${OPT.olk?"表示":"隠す"}・出したときの効果：${OPT.pv?"表示":"隠す"}</div></div><button class="btn ghost" data-a="nav" data-s="settings">設定で変える</button></section>
   <div class="startbox"><button class="btn ${ok&&(foe.mode==='random'||foe.themes.length)?'glow':''}" data-a="begin" ${ok&&(foe.mode==='random'||foe.themes.length)?'':'disabled'}><span>儀式を始める</span></button></div></div>`}
 // ===== 軍勢を組織する =====
@@ -3140,12 +3144,12 @@ function addRecord(){if(!G||G.recorded||G.tut)return;G.recorded=true;
 function startConfigured(){const S=UI.setup,me=mySpecIds(S.me);if(!me||deckIssues(me).length)return;
   let foeIds,foeName;if(S.foe.mode==='themes'&&S.foe.themes.length){foeIds=deckOfThemes(S.foe.themes);foeName=nameOfThemes(S.foe.themes)}else{const th=THEMES[Math.floor(Math.random()*THEMES.length)];foeIds=themeIds(th);foeName=th.name}
   UI.meName=mySpecName(S.me);UI.foeTheme=foeName;UI.lastStart={...S};
-  G=newGame([...me],foeIds);G.bellyMax=S.belly;G.endless=!!S.endless;G.aspectFix=S.aspect==='random'?null:S.aspect;
+  G=newGame([...me],foeIds);G.bellyMax=S.belly;G.endless=!!S.endless;G.race=S.race||null;G.aspectFix=S.aspect==='random'?null:S.aspect;
   UI.screen='game';UI.log=[];UI.rev=null;UI.sel=null;UI.ov=null;G.aiSides=['c'];startRound(G,L);L('第1の儀式が始まる');UI.ov={t:'open'};render();window.scrollTo(0,0)}
 
 
 // ===== ふたりで対戦（1台の画面を盤面に見立て、上下に向かい合って遊ぶ） =====
-UI.duoS={p:null,c:null,belly:100};
+UI.duoS={p:null,c:null,belly:200};
 function duoSide(k,label){const sp=UI.duoS[k],sel=sp&&sp.kind==='themes'?sp.themes:[];
   const saved=UI.decks.map(d=>`<button class="dchoice ${sp&&sp.kind==='saved'&&sp.id===d.id?'on':''}" data-a="duosaved" data-k="${k}" data-id="${d.id}"><b>${esc(d.name)}</b>${facBar(d.ids)}</button>`).join('');
   const ids=mySpecIds(sp);return`<section class="sbox"><h3>${label}</h3>${saved?`<div class="m">保存したデッキ</div><div class="dlist">${saved}</div>`:''}<div class="m">テーマから（1つか2つ）</div>${themeGrid(sel,'duoth'+k)}<div class="chosen">${ids?`<b>${esc(mySpecName(sp))}</b>`:'未選択'}</div></section>`}
@@ -3199,7 +3203,7 @@ function duoNext(){const U=UI.duo,v=U.verdict;if(!v)return;U.verdict=null;
   startRound(G,L);L(G.manifest?'顕現の儀が始まる':`第${G.round}の儀式が始まる`);render()}
 
 // ===== 試験対戦（CPUどうしを何度も戦わせて、勝率とカードの働きを測る） =====
-UI.sim={A:null,B:null,n:30,lvl:1,belly:100,run:null,res:null};
+UI.sim={A:null,B:null,n:30,lvl:1,belly:200,run:null,res:null};
 const simIds=sp=>mySpecIds(sp),simName=sp=>mySpecName(sp);
 function simSide(k){const sp=UI.sim[k],sel=sp&&sp.kind==='themes'?sp.themes:[];
   const saved=UI.decks.map(d=>`<button class="dchoice ${sp&&sp.kind==='saved'&&sp.id===d.id?'on':''}" data-a="simsaved" data-k="${k}" data-id="${d.id}"><b>${esc(d.name)}</b>${facBar(d.ids)}</button>`).join('');
@@ -3286,6 +3290,9 @@ const EFX={
   nextPassion:{n:'持ち越す激情',t:'次の儀式の最初に、この数の激情を持って始まる。'},
   aspect:{n:'悪神の相',t:'顕現の儀に加わる特殊なルール。'},
   duelBuff:{n:'諍いの調律',t:'この儀式、このあと出す血闘カードの支配力が上がる。'},
+  bank:{n:'魂の蓄え',t:'魂喰で奪った支配力の合計。試合の終わりまで貯まり、10ごとに、このあと出すカードすべてに＋1。'},
+  exiled:{n:'葬列の蓄え',t:'除外された自分の死のカードの枚数。試合の終わりまで貯まり、4枚ごとに、このあと出す「奔走する葬送者」のカードに＋1。'},
+  duels:{n:'闘いの蓄え',t:'血闘をした回数（勝ち負けは問わない）。試合の終わりまで貯まり、4回ごとに、このあと出す血闘カードに＋1。'},
   echo:{n:'相打ちの残響',t:'血闘の相打ちで破壊されたカードの数値。この儀式の合計に残る。'},
   pot:{n:'持ち越しの供物',t:'同点で決着が見送られた供物。次に判定に勝った側がまとめて得る。'}
 };
@@ -3294,7 +3301,7 @@ const linkify=t=>esc(t).replace(/「([^」]+)」/g,(m,n)=>NAMEMAP[n]?lk(NAMEMAP[
 function chips(s){const F=G.F[s],P=G.P[s],a=[];const NX={nextPen:1,limit:1,nextCurse:1,nextPassion:1,priest:1};const c=(k,l)=>a.push(`<button class="chip ${NX[k]?'nx':''}" data-a="efx" data-s="${s}" data-k="${k}">${l}</button>`);
   if(F.passion)c('passion',`激情 ${F.passion}`);if(F.curse)c('curse',`呪い −${F.curse}`);
   const th=altar(G,other(s)).filter(x=>x.id==='throne').length;if(th)c('throne',`玉座 −${th}`);
-  if(F.buff)c('buff',`昂り ＋${F.buff}`);if(F.duelBuff)c('duelBuff',`血闘 ＋${F.duelBuff}`);if(F.echo)c('echo',`相打ちの残響 ${F.echo>0?'＋':'−'}${Math.abs(F.echo)}`);if(F.pen)c('pen',`衰亡 −${F.pen}`);if(F.nextPen)c('nextPen',`次の儀式 −${F.nextPen}`);
+  if(F.buff)c('buff',`昂り ＋${F.buff}`);if(F.duelBuff)c('duelBuff',`血闘 ＋${F.duelBuff}`);{const own=f=>['deck','hand','trash','exile','altar'].some(k=>(G.S[s][k]||[]).some(f)),st=(v,n)=>`${v}（${Math.floor(v/n)?'＋'+Math.floor(v/n):'あと'+(n-v%n)}）`;if(F.bank)c('bank',`魂の蓄え ${st(F.bank,10)}`);if(F.exiled&&own(x=>CAT[x.id]==='death'))c('exiled',`葬列の蓄え ${st(F.exiled,4)}`);if(F.duels&&own(x=>D[x.id].kw==='血闘'))c('duels',`闘いの蓄え ${st(F.duels,4)}`)}if(F.echo)c('echo',`相打ちの残響 ${F.echo>0?'＋':'−'}${Math.abs(F.echo)}`);if(F.pen)c('pen',`衰亡 −${F.pen}`);if(F.nextPen)c('nextPen',`次の儀式 −${F.nextPen}`);
   if(F.immune)c('immune','皮膚');if(F.sealNext)c('sealNext','次の札は呆ける');if(F.doomed)c('doomed','冥府送り');
   if(F.limit<7)c('limit',`次は手札${F.limit}枚`);if(F.nextCurse)c('nextCurse',`次の儀式 出す札−${F.nextCurse}`);if(F.nextPassion)c('nextPassion',`次の儀式 激情＋${F.nextPassion}`);
   return a.length?`<span class="chips">${a.join('')}</span>`:''}
@@ -3384,8 +3391,8 @@ function board(){
   const rv=s=>{const r0=UI.rev&&UI.rev[s],r=r0&&D[r0.id].kw==='怨'?{...r0,hid:true}:r0;return`<div class="slot">${s==='c'?'敵':'あなた'}${r?cardHTML(r,UI.rev.fresh?'flip':'','sel'):'<div class="ph">伏せ札</div>'}</div>`};
   const ex=s=>S[s].exile.length?` ・ 除外 ${S[s].exile.length}`:'';
   return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}">${EYE('ir3',0,`<g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#17100b"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#c9a560" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#6a5228" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#c9a560" stroke-width="3" stroke-linecap="round"/></g>`)}<p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1><div class="rd">${G.manifest?'顕現の儀':`第${G.round}の儀式`} ・ 献納 ${Math.min(G.step+1,G.steps)}/${G.steps}${G.pot?` ・ 持ち越し ${G.pot}`:''}</div></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="nav" data-s="settings">設定</button></div></div>
-  <div class="meters g-met"><div class="m"><div class="lb"><span>敵</span><b>寵愛の天秤：${lean}</b><span>あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
-  <div class="m">${G.tut&&!G.tut.belly?`<div class="lb"><span>手ほどき</span><b>${G.tut.name}</b></div><div class="m2">${G.tut.goal}</div>`:G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
+  <div class="meters g-met"><div class="m"><div class="lb"><span>敵</span><b>${G.race?"蓄えの差":"寵愛の天秤"}：${lean}</b><span>あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
+  <div class="m">${G.tut&&!G.tut.belly?`<div class="lb"><span>手ほどき</span><b>${G.tut.name}</b></div><div class="m2">${G.tut.goal}</div>`:G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.race?`<div class="lb"><span>捧げ比べ</span><b>先に ${G.race}</b></div>${[['p','あなた'],['c','敵']].map(([k,n])=>`<div style="display:flex;gap:6px;align-items:center;margin-top:2px"><span style="min-width:6.5em;font-size:.8em">${n} ${G.store[k]}</span><div class="belly" style="flex:1"><i style="width:${Math.min(100,G.store[k]/G.race*100)}%${k==='c'?';filter:hue-rotate(200deg) saturate(.6)':''}"></i></div></div>`).join('')}`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
   <div class="side g-opp"><div class="sh"><div class="shl"><span class="who">敵${G.tut?'':' Lv'+UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}<div class="ohand" role="img" aria-label="敵の手札 ${G.S.c.hand.length}枚">${G.S.c.hand.map(()=>'<i></i>').join('')}</div></div><div class="shr">${fx('c')}<span class="tot">支配力<b>${total(G,'c')}</b>${totFloat('c')}</span></div></div><div class="alt">${alt('c')}</div></div>
   <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).map(l=>`<div class="${l.s}">${linkify(l.t)}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
   <div class="side g-me"><div class="sh"><div class="shl"><span class="who">あなた</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}<span class="tot">支配力<b>${total(G,'p')}</b>${totFloat('p')}</span></div></div><div class="alt">${alt('p')}</div></div>
@@ -3435,7 +3442,7 @@ const RFIG={
   belly:`<svg class="rfig" viewBox="0 0 640 150" role="img" aria-label="悪神の腹：儀式ごとに捧げた支配力が溜まり、満腹に達すると顕現の儀が始まる">
     <rect x="20" y="40" width="420" height="30" rx="4" class="rp"/>
     ${[[23,'第1'],[31,'第2'],[46,'第3']].reduce((a,[v,l])=>{const x=20+a.s*4.2;a.h+=`<rect x="${x}" y="40" width="${v*4.2}" height="30" style="fill:var(--blood)" opacity="${.55+a.s/250}"/><path class="rl" d="M${x+v*4.2} 40 v30"/><text x="${x+v*2.1}" y="60" class="rw">${l} ${v}</text>`;a.s+=v;return a},{s:0,h:''}).h}
-    <path class="rl" stroke-width="2.4" d="M440 30 V82"/><text x="440" y="100" class="rs">満腹 100</text><text x="230" y="24" class="rs">悪神の腹（捧げた支配力が溜まる）</text>
+    <path class="rl" stroke-width="2.4" d="M440 30 V82"/><text x="440" y="100" class="rs">満腹 200</text><text x="230" y="24" class="rs">悪神の腹（捧げた支配力が溜まる）</text>
     ${rarr(452,500,55)}${reye(566,55,.95)}<text x="566" y="100" class="rh">顕現の儀</text>
     <text x="320" y="138" class="rs">満腹は始める前に 50・100・150・200 から選ぶ</text></svg>`,
   // 司祭
@@ -3464,7 +3471,7 @@ const RULES=`<div class="rules"><h2>遊び方</h2>
 <h3>目的：寵愛の天秤を自分へ傾ける</h3>${RFIG.goal}<p>最後の儀式「顕現の儀」が終わったとき、天秤が傾いている側の勝ち。あなたの側への傾きは＋、敵の側への傾きは−の数で表す。</p>
 <h3>試合の流れ</h3>${RFIG.flow}
 <h3>1回の儀式</h3>${RFIG.round}<p>5回目の献納のあと（両者の手札が尽きたらその時点で）、祭壇の支配力の合計が高い方が勝つ。勝者は<b>両者の祭壇の合計</b>（供物）ぶん、天秤を自分の側へ引き寄せる。同点なら天秤は動かず、供物は次の儀式へ持ち越され、次の勝者がまとめて得る。判定のあと、祭壇の札はトラッシュへ行く（【残留】【年輪】などの札は残る）。</p>
-<h3>悪神の腹と顕現の儀</h3>${RFIG.belly}<p>判定のたびに、両者の祭壇の合計が悪神の腹に溜まる（勝ち負けや同点に関係なく）。腹が満ちるか、儀式の回数が上限（腹100なら10回、腹50なら5回）に達すると、最後の儀式「顕現の儀」が始まる。悪神の相が1枚めくられ、カードの【顕現】の効果がこの儀式でだけ働く。顕現の儀は手札10枚まで・献納7回（相によって変わる）。</p>
+<h3>悪神の腹と顕現の儀</h3>${RFIG.belly}<p>判定のたびに、両者の祭壇の合計が悪神の腹に溜まる（勝ち負けや同点に関係なく）。腹が満ちるか、儀式の回数が上限（腹200なら20回、腹100なら10回）に達すると、最後の儀式「顕現の儀」が始まる。悪神の相が1枚めくられ、カードの【顕現】の効果がこの儀式でだけ働く。顕現の儀は手札10枚まで・献納7回（相によって変わる）。</p>
 <h3>四つの勢力</h3><div class="rfac">${RFAC.map(([f,d,w])=>`<div class="rfi" style="--fc:var(--${f})"><div class="rfh"><img src="art/ui/hand-${f}-s.png" alt=""><div><b>${FAC[f].k}</b><span>${d}</span></div></div><ul>${w.map(([k,t])=>`<li><em>${k}</em>${t}</li>`).join('')}</ul></div>`).join('')}</div><p>勢力ごとに3つの戦い方がある。デッキ作りの「テーマから選ぶ」は、この戦い方ごとの40枚。</p>
 <h3>司祭</h3>${RFIG.priest}<p>5枚続けるのは1回の儀式の中で数える（儀式が変わると0から）。見送りや症状でも途切れる。司祭は儀式をまたいで働き続け、勢力ごとの力を持つ。2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると、2色の司祭が現れる（2色の司祭は、1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る）。</p>
 <h3>同時の発動</h3>${RFIG.sync}<p>効果が重なるときは、支配力の高いカードの効果が優先される。</p>
@@ -3499,15 +3506,15 @@ function overlay(){
   <p class="mf1">悪神の腹は満たされた</p><h2 class="mf2">顕　現</h2><p class="mf3">祭壇の上に、悪神がその姿を現す。これが最後の儀式となる。</p>
   <div class="asp"><div class="k">${a.name}</div><p>${a.text}</p></div><p class="note mf4">カードの【顕現】の効果が、この儀式でだけ働く。</p><div class="row mf4"><button class="btn" data-a="go">顕現の儀を始める</button></div></div>`}
   if(o.t==='end'){const w=G.bal>0?'p':G.bal<0?'c':null;
-    h=`<h2>${w==='p'?'悪神はあなたを寵愛した':w==='c'?'悪神は敵の司祭を選んだ':'悪神はどちらも選ばなかった'}</h2><p>${w==='p'?'敵の司祭は最後の供物として喰われた。':w==='c'?'あなたは最後の供物となった。':'天秤は完全な均衡のまま止まった。'}</p><div class="vs"><div>最終の天秤<b>${SGN(G.bal)}</b></div><div>儀式の数<b>${G.round}</b></div></div><div class="row"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div>`}
+    h=`<h2>${w==='p'?'悪神はあなたを寵愛した':w==='c'?'悪神は敵の司祭を選んだ':'悪神はどちらも選ばなかった'}</h2><p>${w==='p'?'敵の司祭は最後の供物として喰われた。':w==='c'?'あなたは最後の供物となった。':'天秤は完全な均衡のまま止まった。'}</p><div class="vs">${G.race?`<div>蓄え（あなた 対 敵）<b>${G.store.p} 対 ${G.store.c}</b></div>`:`<div>最終の天秤<b>${SGN(G.bal)}</b></div>`}<div>儀式の数<b>${G.round}</b></div></div><div class="row"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div>`}
   if(o.t==='verdict'&&UI.review){const r=UI.review,old=G.bal,nw=r.bal,pc=x=>50+Math.max(-100,Math.min(100,x/BM(G)*100))/2,a=pc(old),bb=pc(nw);
     h=`<div class="vd w-${r.win||'tie'}"><div class="vdt">${G.manifest?'顕現の儀　最後の判定':`第${G.round}の儀式　判定`}</div>
     <div class="vs"><div class="${r.win==='c'?'w':''}">敵<b data-count="${r.ct}">${r.ct}</b></div><div class="${r.win==='p'?'w':''}">あなた<b data-count="${r.pt}">${r.pt}</b></div></div>
     <div class="vdw">${r.win==='p'?'あなたが儀式を奪った':r.win==='c'?'敵が儀式を奪った':'決着つかず'}</div>
     ${G.manifest&&G.aspect==='duelist'?'<p class="note" style="text-align:center;margin:0">烈闘の相：最も強いカード1枚どうしで比べた</p>':''}
-    <div class="vdm"><div class="vdh">寵愛の天秤</div><div class="bal big" style="--a:${a}%;--b:${bb}%"><span class="trail ${bb>=a?'r':'l'}" style="left:${Math.min(a,bb)}%;width:${Math.abs(bb-a)}%"></span><i><em class="bub ${nw>0?'p':nw<0?'c':'t'} ${bb>82?'er':bb<18?'el':''}">${nw>0?`あなた <b>${nw}</b>`:nw<0?`敵 <b>${-nw}</b>`:'均衡'}</em></i></div>
+    <div class="vdm"><div class="vdh">${G.race?'蓄えの差':'寵愛の天秤'}</div><div class="bal big" style="--a:${a}%;--b:${bb}%"><span class="trail ${bb>=a?'r':'l'}" style="left:${Math.min(a,bb)}%;width:${Math.abs(bb-a)}%"></span><i><em class="bub ${nw>0?'p':nw<0?'c':'t'} ${bb>82?'er':bb<18?'el':''}">${nw>0?`あなた <b>${nw}</b>`:nw<0?`敵 <b>${-nw}</b>`:'均衡'}</em></i></div>
     <div class="vends"><span>敵</span><span>あなた</span></div>
-    <div class="vdn">${r.win?`<span class="mv ${r.win}">${r.win==='p'?'あなた':'敵'}へ <b data-count="${r.amount}">${r.amount}</b> 傾いた</span>`:`<span class="mv">供物 <b>${r.offered}</b> は次の儀式へ持ち越し</span>`}</div></div>
+    <div class="vdn">${G.race&&r.store?`<span class="mv">蓄え　あなた <b>${r.store.p}</b> ・ 敵 <b>${r.store.c}</b> / ${G.race}</span>`:r.win?`<span class="mv ${r.win}">${r.win==='p'?'あなた':'敵'}へ <b data-count="${r.amount}">${r.amount}</b> 傾いた</span>`:`<span class="mv">供物 <b>${r.offered}</b> は次の儀式へ持ち越し</span>`}</div></div>
     <div class="row">${G.manifest?'<button class="btn" data-a="devour">結末へ</button>':'<button class="btn" data-a="close">まとめを見る</button>'}</div></div>`}
   if(o.t==='open'){const b=G.bal,ang=Math.max(-16,Math.min(16,b/BM(G)*100/6)),rad=ang*Math.PI/180,dy=Math.round(105*Math.sin(rad)),lead=b>0?'p':b<0?'c':'t';
     const kn=n=>{const d='〇一二三四五六七八九';return n<=10?(n===10?'十':d[n]):n<20?'十'+d[n-10]:d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'')};
@@ -3523,13 +3530,13 @@ function overlay(){
       <g class="panr"><path d="M258 44 L235 92 M258 44 V92 M258 44 L281 92" stroke="#c9a560" stroke-width="1.8" stroke-dasharray="3.2 1.8" fill="none"/><path class="bowl" d="M229 92 H287 Q284 113 258 115 Q232 113 229 92Z" fill="${lead==='p'?'#8a6a2a':'#221c17'}" stroke="#c9a560" stroke-width="1.5"/><ellipse cx="258" cy="92" rx="29" ry="3.6" fill="#17100b" stroke="#c9a560" stroke-width="1.2"/><text x="258" y="134" text-anchor="middle">あなた</text></g>
     </svg>
 
-    <p class="op3">寵愛の天秤 <b>${SGN(b)}</b></p>
-    <div class="opb"><div class="lb"><span>悪神の腹</span><b>${Math.min(G.belly,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${bp}%"></i></div></div>
+    <p class="op3">${G.race?'蓄えの差':'寵愛の天秤'} <b>${SGN(b)}</b></p>
+    ${G.race?`<div class="opb"><div class="lb"><span>捧げ比べ</span><b>あなた ${G.store.p} ・ 敵 ${G.store.c} / ${G.race}</b></div><div class="belly"><i style="width:${Math.min(100,G.store.p/G.race*100)}%"></i></div></div>`:`<div class="opb"><div class="lb"><span>悪神の腹</span><b>${Math.min(G.belly,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${bp}%"></i></div></div>`}
     ${carry.length?`<ul class="opc">${carry.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     <p class="op4">画面を押して始める</p></div>`}
   if(o.t==='fin'){const b=UI.review?UI.review.bal:G.bal,w=b>0?'p':b<0?'c':'t',F=FIN(b),big=w==='p'?'寵　愛':w==='c'?'供　物':'虚　無';
-    h=`<div class="fn fn-${w}">${EYE('ir2',1)}<p class="mf1">${G.endless?'果てしない祀戰　決着':'顕現の儀　決着'}</p><h2 class="mf2">${big}</h2><p class="fnt">${F[0]}</p><p class="mf3">${F[1]}</p>
-    <div class="vs mf4"><div>最終の天秤<b>${SGN(b)}</b></div><div>儀式の数<b>${G.round}</b></div></div>
+    h=`<div class="fn fn-${w}">${EYE('ir2',1)}<p class="mf1">${G.race?'捧げ比べ　決着':G.endless?'果てしない祀戰　決着':'顕現の儀　決着'}</p><h2 class="mf2">${big}</h2><p class="fnt">${F[0]}</p><p class="mf3">${F[1]}</p>
+    <div class="vs mf4">${G.race?`<div>蓄え<b>${G.store.p} 対 ${G.store.c}</b></div>`:`<div>最終の天秤<b>${SGN(b)}</b></div>`}<div>儀式の数<b>${G.round}</b></div></div>
     <div class="row mf4"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div></div>`}
   return`<div class="ov ov-${o.t}"><div class="pan pan-${o.t}">${h}</div></div>`;
 }
@@ -3615,7 +3622,7 @@ function render(){
 const SV_CUR='shiku.save',SV_LIST='shiku.saves',SV_MAX=15;let svKey='';
 function svRead(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function svWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-function svLabel(G){return`${UI.meName||'あなた'} 対 ${UI.foeTheme||'敵'} ・ ${G.manifest?'顕現の儀':`第${G.round}の儀式`} 献納${Math.min(G.step+1,G.steps)}/${G.steps}${G.endless?' ・ 果てしない祀戰':''}`}
+function svLabel(G){return`${UI.meName||'あなた'} 対 ${UI.foeTheme||'敵'} ・ ${G.manifest?'顕現の儀':`第${G.round}の儀式`} 献納${Math.min(G.step+1,G.steps)}/${G.steps}${G.endless?' ・ 果てしない祀戰':''}${G.race?' ・ 捧げ比べ':''}`}
 function svSnap(){return{v:1,t:Date.now(),label:svLabel(G),G,log:UI.log.slice(0,40),lvl:UI.lvl,foeTheme:UI.foeTheme,meName:UI.meName,lastStart:UI.lastStart||null}}
 function autosave(){if(!G||G.tut||UI.screen!=='game'||UI.busy||UI.review||UI.devour||G.over)return;if(UI.ov&&UI.ov.t!=='open')return;
   const k=[G.round,G.step,G.S.p.hand.length,G.S.c.hand.length,G.bal].join('/');if(k===svKey)return;svKey=k;const sn=svSnap();
@@ -3691,7 +3698,7 @@ async function doPlay(pass){
   diffFx(sn,[pc&&pc.uid,cc&&cc.uid].filter(Boolean));
   UI.rev.p=pc?{...pc}:null;UI.rev.c=cc?{...cc}:null;
   render();
-  if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
+  if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.review.store={...g.store};UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
   UI.busy=false;render();
 }
 const FIN=b=>b>0?['悪神はあなたを寵愛した','敵の司祭は最後の供物として喰われた。']:b<0?['悪神は敵の司祭を選んだ','あなたは最後の供物となった。']:['悪神はどちらも選ばなかった','天秤は完全な均衡のまま止まった。'];
@@ -3719,13 +3726,13 @@ function reviewPanel(){const r=UI.review,S=G.S,it=[],li=(t,hl)=>it.push(`<li cla
       if(F.limit<7)li(`${SN[s]}：次の儀式は手札${F.limit}枚まで`,1);
       if(P.f)li(P.count[P.f]?`${SN[s]}の司祭「${PRIESTS[P.f].name}」は働き続ける`:`${SN[s]}の司祭「${PRIESTS[P.f].name}」は眠りにつく`,!!P.count[P.f]);
       const dc=S[s].altar.filter(c=>c.decay>0&&c.stay<=0).length;if(dc)li(`${SN[s]}の衰えたカード ${dc}枚は、衰えたまま山札へ戻る`,0)}
-    if(!r.win)li(`供物 ${r.offered+G.pot} が持ち越される`,1);
-    if(G.endless){if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1);else li(`仕切り直しまで、あと${5-G.round%5}回の儀式`,0)}else if(!G.tut||G.tut.belly)li(`悪神の腹 ${Math.min(r.belly,BM(G))} / ${BM(G)}${r.belly>=BM(G)||G.round>=MR(G)?'　― 次は顕現の儀':''}`,r.belly>=BM(G)||G.round>=MR(G));
+    if(!r.win&&!G.race)li(`供物 ${r.offered+G.pot} が持ち越される`,1);
+    if(G.race){const st=r.store||G.store;li(`蓄え　あなた ${st.p} ・ 敵 ${st.c}（目標 ${G.race}）`,1);if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1)}else if(G.endless){if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1);else li(`仕切り直しまで、あと${5-G.round%5}回の儀式`,0)}else if(!G.tut||G.tut.belly)li(`悪神の腹 ${Math.min(r.belly,BM(G))} / ${BM(G)}${r.belly>=BM(G)||G.round>=MR(G)?'　― 次は顕現の儀':''}`,r.belly>=BM(G)||G.round>=MR(G));
     if(!it.some(x=>x.includes('残る')||x.includes('戻る')||x.includes('渡る')))li('祭壇のカードはすべて片づけられる',0)}
-  const last=G.manifest,btn=G.tut&&G.round>=G.tut.rounds?'手ほどきを終える':last?'結果を見る':(!G.endless&&(r.belly>=BM(G)||G.round>=MR(G)))?'顕現の儀へ進む':'次の儀式に進む';
+  const last=G.manifest||(G.race&&r.store&&(r.store.p>=G.race||r.store.c>=G.race||G.round>=60)),btn=G.tut&&G.round>=G.tut.rounds?'手ほどきを終える':last?'結果を見る':(!G.endless&&!G.race&&(r.belly>=BM(G)||G.round>=MR(G)))?'顕現の儀へ進む':'次の儀式に進む';
   return`<div class="rvp"><div class="rvh"><div><h3>${G.manifest?'顕現の儀':`第${G.round}の儀式`}の判定：${head}</h3><p>敵 <b>${r.ct}</b> 対 あなた <b>${r.pt}</b>${G.manifest&&G.aspect==='duelist'?'（烈闘の相：最も強いカード1枚どうし）':''}。${res}</p></div><div class="rvbtn">${G.endless&&!last?'<button class="btn ghost" data-a="endnow">ここで決着</button>':''}<button class="btn" data-a="${last?'home':'advance'}">${last?'もう一度':btn}</button></div></div>
   <div class="rvb"><p class="rvt">勝敗を決めたもの</p><p>敵：${key('c')}</p><p>あなた：${key('p')}</p>
-  ${last?`<p class="rvt">決着</p><p>${FIN(r.bal)[0]}。最終の天秤は ${SGN(r.bal)}。</p>`:`<p class="rvt">次の儀式に持ち越すもの</p><ul>${it.join('')}</ul>`}<p class="note" style="margin:6px 0 0">盤面のカードや効果を押すと詳しく見られる。金色に光るものが次の儀式に関わる。</p></div></div>`}
+  ${last?`<p class="rvt">決着</p><p>${FIN(r.bal)[0]}。${G.race&&r.store?`蓄えは あなた ${r.store.p} 対 敵 ${r.store.c}`:`最終の天秤は ${SGN(r.bal)}`}。</p>`:`<p class="rvt">次の儀式に持ち越すもの</p><ul>${it.join('')}</ul>`}<p class="note" style="margin:6px 0 0">盤面のカードや効果を押すと詳しく見られる。金色に光るものが次の儀式に関わる。</p></div></div>`}
 function next(){
   const r=afterJudge(G);UI.rev=null;
   if(r==='end'){UI.ov={t:'end'};L('儀式は終わった')}
@@ -3773,7 +3780,9 @@ document.addEventListener('click',e=>{
   else if(a==='simcard'){UI.sim.open=UI.sim.open===b.dataset.id?null:b.dataset.id;render()}
   else if(a==='simstop'){if(UI.sim.run)UI.sim.run.stop=true}
   else if(a==='belly'){UI.setup.belly=+b.dataset.v;render()}
-  else if(a==='endless'){UI.setup.endless=b.dataset.v==='1';render()}
+  else if(a==='endless'){UI.setup.endless=b.dataset.v==='1';UI.setup.race=0;render()}
+  else if(a==='racemode'){UI.setup.race=UI.setup.raceN||500;UI.setup.endless=false;render()}
+  else if(a==='racen'){UI.setup.race=UI.setup.raceN=+b.dataset.v;render()}
   else if(a==='aspect'){UI.setup.aspect=b.dataset.v;render()}
   else if(a==='begin')startConfigured();
   else if(a==='again'){UI.review=null;UI.devour=null;if(UI.lastStart){UI.setup={...UI.lastStart};startConfigured()}else{G=null;UI.screen='title';UI.ov=null;render()}}
