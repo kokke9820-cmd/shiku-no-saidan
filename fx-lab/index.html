@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>盤面の見本（奥行き・質感・光と闇）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="atropos.css">
+<style>
+/*
+  部品：atropos（MIT, Vladimir Kharlampidi）, ogl（Unlicense, oframe）,
+  webgl-noise（MIT, Ashima Arts / Stefan Gustavson）, normalmap.js の BRDF（MIT, Jonas Wagner）
+*/
+:root{--bg:#120c0d;--ink:#efe3d3;--mute:#a99787;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;
+  --ft:"Shippori Mincho B1","Hiragino Mincho ProN",serif;--fb:"Zen Kaku Gothic New","Hiragino Sans",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fb);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+.flat #gl{display:none}
+.flat{background:linear-gradient(#1c1416,#120c0d)}
+
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto 1fr auto auto;gap:10px;padding:12px 16px 14px;max-width:1100px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
+.top h1{font-family:var(--ft);font-size:20px;letter-spacing:.08em}
+.top .sp{flex:1}
+.tg{font:700 14px var(--fb);color:var(--gold);background:#1a1112;border:2px solid var(--gold);padding:7px 14px;cursor:pointer}
+.tg.on{background:var(--gold);color:#1a1112}
+
+.board{display:grid;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.zone{position:relative;border:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.zh{display:flex;align-items:baseline;gap:10px;font-family:var(--ft)}
+.zh b{font-size:17px}.zh span{color:var(--mute);font-size:13px}.zh .pw{margin-left:auto;font-size:15px}.zh .pw em{font-style:normal;font-size:26px;color:var(--gold);margin-left:6px}
+.row{flex:1;display:flex;align-items:center;gap:14px;padding:4px 8px;min-height:150px}
+.empty{color:var(--mute);font-size:14px;margin:auto}
+.hand{display:flex;gap:12px;justify-content:center;padding:6px 0 2px}
+.msg{text-align:center;color:var(--mute);font-size:13px}
+
+/* 札 */
+.card{width:100px;flex:none;cursor:pointer}
+.card .atropos-inner{border-radius:6px;overflow:visible}
+.cf{position:relative;width:100px;height:150px;border-radius:6px;overflow:hidden;background:#0c0809;
+  border:2px solid #6d5532;box-shadow:0 0 0 1px #000 inset}
+.cf .art{position:absolute;inset:0;background-size:cover;background-position:center 30%}
+.cf .nm{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:800 12px/1.2 var(--ft);text-align:center;
+  background:linear-gradient(transparent,rgba(8,4,4,.92) 45%)}
+.cf .cost{position:absolute;left:5px;bottom:24px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  font:800 15px var(--ft);color:#1a1112;background:radial-gradient(circle at 35% 30%,#f1d79a,#b78c3e 60%,#6b4c1c);box-shadow:0 1px 3px #000}
+.cf .rk{position:absolute;right:5px;top:5px;font:800 11px var(--ft);padding:1px 4px;border:1px solid var(--gold);background:rgba(10,6,6,.8);color:var(--gold)}
+.card.picked .cf{border-color:#f1d79a}
+
+/* ===== 装飾（奥行き・質感・光と闇） ===== */
+.deco .zone{border:none;background:
+   radial-gradient(120% 140% at 50% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4)),
+   linear-gradient(rgba(14,9,9,.08),rgba(14,9,9,.16));
+  box-shadow:inset 0 2px 0 rgba(255,220,170,.06),inset 0 -3px 10px rgba(0,0,0,.8),inset 0 0 34px rgba(0,0,0,.45),0 0 0 1px rgba(110,80,45,.45),0 10px 24px rgba(0,0,0,.55);
+  border-radius:4px}
+.deco .zone::before{content:"";position:absolute;inset:6px;border:1px solid rgba(210,173,98,.22);border-radius:2px;pointer-events:none;
+  -webkit-mask:linear-gradient(90deg,#000,transparent 18%,transparent 82%,#000);mask:linear-gradient(90deg,#000,transparent 18%,transparent 82%,#000)}
+.deco .zh b,.deco .zh .pw{text-shadow:0 1px 0 #000,0 0 12px rgba(0,0,0,.9)}
+.deco .zh .pw em{color:#e9c97f;text-shadow:0 1px 0 #000,0 0 10px rgba(255,170,80,.35)}
+/* 光の向きで落ちる影（JS が --sx,--sy を入れる） */
+.deco .row .cf{box-shadow:calc(var(--sx,0)*1px) calc(var(--sy,8)*1px) 14px rgba(0,0,0,.75),0 0 0 1px #000 inset}
+.deco .row .cf .art{filter:brightness(calc(.62 + var(--lit,0)*.5)) saturate(calc(.75 + var(--lit,0)*.35))}
+.deco .cf{border-color:#8a6a35;
+  background:#0c0809}
+.deco .cf::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:4px;
+  box-shadow:inset 0 0 0 1px rgba(255,226,160,.25),inset 0 0 18px rgba(0,0,0,.65)}
+/* くすんだ金の鈍い光（傾きに合わせて走る） */
+.deco .cf::after{content:"";position:absolute;inset:-40%;z-index:3;pointer-events:none;opacity:var(--go,0);transition:opacity .4s;
+  background:linear-gradient(115deg,transparent 42%,rgba(255,214,140,.10) 47%,rgba(255,232,180,.32) 50%,rgba(255,214,140,.10) 53%,transparent 58%);
+  transform:translateX(calc(var(--gx,0)*1%));mix-blend-mode:screen}
+.deco .card .atropos-shadow{background:rgba(0,0,0,.85);filter:blur(14px)}
+/* 出すときの重い沈み */
+@keyframes sink{0%{transform:translateY(-34px) scale(1.08);opacity:0;filter:brightness(2.2)}55%{opacity:1;filter:brightness(1.4)}100%{transform:none;filter:none}}
+.deco .row .card.new{animation:sink .75s cubic-bezier(.2,.7,.25,1) both}
+.flat .zone{background:#1b1315}
+@media (prefers-reduced-motion:reduce){.deco .row .card.new{animation:none}}
+@media (max-width:700px){.card,.cf{width:72px}.cf{height:108px}.row{min-height:112px}.hand{gap:6px}}
+</style>
+</head>
+<body class="deco">
+<canvas id="gl"></canvas>
+<div class="app">
+  <div class="top"><h1>四苦の祭壇　盤面の見本</h1><div class="sp"></div>
+    <button class="tg" id="tgFlat">今の見た目</button><button class="tg on" id="tgDeco">新しい見た目</button></div>
+  <div class="board">
+    <section class="zone" id="zc"><div class="zh"><b>敵の祭壇</b><span>奔走する葬送者</span><div class="pw">支配力<em id="pc">0</em></div></div><div class="row" id="rc"><div class="empty">祭壇は空</div></div></section>
+    <section class="zone" id="zp"><div class="zh"><b>あなたの祭壇</b><span>朽ちぬ年輪</span><div class="pw">支配力<em id="pp">0</em></div></div><div class="row" id="rp"><div class="empty">祭壇は空</div></div></section>
+  </div>
+  <div class="hand" id="hand"></div>
+  <div class="msg">手札の札を押すと捧げる（敵も1枚出す）。札に触れると傾く。上のボタンで今の見た目と比べられる。</div>
+</div>
+
+<script src="atropos.js"></script>
+<script type="module">
+import {Renderer,Program,Mesh,Triangle,RenderTarget} from './ogl/index.js';
+
+const ART='../art/カード/';
+const MINE=[['呆けた賢者','老/共通/俗/呆けた賢者.jpg',2,'俗'],['群がる皺指','老/凝怨の枯れ手/俗/群がる皺指.jpg',1,'俗'],['巨躯の闘士','生/神前の血闘者/業/巨躯の闘士.jpg',7,'業'],['根を張る肉腫','病/神秘の肉腫/業/根を張る肉腫.jpg',3,'業'],['争乱の断頭者','生/相食む謝肉祭/業/争乱の断頭者.jpg',5,'業']];
+const FOES=[['略式処刑人','死/奔走する葬送者/業/略式処刑人.jpg',4,'業'],['葬送の舞踏巫女','死/奔走する葬送者/業/葬送の舞踏巫女.jpg',3,'業'],['頭骨を毟る棘烏','死/共通/俗/頭骨を毟る棘烏.jpg',2,'俗'],['冥府の導き手','死/群屍の復讐/業/冥府の導き手.jpg',4,'業'],['葬送の大船団','死/奔走する葬送者/禁忌/葬送の大船団.jpg',8,'禁']];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let deco=true,tilts=[];
+
+function cardEl(c){const d=document.createElement('div');d.className='card atropos';d.innerHTML=
+ `<div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner"><div class="cf">
+  <div class="art" data-atropos-offset="-3" style="background-image:url('${ART+c[1]}')"></div>
+  <div class="rk" data-atropos-offset="4">${c[3]}</div><div class="nm" data-atropos-offset="3">${c[0]}</div>
+  <div class="cost" data-atropos-offset="5">${c[2]}</div></div></div></div></div>`;d._c=c;return d}
+function tilt(el){if(!deco||RM)return;const cf=el.querySelector('.cf');
+  const a=Atropos({el,activeOffset:18,shadow:true,shadowOffset:30,shadowScale:1.02,highlight:false,rotateXMax:12,rotateYMax:12,duration:450,
+   onRotate(x,y){cf.style.setProperty('--gx',(y*4).toFixed(1));cf.style.setProperty('--go',Math.min(1,(Math.abs(x)+Math.abs(y))/8).toFixed(2))},
+   onLeave(){cf.style.setProperty('--go',0)}});tilts.push(a)}
+function retilt(){tilts.forEach(a=>a.destroy&&a.destroy());tilts=[];document.querySelectorAll('.card').forEach(tilt)}
+
+const hand=document.getElementById('hand');
+MINE.forEach(c=>{const e=cardEl(c);hand.appendChild(e);tilt(e)});
+let sum={p:0,c:0},fi=0;
+hand.addEventListener('click',ev=>{const el=ev.target.closest('.card');if(!el)return;
+  const c=el._c;el.remove();place('p',c);setTimeout(()=>place('c',FOES[fi++%FOES.length]),260)});
+function place(s,c){const row=document.getElementById(s==='p'?'rp':'rc');row.querySelector('.empty')?.remove();
+  const e=cardEl(c);e.classList.add('new');row.appendChild(e);tilt(e);sum[s]+=c[2];document.getElementById(s==='p'?'pp':'pc').textContent=sum[s];
+  requestAnimationFrame(()=>{const r=e.getBoundingClientRect();lightTo(s,r.left+r.width/2,r.top+r.height/2);if(s==='p')flare(r.left+r.width/2,r.top+r.height*0.8,c[3]==='禁'?1:c[3]==='業'?.7:.45)})}
+
+document.getElementById('tgFlat').onclick=()=>setDeco(false);
+document.getElementById('tgDeco').onclick=()=>setDeco(true);
+function setDeco(v){deco=v;document.body.className=v?'deco':'flat';tgFlat.classList.toggle('on',!v);tgDeco.classList.toggle('on',v);retilt();kick()}
+
+/* ===== WebGL：石の祭壇・燭台の光・煙・血 ===== */
+const [noise,brdf]=await Promise.all(['noise2D.glsl','brdf.glsl'].map(f=>fetch(f).then(r=>r.text())));
+const HEAD=`precision highp float;\n#define PI 3.14159265\n#define saturate(x) clamp(x,0.0,1.0)\n`+noise.replace(/^\/\/.*$/mg,'')+`
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*snoise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
+float fbm3(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*snoise(p);p=p*2.07+vec2(5.3,1.7);a*=.5;}return s;}`;
+const VERT=`attribute vec2 position;attribute vec2 uv;varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,0.,1.);}`;
+/* 1回だけ焼く：石の凹凸（法線）と色むら */
+const BAKE=HEAD+`uniform vec2 uRes;varying vec2 vUv;
+float H(vec2 p){float n=fbm(p*1.1)*.55+fbm(p*6.)*.08;
+  vec2 wp=p+vec2(fbm(p*.7),fbm(p*.7+5.))*.6;float c=1.-abs(snoise(wp*.8+3.1));c=pow(c,60.);float c2=1.-abs(snoise(wp*2.1-7.));c2=pow(c2,80.)*smoothstep(-.2,.4,snoise(p*.5));
+  vec2 g=abs(fract(p*vec2(.45,.62)+vec2(0.,floor(p.x*.45)*.5))-.5);float slab=smoothstep(.488,.5,max(g.x,g.y));
+  return n*.8-c*.3-c2*.15-slab*.3;}
+void main(){vec2 p=gl_FragCoord.xy/uRes.y*3.2;float e=2./uRes.y*3.2;
+  float hl=H(p-vec2(e,0.)),hr=H(p+vec2(e,0.)),hd=H(p-vec2(0.,e)),hu=H(p+vec2(0.,e));
+  vec3 n=normalize(vec3((hl-hr)/(2.*e)*.22,(hd-hu)/(2.*e)*.22,1.));
+  float alb=.5+.5*fbm(p*2.3+11.);gl_FragColor=vec4(n*.5+.5,alb);}`;
+const FRAG=HEAD+"\n"+brdf.replace(/#include[^\n]*/,'')+`
+uniform sampler2D tMap;uniform vec2 uRes;uniform float uTime;uniform vec3 uL1;uniform vec3 uL2;uniform vec3 uFl;uniform float uFlT;varying vec2 vUv;
+vec3 lamp(vec3 N,vec3 V,vec2 fc,vec3 L,float seed,vec3 alb){
+  vec3 d=vec3(L.xy-fc,uRes.y*.32);float dist=length(d);vec3 l=d/dist;
+  float fl=.86+.14*snoise(vec2(uTime*5.3,seed))+.05*snoise(vec2(uTime*17.,seed+4.));
+  float r=dist/(uRes.y*.5);float att=L.z*fl*(exp(-r*r*2.2)*1.0+.06/(1.+r*r*4.));
+  vec3 col=vec3(1.,.58,.28);
+  float nl=saturate(dot(N,l));
+  vec3 spec=brdf_ggx(N,l,V,vec3(.04),.55);
+  return (alb*nl+spec*nl*.9)*col*att*5.5;}
+void main(){vec2 fc=gl_FragCoord.xy;vec4 t=texture2D(tMap,vUv);vec3 N=normalize(t.xyz*2.-1.);vec3 V=vec3(0.,0.,1.);
+  vec3 alb=mix(vec3(.085,.062,.058),vec3(.2,.16,.145),t.a);
+  vec2 p=fc/uRes.y*3.2;
+  /* 血：捧げたところから滲み、ゆっくり引く */
+  float ft=uFlT;float amt=uFl.z*exp(-ft*.55)*smoothstep(0.,.25,ft);
+  float bd=length((fc-uFl.xy)/uRes.y);float bn=fbm3(p*1.6+vec2(0.,ft*.15));
+  float blood=smoothstep(.0,.12,amt*.42-bd+bn*.09);
+  alb=mix(alb,vec3(.22,.015,.02),blood*.85);
+  vec3 c=alb*vec3(.07,.05,.055)+lamp(N,V,fc,uL1,1.7,alb)+lamp(N,V,fc,uL2,8.3,alb);
+  /* 煙：下から湧いてゆっくり流れる */
+  vec2 q=p*.55+vec2(uTime*.018,uTime*.035);vec2 w=vec2(fbm3(q+3.),fbm3(q-5.));float sm=fbm3(q*1.7+w*1.8+vec2(0.,-uTime*.05));
+  float rise=smoothstep(.95,.0,vUv.y)*.8+.2;float smoke=saturate(sm*.9+.25)*rise;
+  float lit=length(c)*2.;c=mix(c,vec3(.16,.10,.10)*(.4+lit),smoke*.35);
+  c+=vec3(.5,.04,.03)*blood*amt*.35*(.6+.4*snoise(vec2(uTime*3.,2.)));
+  /* 周辺の闇 */
+  vec2 u=vUv-.5;c*=smoothstep(1.05,.25,length(u*vec2(1.25,1.0)));
+  c=c/(1.+c*.6);gl_FragColor=vec4(pow(c,vec3(1./1.15)),1.);}`;
+
+const canvas=document.getElementById('gl');
+const DPR=Math.min(devicePixelRatio||1,2)*.55;
+const renderer=new Renderer({canvas,dpr:DPR,alpha:false,antialias:false});const gl=renderer.gl;
+const geo=new Triangle(gl);
+let rt,bake,prog,mesh;
+const U={uRes:{value:[1,1]},uTime:{value:0},uL1:{value:[0,0,1]},uL2:{value:[0,0,1]},uFl:{value:[0,0,0]},uFlT:{value:99},tMap:{value:null}};
+bake=new Mesh(gl,{geometry:geo,program:new Program(gl,{vertex:VERT,fragment:BAKE,uniforms:{uRes:U.uRes}})});
+prog=new Program(gl,{vertex:VERT,fragment:FRAG,uniforms:U});mesh=new Mesh(gl,{geometry:geo,program:prog});
+let W=0,Hh=0;
+function resize(){W=innerWidth;Hh=innerHeight;renderer.setSize(W,Hh);const w=gl.canvas.width,h=gl.canvas.height;U.uRes.value=[w,h];
+  rt=new RenderTarget(gl,{width:w,height:h});renderer.render({scene:bake,target:rt});U.tMap.value=rt.texture;
+  if(!L.init){rest();L.p.x=L.p.tx;L.p.y=L.p.ty;L.c.x=L.c.tx;L.c.y=L.c.ty;L.init=1}kick()}
+/* 光：CSS の座標で持ち、描くときに変換する */
+const L={p:{x:0,y:0,tx:0,ty:0,i:1.0},c:{x:0,y:0,tx:0,ty:0,i:.9}};
+function rest(){const zp=document.getElementById('zp').getBoundingClientRect(),zc=document.getElementById('zc').getBoundingClientRect();
+  L.p.tx=zp.left+zp.width*.18;L.p.ty=zp.top+zp.height*.15;L.c.tx=zc.left+zc.width*.82;L.c.ty=zc.top+zc.height*.15}
+function lightTo(s,x,y){L[s].tx=x;L[s].ty=y-30;kick()}
+let flT0=-99,flAmt=0,flX=0,flY=0;
+function flare(x,y,a){flX=x;flY=y;flAmt=a;flT0=performance.now()/1000;kick()}
+function shadows(){/* 札の影を光と反対へ落とす */
+  document.querySelectorAll('.row .card').forEach(el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let sx=0,sy=0;
+   for(const k of ['p','c']){const dx=cx-L[k].x,dy=cy-L[k].y,d=Math.hypot(dx,dy)+1,w=L[k].i/(1+d/300);sx+=dx/d*w*14;sy+=dy/d*w*14}
+   const cf=el.querySelector('.cf');let lit=0;for(const k of ['p','c']){const d=Math.hypot(cx-L[k].x,cy-L[k].y);lit+=L[k].i*Math.exp(-(d*d)/(260*260))}cf.style.setProperty('--lit',Math.min(1,lit).toFixed(2));cf.style.setProperty('--sx',sx.toFixed(1));cf.style.setProperty('--sy',(sy+4).toFixed(1))})}
+let raf=0,last=0,busyUntil=0;
+function kick(){busyUntil=performance.now()+2600;if(!raf)raf=requestAnimationFrame(frame)}
+function frame(t){raf=0;if(!deco||document.hidden)return;
+  const k=1-Math.pow(.0016,Math.min(.05,(t-last)/1000||.016));last=t;let moving=false;
+  for(const s of ['p','c']){const o=L[s];o.x+=(o.tx-o.x)*k*.9;o.y+=(o.ty-o.y)*k*.9;if(Math.abs(o.tx-o.x)+Math.abs(o.ty-o.y)>.5)moving=true}
+  const toGL=(x,y)=>[x*DPR,(Hh-y)*DPR];
+  U.uL1.value=[...toGL(L.p.x,L.p.y),L.p.i];U.uL2.value=[...toGL(L.c.x,L.c.y),L.c.i];
+  U.uFl.value=[...toGL(flX,flY),flAmt];U.uFlT.value=t/1000-flT0;U.uTime.value=RM?0:t/1000;
+  renderer.render({scene:mesh});if(moving)shadows();
+  /* 動きがあるあいだは毎フレーム、静かなときは約20fps（炎のちらつきと煙のため） */
+  if(RM&&!moving)return;
+  if(t<busyUntil||moving)raf=requestAnimationFrame(frame);else setTimeout(()=>{if(!raf)raf=requestAnimationFrame(frame)},50)}
+addEventListener('resize',()=>{L.init=0;resize()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+resize();shadows();
+</script>
+</body>
+</html>

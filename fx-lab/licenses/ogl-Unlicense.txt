@@ -1,0 +1,1 @@
+ogl (https://github.com/oframe/ogl) is released under the Unlicense (public domain).
