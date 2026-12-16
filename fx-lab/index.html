@@ -94,7 +94,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--fb
 
 <script src="atropos.js"></script>
 <script type="module">
-import {Renderer,Program,Mesh,Triangle,RenderTarget} from './ogl/index.js';
+import {Renderer,Program,Mesh,Triangle,RenderTarget,Texture} from './ogl/index.js';
 
 const ART='../art/カード/';
 const MINE=[['呆けた賢者','老/共通/俗/呆けた賢者.jpg',2,'俗'],['群がる皺指','老/凝怨の枯れ手/俗/群がる皺指.jpg',1,'俗'],['巨躯の闘士','生/神前の血闘者/業/巨躯の闘士.jpg',7,'業'],['根を張る肉腫','病/神秘の肉腫/業/根を張る肉腫.jpg',3,'業'],['争乱の断頭者','生/相食む謝肉祭/業/争乱の断頭者.jpg',5,'業']];
@@ -151,7 +151,9 @@ void main(){vec2 p=gl_FragCoord.xy/uRes.y*3.2;float e=2./uRes.y*3.2;
   float alb=(.5+.5*fbm(p*2.3+11.))*(1.-clamp(grime,0.,.8));
   gl_FragColor=vec4(n.xy*.5+.5,saturate(moss*1.15),alb);}`;
 const FRAG=HEAD+"\n"+brdf.replace(/#include[^\n]*/,'')+`
-uniform sampler2D tMap;uniform vec2 uRes;uniform float uTime;uniform vec3 uL1;uniform vec3 uL2;uniform vec4 uSt[10];uniform float uClock;varying vec2 vUv;
+uniform sampler2D tMap;uniform vec2 uRes;uniform float uTime;uniform vec3 uL1;uniform vec3 uL2;uniform vec4 uSt[10];uniform float uClock;uniform sampler2D tMarks;
+#define MS 384.
+varying vec2 vUv;
 vec3 lamp(vec3 N,vec3 V,vec2 fc,vec3 L,float seed,vec3 alb,float rough,float sk){
   vec3 d=vec3(L.xy-fc,uRes.y*.32);float dist=length(d);vec3 l=d/dist;
   float fl=.86+.14*snoise(vec2(uTime*5.3,seed))+.05*snoise(vec2(uTime*17.,seed+4.));
@@ -167,7 +169,7 @@ void main(){vec2 fc=gl_FragCoord.xy;vec4 t=texture2D(tMap,vUv);vec2 nxy=t.xy*2.-
   float moss=t.b;vec3 mc=mix(vec3(.08,.14,.03),vec3(.22,.30,.07),snoise(p*9.)*.5+.5)*(.75+.5*snoise(p*23.));alb=mix(alb,mc,moss);
   N=normalize(mix(N,vec3(0.,0.,1.),moss*.45));
   /* 捧げた跡：勢力ごとに違う。生＝血、老＝枯れた根、病＝カビ、死＝ひび割れと剥離。重なって溜まる */
-  float blood=0.,fresh=0.,edge=0.,root=0.,rth=0.,mold=0.,spore=0.,fuzz=0.,crack=0.,flake=0.,fedge=0.;float en=snoise(p*7.)*.012;
+  float fuzz=0.,blood=0.,fresh=0.,edge=0.,root=0.,mold=0.,spore=0.,crack=0.,flake=0.,cov=0.,mty=-1.,mh=0.,occl=0.;vec2 grd=vec2(0.);float en=snoise(p*7.)*.012;
   for(int i=0;i<10;i++){vec4 st=uSt[i];if(st.z<=0.)continue;float tt=uClock-st.w;if(tt<0.)continue;
     float ty=floor(st.z/10.);float am=st.z-ty*10.;float fi=float(i);
     vec2 dd=(fc-st.xy)/uRes.y;float r=length(dd);
@@ -179,43 +181,36 @@ void main(){vec2 fc=gl_FragCoord.xy;vec4 t=texture2D(tMap,vUv);vec2 nxy=t.xy*2.-
       float dr=smoothstep(.72,.8,snoise(p*24.+fi*13.))*smoothstep(rad*1.9,rad*1.1,length(dv))*step(sd,0.);
       bb=max(bb,dr*grow);float rim=smoothstep(.0,.004,sd)*smoothstep(.016,.004,sd);
       float k=.6+.4*exp(-tt*.2);blood=max(blood,bb*k);fresh=max(fresh,bb*exp(-tt*.35));edge=max(edge,rim*k);
-    }else if(ty<1.5){
-      /* 老：枯れた根。ゆっくり這い広がり、中心ほど太い */
-      float grow=1.-exp(-tt*.55);float R=am*(.05+.2*grow);
-      vec2 q=dd*9.+vec2(snoise(dd*5.+fi),snoise(dd*5.-fi+3.))*.9;
-      float l1=1.-abs(snoise(q*.6+fi*3.)),l2=1.-abs(snoise(q*1.5-fi*5.));
-      float near=smoothstep(R,0.,r);
-      float fade=smoothstep(R,R*.6,r);float rt=max(smoothstep(mix(.955,.72,near),mix(.975,.82,near),l1),smoothstep(mix(.97,.88,near),mix(.985,.93,near),l2)*.9)*fade;
-      rth=max(rth,max(smoothstep(mix(.90,.60,near),1.,l1),smoothstep(mix(.93,.80,near),1.,l2))*fade);
-      rt=max(rt,smoothstep(.03*am,.012*am,r+snoise(dd*40.)*.006));
-      root=max(root,rt);
-    }else if(ty<2.5){
-      /* 病：カビ。まだらに広がり、胞子の点と白い綿毛が出る */
-      float grow=1.-exp(-tt*.45);float R=am*(.05+.15*grow);
-      float n1=snoise(p*4.5+fi*7.)*.5+.5;float area=smoothstep(0.,.03,R-r+(n1-.5)*R*1.1);
-      float cn=snoise(p*7.+fi*3.)+snoise(p*19.-fi)*.3;
-      float col=smoothstep(-.05,.08,cn)*area;
-      mold=max(mold,col);spore=max(spore,smoothstep(.45,.7,snoise(p*38.+fi))*col);
-      fuzz=max(fuzz,smoothstep(-.35,-.05,cn)*(1.-smoothstep(-.05,.08,cn))*area);
     }else{
-      /* 死：ひび割れが走り、石の表面が剥がれ落ちる */
-      float grow=1.-exp(-tt*2.2);float R=am*(.06+.19*grow);
-      vec2 dir=dd/(r+1e-4);
-      float c1=1.-abs(snoise(dir*2.6+vec2(log(r+.02)*.35,fi)));float c2=1.-abs(snoise(dd*13.+fi*2.));
-      float ck=max(smoothstep(.86,.95,c1)*smoothstep(R*1.05,R*.3,r),smoothstep(.92,.975,c2)*smoothstep(R*.85,R*.2,r)*.9);
-      crack=max(crack,ck);
-      float on=smoothstep(.0,.7,tt-.35);float zone=smoothstep(R*.85,R*.2,r)*smoothstep(-.3,.15,snoise(dd*5.+fi*11.))*on;
-      float fn=snoise(dd*20.+fi*5.)+.25*snoise(dd*60.);
-      flake=max(flake,smoothstep(.42,.5,fn)*zone);
-      fedge=max(fedge,smoothstep(.30,.42,fn)*(1.-smoothstep(.42,.5,fn))*zone);
+      /* 老・病・死：あらかじめ描いた形（根の枝・カビの群れ・ひびと剥がれ）を貼り、育つ順に現す */
+      float k=ty-1.;float ra=fract(st.w*7.13+fi*.37)*6.2832;vec2 rd=mat2(cos(ra),sin(ra),-sin(ra),cos(ra))*dd*(1.+.25*fract(st.w*3.7));vec2 lu=rd/(am*.30)*.5+.5;
+      if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){
+        vec2 tc=vec2((k+lu.x)/3.,lu.y);vec2 tx=vec2(1./(3.*MS),1./MS);
+        vec3 s0=texture2D(tMarks,tc).rgb;
+        float rate=k<.5?.5:(k<1.5?.4:2.4);float g=1.-exp(-tt*rate);
+        float vis=smoothstep(s0.b-.04,s0.b,g)*s0.g;
+        if(vis>.002){
+          float h0=(s0.r-.5)*2.;
+          float hx=(texture2D(tMarks,tc+vec2(tx.x,0.)).r-.5)*2.,hy=(texture2D(tMarks,tc+vec2(0.,tx.y)).r-.5)*2.;
+          float av=0.;for(int j=0;j<4;j++){float an=float(j)*1.5708+.7;av+=(texture2D(tMarks,tc+vec2(cos(an),sin(an))*tx*5.).r-.5)*2.;}
+          float occ=saturate((av*.25-h0)*1.6);
+          vec2 gg=vec2(hx-h0,hy-h0)*vis;
+          if(vis>cov){cov=vis;mty=k;mh=h0;}
+          grd+=gg;occl=max(occl,occ*vis*(k>1.5?.3:1.));
+          if(k<.5)root=max(root,vis);else if(k<1.5){mold=max(mold,vis);spore=max(spore,smoothstep(.6,.85,h0)*vis);fuzz=max(fuzz,(1.-smoothstep(.5,.95,s0.g))*smoothstep(.05,.3,s0.g)*smoothstep(s0.b-.04,s0.b,g));}else{crack=max(crack,smoothstep(-.6,-.9,h0)*vis);flake=max(flake,smoothstep(-.1,-.3,h0)*(1.-smoothstep(-.6,-.9,h0))*vis);}
+        }
+      }
     }}
   vec3 bc=mix(vec3(.075,.008,.01),vec3(.36,.012,.018),fresh);
   alb=mix(alb,bc,blood*.97);alb*=1.-edge*.55;
-  alb*=1.-rth*.75;alb=mix(alb,vec3(.38,.30,.20)*(.7+.5*snoise(vec2(p.x*60.,p.y*12.))),root);
-  alb=mix(alb,vec3(.42,.44,.36),fuzz*.55);alb=mix(alb,mix(vec3(.16,.22,.07),vec3(.62,.62,.45),spore),mold*.95);
-  alb=mix(alb,vec3(.34,.31,.29)*(.85+.3*snoise(p*40.)),flake*.9);alb*=1.-fedge*.8;alb*=1.-crack;
-  N=normalize(N+vec3(0.,0.,root*.0)+vec3(-(fedge)*.6,(fedge)*.6,0.));
-  float rough=mix(mix(mix(.55,.9,moss),1.,max(mold,fuzz)),.12,fresh*blood),sk=mix(mix(.9,.3,max(mold,fuzz)),3.2,fresh*blood);
+  /* 凹凸：貼った形の高さから面の向きを作る。くぼみと根元は影になる */
+  N=normalize(N+vec3(-grd*7.,0.));alb*=1.-occl*.75;
+  float bark=snoise(p*vec2(70.,16.))*.5+.5;
+  vec3 rootC=mix(vec3(.07,.05,.035),vec3(.30,.25,.19),saturate(mh*.9))*(.6+.55*bark)*(.85+.3*snoise(p*9.));
+  vec3 moldC=mix(mix(vec3(.07,.12,.04),vec3(.16,.25,.08),saturate(mh*1.4))*(.8+.4*snoise(p*30.)),vec3(.50,.56,.42),spore*.8);
+  vec3 deadC=mix(vec3(.46,.42,.39)*(.7+.45*snoise(p*60.))*(.8+.2*snoise(p*14.)),vec3(.012,.01,.01),crack);
+  alb=mix(alb,rootC,root);alb=mix(alb,vec3(.36,.40,.33)*(.7+.6*snoise(p*90.)),fuzz*.6);alb=mix(alb,moldC,mold*.96);alb=mix(alb,deadC,max(flake*.9,crack));
+  float rough=mix(mix(mix(mix(.55,.9,moss),1.,mold),.45,root),.12,fresh*blood),sk=mix(mix(mix(.9,.25,mold),1.3,root),3.2,fresh*blood);
   vec3 c=alb*vec3(.07,.05,.055)+mc*moss*(1.-blood)*vec3(.10,.16,.12)*(.6+.4*vUv.y)+lamp(N,V,fc,uL1,1.7,alb,rough,sk)+lamp(N,V,fc,uL2,8.3,alb,rough,sk);
   /* 煙：下から湧いてゆっくり流れる */
   vec2 q=p*.55+vec2(uTime*.018,uTime*.035);vec2 w=vec2(fbm3(q+3.),fbm3(q-5.));float sm=fbm3(q*1.7+w*1.8+vec2(0.,-uTime*.05));
@@ -226,14 +221,62 @@ void main(){vec2 fc=gl_FragCoord.xy;vec4 t=texture2D(tMap,vUv);vec2 nxy=t.xy*2.-
   vec2 u=vUv-.5;c*=smoothstep(1.05,.25,length(u*vec2(1.25,1.0)));
   c=c/(1.+c*.6);gl_FragColor=vec4(pow(c,vec3(1./1.15)),1.);}`;
 
+/* 跡の形を一度だけ描く（384px×3枠）。R＝高さ（128が平ら）、G＝覆い、B＝現れる順（小さいほど早い） */
+function makeMarks(){const S=384,Wd=S*3;const mk=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=S;return [c,c.getContext('2d')]};
+  const [Hc,h]=mk(),[Mc,m]=mk(),[Ac,a]=mk();h.fillStyle='rgb(128,128,128)';h.fillRect(0,0,Wd,S);m.fillStyle='#000';m.fillRect(0,0,Wd,S);a.fillStyle='#fff';a.fillRect(0,0,Wd,S);
+  let sd=91;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const g=(v)=>`rgb(${v|0},${v|0},${v|0})`;
+  const dome=(ctx,x,y,r,top,base)=>{const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,g(top));gr.addColorStop(.55,g(base+(top-base)*.75));gr.addColorStop(1,g(base));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  const dot=(ctx,x,y,r,v)=>{ctx.fillStyle=g(v);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  const rmax=S*.48;
+  /* 老：枯れた根。中心の瘤から太い根が這い出し、枝分かれして細る */
+  {const cx=S*.5,cy=S*.5;h.globalCompositeOperation='lighten';a.globalCompositeOperation='darken';
+   const br=(x,y,an,w,d)=>{let n=0;while(w>.55&&n<400){const st=Math.max(1.2,w*.45);an+=(R()-.5)*.32;x+=Math.cos(an)*st;y+=Math.sin(an)*st;d+=st;w*=.991-(R()*.004);n++;
+      const rr=Math.hypot(x-cx,y-cy);if(rr>rmax)break;
+      dome(h,x,y,w*1.15,128+Math.min(127,w*16),128);dot(m,x,y,w*1.05+.6,255);dot(a,x,y,w+1,Math.min(250,d/rmax*230));
+      if(R()<.035+.02*(w<3))br(x,y,an+(R()<.5?-1:1)*(.45+R()*.6),w*(.55+R()*.2),d)}};
+   const n=7;for(let i=0;i<n;i++)br(cx,cy,i/n*6.283+R()*.5,7+R()*5,0);
+   for(let i=0;i<6;i++){const an=R()*6.283,rr=R()*14;dome(h,cx+Math.cos(an)*rr,cy+Math.sin(an)*rr,14+R()*8,250,128);dot(m,cx+Math.cos(an)*rr,cy+Math.sin(an)*rr,18,255);dot(a,cx+Math.cos(an)*rr,cy+Math.sin(an)*rr,18,0)}
+   h.globalCompositeOperation=a.globalCompositeOperation='source-over'}
+  /* 病：カビ。中心に濃く、外ほどまばらな群れ。群れごとに盛り上がり、上に胞子の粒 */
+  {const ox=S,cx=ox+S*.5,cy=S*.5;h.globalCompositeOperation='lighten';m.globalCompositeOperation='lighten';a.globalCompositeOperation='darken';
+   for(let i=0;i<70;i++){const an=R()*6.283,rr=Math.pow(R(),1.4)*rmax*.92,x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr,r=(26-rr/rmax*16)*(.5+R()*.8);
+     const mg=m.createRadialGradient(x,y,r*.6,x,y,r*1.35);mg.addColorStop(0,'#fff');mg.addColorStop(1,'#000');m.fillStyle=mg;m.beginPath();m.arc(x,y,r*1.35,0,7);m.fill();
+     dome(h,x,y,r,170+R()*30,128);dot(a,x,y,r*1.3,Math.min(250,rr/rmax*220+R()*25));
+     for(let j=0;j<r*2.6;j++){const b=R()*6.283,q=Math.sqrt(R())*r*.95;dome(h,x+Math.cos(b)*q,y+Math.sin(b)*q,.7+R()*1.5,215+R()*35,150)}}
+   h.globalCompositeOperation=m.globalCompositeOperation=a.globalCompositeOperation='source-over'}
+  /* 死：中心から放射状のひび、輪のようにつなぐひび、ひびの間で剥がれ落ちた石の欠片 */
+  {const ox=2*S,cx=ox+S*.5,cy=S*.5;h.globalCompositeOperation='darken';a.globalCompositeOperation='darken';
+   const paths=[];
+   const a0s=[];const crack=(x,y,an,w,d,lv)=>{const pts=[[x,y]];const base=an;let n=0;while(w>.35&&n<300){const st=2.6;an=base+(an-base)*.6+(R()-.5)*.35+(R()<.07?(R()-.5)*1.1:0);x+=Math.cos(an)*st;y+=Math.sin(an)*st;d+=st;n++;w*=.994;
+      if(Math.hypot(x-cx,y-cy)>rmax)break;pts.push([x,y]);
+      dot(h,x,y,w+1.,112);dot(h,x,y,w*.7,8);dot(m,x,y,w+1.2,255);dot(a,x,y,w+2,Math.min(250,d/rmax*140));
+      if(lv<2&&R()<.025)crack(x,y,an+(R()<.5?-1:1)*(.45+R()*.4),w*.65,d,lv+1)}paths.push(pts)};
+   const n=13;for(let i=0;i<n;i++)crack(cx,cy,i/n*6.283+R()*.3,1.7+R()*.9,0,0);
+   /* 蜘蛛の巣のように、放射のひびを輪でつなぐ */
+   for(const rr of [34,70,112,150]){let an=R()*6.283;const end=an+6.283*(.5+R()*.45);let x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr;
+     while(an<end){an+=.045+R()*.03;const r2=rr*(1+(R()-.5)*.08);const nx=cx+Math.cos(an)*r2,ny=cy+Math.sin(an)*r2;for(let t=0;t<1;t+=.15){const px=x+(nx-x)*t,py=y+(ny-y)*t;const w=1.1-rr/260;dot(h,px,py,w+.9,104);dot(h,px,py,w*.6,10);dot(m,px,py,w+1.1,255);dot(a,px,py,w+2,Math.min(250,rr/rmax*150+20))}x=nx;y=ny;if(R()<.06)break}}
+   /* 剥がれ：中心近くの不規則な多角形。一段低く、少し遅れて現れる */
+   for(let i=0;i<15;i++){const an=R()*6.283,rr=18+Math.pow(R(),.8)*rmax*.55,x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr,sz=7+R()*14,k=4+(R()*3|0);
+     const poly=[];for(let j=0;j<k;j++){const b=j/k*6.283+R()*.6,q=sz*(.55+R()*.6);poly.push([x+Math.cos(b)*q,y+Math.sin(b)*q])}
+     for(const [ctx,v] of [[h,72],[m,255],[a,Math.min(250,110+rr/rmax*120+R()*20)]]){ctx.fillStyle=g(v);ctx.beginPath();poly.forEach((pt,j)=>j?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill()}
+     h.globalCompositeOperation='lighten';for(let j=0;j<sz;j++){const b=R()*6.283,q=R()*sz*.6;dot(h,x+Math.cos(b)*q,y+Math.sin(b)*q,.8+R()*1.2,96+R()*20)}h.globalCompositeOperation='darken'}
+   h.globalCompositeOperation=a.globalCompositeOperation='source-over'}
+  const out=document.createElement('canvas');out.width=Wd;out.height=S;const o=out.getContext('2d');const id=o.createImageData(Wd,S);
+  const H=h.getImageData(0,0,Wd,S).data,M=m.getImageData(0,0,Wd,S).data,A=a.getImageData(0,0,Wd,S).data;
+  for(let i=0;i<id.data.length;i+=4){id.data[i]=H[i];id.data[i+1]=M[i];id.data[i+2]=A[i];id.data[i+3]=255}
+  o.putImageData(id,0,0);return out}
 const canvas=document.getElementById('gl');
 const DPR=Math.min(devicePixelRatio||1,2)*.55;
 const renderer=new Renderer({canvas,dpr:DPR,alpha:false,antialias:false});const gl=renderer.gl;
 const geo=new Triangle(gl);
 let rt,bake,prog,mesh;
-const U={uRes:{value:[1,1]},uTime:{value:0},uL1:{value:[0,0,1]},uL2:{value:[0,0,1]},uSt:{value:new Array(40).fill(0)},uClock:{value:0},tMap:{value:null}};
+const U={uRes:{value:[1,1]},uTime:{value:0},uL1:{value:[0,0,1]},uL2:{value:[0,0,1]},uSt:{value:new Array(40).fill(0)},uClock:{value:0},tMap:{value:null},tMarks:{value:new Texture(gl,{image:makeMarks(),generateMipmaps:false,minFilter:gl.LINEAR,magFilter:gl.LINEAR,premultiplyAlpha:false})}};
+/* 跡の凹凸に dFdx を使う：WebGL2 では GLSL 3.00 に書き換え、WebGL1 では拡張を有効にする */
+const to300=(f)=>'#version 300 es\n'+f.replace(/varying/g,'in').replace(/texture2D/g,'texture').replace(/gl_FragColor/g,'fragColor').replace('precision highp float;','precision highp float;\nout vec4 fragColor;');
+let FV=VERT,FF=FRAG;if(renderer.isWebgl2){FV='#version 300 es\n'+VERT.replace('attribute vec2 position;attribute vec2 uv;varying','in vec2 position;in vec2 uv;out');FF=to300(FRAG);}else{renderer.getExtension('OES_standard_derivatives');FF='#extension GL_OES_standard_derivatives : enable\n'+FRAG;}
 bake=new Mesh(gl,{geometry:geo,program:new Program(gl,{vertex:VERT,fragment:BAKE,uniforms:{uRes:U.uRes}})});
-prog=new Program(gl,{vertex:VERT,fragment:FRAG,uniforms:U});mesh=new Mesh(gl,{geometry:geo,program:prog});
+prog=new Program(gl,{vertex:FV,fragment:FF,uniforms:U});mesh=new Mesh(gl,{geometry:geo,program:prog});
 let W=0,Hh=0;
 function resize(){W=innerWidth;Hh=innerHeight;renderer.setSize(W,Hh);const w=gl.canvas.width,h=gl.canvas.height;U.uRes.value=[w,h];
   rt=new RenderTarget(gl,{width:w,height:h});renderer.render({scene:bake,target:rt});U.tMap.value=rt.texture;
