@@ -2027,14 +2027,14 @@ C('shi','gou','dance','踊る屍肉',-1,'','自分のトラッシュと除外か
 C('shi','gou','corpse','冷たい骸',4,'','自分の手札で最も弱いカードを1枚捨て、＋3。');
 C('shi','gou','reaper','魂狩りの猟兵',4,'','相手の祭壇で支配力0〜1のカードをすべて破壊する。代償あり。');
 C('shi','gou','sever','骨食み鋏蟹',2,'','相手の手札をランダムに1枚捨てさせ、そのカードを屍兵として起こす。');
-C('shi','gou','hades','冥府の徴税人',2,'','この儀式の間、破壊された相手のカードは除外される。');
+C('shi','zoku','hades','冥府の徴税人',2,'','この儀式の間、破壊された相手のカードは除外される。');
 C('shi','zoku','scythe','絶命の鎌',6,'','効果なし。');
 C('shi','zoku','coffin','黒い棺',2,'','自分の除外にある、名前に「死」を含むカード1枚につき＋2。');
 C('shi','zoku','makeup','死化粧',4,'','相手の祭壇で弱体・衰えを受けているカードのうち、最も強い1枚を破壊する。代償あり。');
 C('shi','zoku','keeper','墓守',2,'','両者の除外2枚につき＋1。');
 C('shi','zoku','gravedig','墓穴の解除人',2,'','このカードが破壊されたら、相手の祭壇で最も強いカードも破壊する（代償なし）。');
 C('shi','zoku','executioner','駆け足の首級狩り',3,'','相手の祭壇の支配力が0未満のカードをすべて破壊し、1枚につき＋4。代償あり。');
-C('shi','zoku','princess','皮骨の将姫',0,'','両者の除外が合わせて3枚以上なら＋5、10枚以上なら＋10。');
+C('shi','gou','princess','皮骨の将姫',0,'','自分の除外1枚につき＋2。');
 C('shi','zoku','knell','弔鐘番',2,'','この儀式で破壊された両者のカード1枚につき＋3。');
 C('shi','zoku','socket','虚ろな眼窩',4,'','相手が同時に出したカードの支配力が3以下なら破壊する。代償あり。');
 C('shi','zoku','okuribi','迎え火',1,'消滅','山札から死のカードを1枚手札に加える。');
@@ -2525,7 +2525,7 @@ const FX={
   makeup:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,o))if((x.decay>0||x.tmp<0)&&(!t||eff(x)>eff(t)))t=x;if(t&&destroy(G,t,L))toll(G,m,c,L)},
   keeper:(G,m,o,c,oc,L)=>boost(c,Math.floor((G.S.p.exile.length+G.S.c.exile.length)/2),L,'墓守'),
   executioner:(G,m,o,c,oc,L)=>{let k=0;for(const x of [...altar(G,o)])if(eff(x)<0&&destroy(G,x,L))k++;if(k){boost(c,4*k,L,'処刑');toll(G,m,c,L)}},
-  princess:(G,m,o,c,oc,L)=>{const n=G.S.p.exile.length+G.S.c.exile.length;boost(c,n>=10?10:n>=3?5:0,L,'将姫')},
+  princess:(G,m,o,c,oc,L)=>boost(c,2*G.S[m].exile.length,L,'将姫'),
   knell:(G,m,o,c,oc,L)=>boost(c,3*G.R.destroyed,L,'弔鐘の響き'),
   socket:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&eff(oc)<=3&&destroy(G,oc,L))toll(G,m,c,L)},
   okuribi:(G,m,o,c,oc,L)=>search(G,m,'shi',L),
@@ -2806,7 +2806,7 @@ const ART={
   erase:['art/カード/死/奔走する葬送者/業/略式処刑人.jpg','55% 40%'],
   dancepriestess:['art/カード/死/奔走する葬送者/業/葬送の舞踏巫女.jpg','60% 40%','l'],
   crow:['art/カード/死/共通/俗/頭骨を毟る棘烏.jpg','50% 40%','l'],
-  princess:['art/カード/死/共通/俗/皮骨の将姫.jpg','50% 30%','l'],
+  princess:['art/カード/死/共通/業/皮骨の将姫.jpg','50% 30%','l'],
   warylord:['art/カード/老/共通/俗/死期に伏す領主.jpg','62% 25%'],
   young:['art/カード/生/神前の血闘者/俗/若き闘士.jpg','58% 35%','l']
 };
