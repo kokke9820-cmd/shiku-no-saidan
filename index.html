@@ -64,6 +64,62 @@ body.induo{overflow:hidden}
 .drev{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;z-index:3}.drev .top{transform:rotate(180deg)}.drev .card{width:86px}.drev .ph{width:86px;height:60px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px;background:#120c0d;font-size:12px}
 
 </style>
+<style id="deco-rust">
+/* ===== ⑪ 古錆びの部品 =====
+   対戦画面の細かい部品（上のボタン・札の枚数・小札・支配力・司祭の座・献納の印・判定の見通し・記録・天秤・悪神の腹）を、
+   赤錆・緑青・細かい腐食の浮いた古い青銅にする。見本は fx-lab/parts.html */
+html.deco.d-rust{--rs-rust:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .2  0 0 0 0 .07  2.2 0 0 0 -1.0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23r%29'/%3E%3C/svg%3E");--rs-verd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .5  0 0 0 0 .42  0 2.4 0 0 -1.35'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url%28%23v%29'/%3E%3C/svg%3E");--rs-pit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .05  0 0 0 0 .03  0 0 0 0 .02  0 0 -3 0 1.75'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url%28%23p%29'/%3E%3C/svg%3E");--rs-metal:linear-gradient(#4a3a28,#2e2318 55%,#211810);
+  --rs-bg:var(--rs-pit) 0 0/120px,var(--rs-verd) 0 0/260px,var(--rs-rust) 0 0/220px,var(--rs-metal);
+  --rs-edge:inset 0 1px 0 rgba(230,200,150,.16),inset 0 -2px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(150,115,70,.55),inset 0 0 10px rgba(0,0,0,.55),0 2px 0 #0a0605,0 4px 8px rgba(0,0,0,.5)}
+/* ボタンと小札：錆びた青銅の板。押すと沈む */
+html.deco.d-rust .gm .g-top .btn,html.deco.d-rust .gm .chip,html.deco.d-rust .gm .pile{border:none!important;border-radius:3px!important;clip-path:none!important;background:var(--rs-bg)!important;
+  color:#c8ab74!important;text-shadow:0 -1px 0 rgba(0,0,0,.95),0 1px 0 rgba(255,214,150,.08)!important;box-shadow:var(--rs-edge)!important;transition:transform .12s,filter .2s}
+html.deco.d-rust .gm .g-top .btn:hover,html.deco.d-rust .gm .chip:hover,html.deco.d-rust .gm button.pile:hover{filter:brightness(1.15)}
+html.deco.d-rust .gm .g-top .btn:active,html.deco.d-rust .gm .chip:active,html.deco.d-rust .gm button.pile:active{transform:translateY(2px)}
+html.deco.d-rust .gm .pile{padding:0 5px 0 4px!important;gap:3px!important}html.deco.d-rust .gm .pile b{color:#e0c58e;text-shadow:0 1px 0 #000}
+html.deco.d-rust .gm .pile::before{content:"";width:11px;height:11px;flex:none;background:center/contain no-repeat;opacity:.9}
+html.deco.d-rust .gm .pile:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12.5 6.5 3.5l4 1.6-3.4 9z'/%3E%3Cpath d='M8.6 4.5 12.8 3l1.4 8.6-4.6.8'/%3E%3C/svg%3E")}
+html.deco.d-rust .gm .pile:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='2.5' width='9' height='9' rx='1'/%3E%3Cpath d='M3.5 13.5h9M4.5 15h7'/%3E%3C/svg%3E")}
+html.deco.d-rust .gm .pile:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h8l-1 9H5z'/%3E%3Cpath d='M3 5h10M6.5 3h3'/%3E%3Cpath d='M7 8l2 3M9 8l-2 3'/%3E%3C/svg%3E")}
+html.deco.d-rust .gm .pile:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='5.5' stroke-dasharray='3 2.2'/%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3C/svg%3E")}
+/* 支配力：錆びた青銅の菱形の印章に、刻んだ数字 */
+html.deco.d-rust .gm .tot{display:inline-flex;align-items:center;gap:0;color:#cdb896}
+html.deco.d-rust .gm .tot>b{position:relative;display:grid;place-items:center;min-width:20px;height:36px;margin:0 6px 0 8px;color:#ead2a0;text-shadow:0 1px 0 #000,0 0 6px rgba(230,180,100,.35);z-index:0}
+html.deco.d-rust .gm .tot>b::before{content:"";position:absolute;width:25px;height:25px;left:50%;top:50%;margin:-12.5px 0 0 -12.5px;transform:rotate(45deg);border-radius:3px;z-index:-1;
+  background:var(--rs-pit) 0 0/60px,var(--rs-verd) 0 0/120px,var(--rs-rust) 0 0/100px,conic-gradient(from 30deg,#4a3820,#a8885a,#5a4222,#8c6c40,#3a2a16,#a8885a,#4a3820);
+  box-shadow:0 0 0 2px #140d08,0 0 0 3px rgba(150,115,70,.45),0 4px 10px rgba(0,0,0,.7)}
+html.deco.d-rust .gm .tot>b::after{content:"";position:absolute;width:17px;height:17px;left:50%;top:50%;margin:-8.5px 0 0 -8.5px;transform:rotate(45deg);border-radius:2px;z-index:-1;
+  background:radial-gradient(circle at 40% 35%,#2e2014,#120b07);box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 0 0 1px rgba(255,220,160,.2)}
+/* 司祭の座：石のくぼみ */
+html.deco.d-rust .gm .prn{box-shadow:inset 0 6px 12px rgba(0,0,0,.95),0 1px 0 rgba(255,220,170,.07)}
+html.deco.d-rust .gm .prn.off .pg{color:#6a5a4c;text-shadow:0 1px 0 rgba(255,220,170,.08),0 -1px 0 #000}
+/* 献納の印：錆びた座に、済んだ回は赤い石 */
+html.deco.d-rust .gm .pips i{border:none;transform:rotate(45deg);border-radius:1px;background:radial-gradient(circle at 35% 35%,#2b1d14,#0c0705);box-shadow:inset 0 1px 2px #000,0 0 0 1.5px #6e5230}
+html.deco.d-rust .gm .pips i.on{background:radial-gradient(circle at 35% 30%,#ffd3c0,#e0402a 40%,#6a0e08);box-shadow:0 0 0 1.5px #9c7a48,0 0 8px rgba(230,60,40,.6)}
+html.deco.d-rust .gm .pips i.cur{box-shadow:inset 0 1px 2px #000,0 0 0 1.5px #c9a560,0 0 10px rgba(240,200,120,.6)}
+html.deco.d-rust .gm .ctr>b{color:#d9bd86;text-shadow:0 1px 0 #000,0 0 8px rgba(200,150,80,.2)}
+/* 判定の見通し：錆の浮いた石板 */
+html.deco.d-rust .gm .olk{border:none;border-radius:3px;background:var(--rs-pit) 0 0/120px,var(--rs-rust) 0 0/220px,linear-gradient(#251a16,#150e0c);
+  box-shadow:inset 0 0 0 1px rgba(150,115,70,.5),inset 0 0 0 4px #140c0a,inset 0 0 0 5px rgba(150,115,70,.22),inset 0 0 18px rgba(0,0,0,.6),0 4px 12px rgba(0,0,0,.6)}
+html.deco.d-rust .gm .olk>b{font-family:var(--font-title);letter-spacing:.06em}
+/* 記録：罫線の入った古い羊皮紙。行の頭に小さな菱形 */
+html.deco.d-rust .gm .log{border:none;border-radius:3px;color:#d8c7ad;
+  background:repeating-linear-gradient(transparent 0 calc(1.5em - 1px),rgba(210,173,98,.07) calc(1.5em - 1px) 1.5em),var(--rs-pit) 0 0/120px,radial-gradient(120% 80% at 50% 0%,#261b14,#140d0a);
+  box-shadow:inset 0 0 0 1px rgba(150,115,70,.35),inset 0 0 30px rgba(0,0,0,.7),0 4px 12px rgba(0,0,0,.5)}
+html.deco.d-rust .gm .log>div{position:relative;padding-left:12px}
+html.deco.d-rust .gm .log>div::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;transform:rotate(45deg);background:#6d5a45}
+html.deco.d-rust .gm .log>div.p::before{background:var(--sei)}html.deco.d-rust .gm .log>div.c::before{background:var(--shi)}
+html.deco.d-rust .gm .log::-webkit-scrollbar{width:6px}html.deco.d-rust .gm .log::-webkit-scrollbar-thumb{background:#5a4128;border-radius:3px}
+/* 天秤：錆びた溝に目盛り、燠火の菱形の印 */
+html.deco.d-rust .gm .bal{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(170,130,80,.28) calc(10% - 1px) 10%),var(--rs-rust) 0 0/140px,linear-gradient(90deg,#2a0d18,#0d0808 50%,#2a1d0c);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.9),inset 0 0 0 1px rgba(140,100,60,.4),0 0 0 2px rgba(40,26,14,.9),0 0 0 3px rgba(120,90,55,.35)}
+html.deco.d-rust .gm .bal:not(.big) i{width:14px;height:14px;top:-1px;margin-left:-7px;border-radius:2px;transform:rotate(45deg);
+  background:radial-gradient(circle at 40% 40%,#fff1c2,#ffb347 30%,#d2541c 65%,#5a1608);box-shadow:0 0 10px 2px rgba(255,140,40,.6),0 0 0 1px #5a3a16}
+/* 悪神の腹：錆びた器に暗い血 */
+html.deco.d-rust .gm .belly{background:var(--rs-rust) 0 0/140px,linear-gradient(#070404,#150c0c);box-shadow:inset 0 2px 5px rgba(0,0,0,.9),inset 0 0 0 1px rgba(140,100,60,.4),0 0 0 2px rgba(40,26,14,.9),0 0 0 3px rgba(120,90,55,.35)}
+html.deco.d-rust .gm .belly i{background:linear-gradient(#a3281f,#5e0f0c 60%,#2c0505);box-shadow:0 0 10px rgba(180,30,20,.45)}
+html.deco.d-rust .gm .lb b{color:#d9bd86;text-shadow:0 1px 0 #000}
+</style>
 </head>
 <body>
 <style>
@@ -3332,10 +3388,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
+const DECO_PARTS=[['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
