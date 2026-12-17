@@ -64,6 +64,16 @@ body.induo{overflow:hidden}
 .drev{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;z-index:3}.drev .top{transform:rotate(180deg)}.drev .card{width:86px}.drev .ph{width:86px;height:60px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:8px;background:#120c0d;font-size:12px}
 
 </style>
+<style id="deco-board">
+/* ===== ⑫ 石の盤面 =====
+   対戦の背景に WebGL の石（#bgl）を敷く。祭壇の枠は透かして石を見せ、札には灯りの向きと反対へ影を落とす（JS が --sx,--sy,--lit を入れる） */
+#bgl{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:none;pointer-events:none}
+html.deco.d-board body.ingame #bgl.ok{display:block}
+html.deco.d-board body.ingame .gm .alt{border-color:transparent;background:radial-gradient(120% 140% at 50% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.4)),linear-gradient(rgba(14,9,9,.08),rgba(14,9,9,.16));
+  box-shadow:inset 0 2px 0 rgba(255,220,170,.06),inset 0 -3px 10px rgba(0,0,0,.8),inset 0 0 34px rgba(0,0,0,.45),0 0 0 1px rgba(110,80,45,.45),0 10px 24px rgba(0,0,0,.55)}
+html.deco.d-board body.ingame .gm .alt .card{filter:drop-shadow(calc(var(--sx,0)*1px) calc(var(--sy,6)*1px) 6px rgba(0,0,0,.75)) brightness(calc(.8 + var(--lit,0)*.3))}
+html.deco.d-board body.ingame .gm .sh{text-shadow:0 1px 0 #000,0 0 10px rgba(0,0,0,.9)}
+</style>
 <style id="deco-rust">
 /* ===== ⑪ 古錆びの部品 =====
    対戦画面の細かい部品（上のボタン・札の枚数・小札・支配力・司祭の座・献納の印・判定の見通し・記録・天秤・悪神の腹）を、
@@ -371,6 +381,9 @@ html.deco.d-book .pan-rules .rfi b{filter:brightness(.6)}
   .gm .hrow{padding:12px 2px 2px;gap:6px}.gm .hrow .card{--w:64px}
   .gm .card .cn{font-size:11px}.gm .pw{min-width:22px;height:22px;font-size:14px}
 }
+/* 敵に蓄えの小札が2つ並ぶと、見出しが3段に折り返して祭壇が押しつぶされていた。小札は縦に積み、そのときだけ手札の裏の絵（枚数は「手札」にある）を省く */
+.gm .sh .chips{flex-wrap:wrap;justify-content:flex-end;max-width:190px;row-gap:3px}
+.gm .sh:has(.chips .chip+.chip) .ohand{display:none}
 /* スマホの幅：真ん中の欄（儀式の印・見通し・出た札）が入りきらず、下の自分の側に重なっていたので詰める。
    儀式の名前と献納の数は上の見出しにもあるので隠し、見通しの「今のまま判定すると」も省く。はみ出す分は欄の中で切る */
 @media (max-width:600px){
@@ -3399,10 +3412,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
+const DECO_PARTS=[['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
@@ -3670,6 +3683,210 @@ function cardFx(){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce
     if(f.cls.includes('fx-steal'))burst(r,{cls:'steal',ring:1,n:10,d:60,sz:4,dur:700});
     if(f.cls.includes('fx-die'))burst(r,{cls:'die',n:16,d:90,sz:6,dur:1000,fall:60,shard:1,jit:250})});
   $app.querySelectorAll('.gm .alt .card.fx-die').forEach(el=>{const k='die:'+key+':'+(el.dataset.u||el.getAttribute('aria-label'))+':'+(el.style.animationDelay||'');if(fxSeen.has(k))return;fxSeen.add(k);const r=el.getBoundingClientRect();if(!r.width)return;setTimeout(()=>burst(r,{cls:'die',n:16,d:90,sz:6,dur:1000,fall:60,shard:1,jit:200}),350+(parseInt(el.style.animationDelay)||0))})}
+// ===== 石の盤面（対戦の背景）：燭台の灯りに照らされた苔むした石、煙、捧げた札の下に勢力ごとの跡 =====
+// 見本は fx-lab/index.html。設定の「画面の飾り」→「石の盤面」で入/切。WebGL が使えない端末では何も出さない。
+// 部品：webgl-noise（MIT License, Copyright (C) 2011 Ashima Arts / Stefan Gustavson）、BRDF の式（MIT License, Copyright (c) Jonas Wagner, normalmap.js）
+const BOARD=(()=>{
+const noise="//\n// Description : Array and textureless GLSL 2D simplex noise function.\n//      Author : Ian McEwan, Ashima Arts.\n//  Maintainer : stegu\n//     Lastmod : 20110822 (ijm)\n//     License : Copyright (C) 2011 Ashima Arts. All rights reserved.\n//               Distributed under the MIT License. See LICENSE file.\n//               https://github.com/ashima/webgl-noise\n//               https://github.com/stegu/webgl-noise\n// \n\nvec3 mod289(vec3 x) {\n  return x - floor(x * (1.0 / 289.0)) * 289.0;\n}\n\nvec2 mod289(vec2 x) {\n  return x - floor(x * (1.0 / 289.0)) * 289.0;\n}\n\nvec3 permute(vec3 x) {\n  return mod289(((x*34.0)+10.0)*x);\n}\n\nfloat snoise(vec2 v)\n  {\n  const vec4 C = vec4(0.211324865405187,  // (3.0-sqrt(3.0))/6.0\n                      0.366025403784439,  // 0.5*(sqrt(3.0)-1.0)\n                     -0.577350269189626,  // -1.0 + 2.0 * C.x\n                      0.024390243902439); // 1.0 / 41.0\n// First corner\n  vec2 i  = floor(v + dot(v, C.yy) );\n  vec2 x0 = v -   i + dot(i, C.xx);\n\n// Other corners\n  vec2 i1;\n  //i1.x = step( x0.y, x0.x ); // x0.x > x0.y ? 1.0 : 0.0\n  //i1.y = 1.0 - i1.x;\n  i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);\n  // x0 = x0 - 0.0 + 0.0 * C.xx ;\n  // x1 = x0 - i1 + 1.0 * C.xx ;\n  // x2 = x0 - 1.0 + 2.0 * C.xx ;\n  vec4 x12 = x0.xyxy + C.xxzz;\n  x12.xy -= i1;\n\n// Permutations\n  i = mod289(i); // Avoid truncation effects in permutation\n  vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))\n\t\t+ i.x + vec3(0.0, i1.x, 1.0 ));\n\n  vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);\n  m = m*m ;\n  m = m*m ;\n\n// Gradients: 41 points uniformly over a line, mapped onto a diamond.\n// The ring size 17*17 = 289 is close to a multiple of 41 (41*7 = 287)\n\n  vec3 x = 2.0 * fract(p * C.www) - 1.0;\n  vec3 h = abs(x) - 0.5;\n  vec3 ox = floor(x + 0.5);\n  vec3 a0 = x - ox;\n\n// Normalise gradients implicitly by scaling m\n// Approximation of: m *= inversesqrt( a0*a0 + h*h );\n  m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );\n\n// Compute final noise value at P\n  vec3 g;\n  g.x  = a0.x  * x0.x  + h.x  * x0.y;\n  g.yz = a0.yz * x12.xz + h.yz * x12.yw;\n  return 130.0 * dot(m, g);\n}\n";
+const brdf="#include \"common.glsl\"\n\n// Epic approximation of schlicks\n// F0 is the specular reflectance at normal incidence.\n// via: http://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf\nvec3 F_schlick( vec3 F0, float dotLH ) {\n\tfloat fresnel = exp2( ( -5.55473 * dotLH - 6.98316 ) * dotLH );\n\treturn ( 1.0 - F0 ) * fresnel + F0;\n}\n\n// normal distribution\n// alpha = roughness^2\n// via: http://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf\nfloat D_ggx(const in float dotNH, const in float alpha) {\n    float alphaSquared = alpha * alpha;\n    float denominator = dotNH*dotNH * (alphaSquared - 1.0) + 1.0;\n    return (alphaSquared) / (PI * denominator*denominator);\n}\n\n// geometric attenuation\n// http://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf\nfloat G_ggx(const in float dotNL, const in float dotNV, const in float roughness) {\n    float k = (roughness + 1.0);\n    k = k*k / 8.0;\n    float l = dotNL / ( dotNL * (1.0-k) + k);\n    float v = dotNV / ( dotNV * (1.0-k) + k);\n    return l * v;\n}\n\n// n = normal\n// l = light direction\n// v = view direction\n// F0 specular color\n// h = half angle between l and v\nvec3 brdf_ggx(vec3 n, vec3 l, vec3 v, vec3 F0, float roughness) {\n    float alpha = roughness * roughness;\n    vec3 h = normalize(l + v);\n\n    float dotNL = saturate(dot(n, l));\n    float dotNV = saturate(dot(n, v));\n    float dotNH = saturate(dot(n, h));\n    float dotLH = saturate(dot(l, h));\n\n    vec3 F = F_schlick(F0, dotLH);\n    float D = D_ggx(dotNH, alpha);\n    float G = G_ggx(dotNL, dotNV, roughness);\n\n    return F * ( G * D );\n}\n";
+const HEAD=`precision highp float;\n#define PI 3.14159265\n#define saturate(x) clamp(x,0.0,1.0)\n`+noise.replace(/^\/\/.*$/mg,'')+`
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*snoise(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}
+float fbm3(vec2 p){float a=.5,s=0.;for(int i=0;i<3;i++){s+=a*snoise(p);p=p*2.07+vec2(5.3,1.7);a*=.5;}return s;}`;
+/* 1回だけ焼く：石の凹凸（法線）と色むら */
+const BAKE=HEAD+`uniform vec2 uRes;varying vec2 vUv;
+float H(vec2 p){float n=fbm(p*1.1)*.55+fbm(p*6.)*.08;
+  vec2 wp=p+vec2(fbm(p*.7),fbm(p*.7+5.))*.6;float c=1.-abs(snoise(wp*.8+3.1));c=pow(c,60.);float c2=1.-abs(snoise(wp*2.1-7.));c2=pow(c2,80.)*smoothstep(-.2,.4,snoise(p*.5));
+  vec2 g=abs(fract(p*vec2(.45,.62)+vec2(0.,floor(p.x*.45)*.5))-.5);float slab=smoothstep(.488,.5,max(g.x,g.y));
+  return n*.8-c*.3-c2*.15-slab*.3;}
+void main(){vec2 p=gl_FragCoord.xy/uRes.y*3.2;float e=2./uRes.y*3.2;
+  float hl=H(p-vec2(e,0.)),hr=H(p+vec2(e,0.)),hd=H(p-vec2(0.,e)),hu=H(p+vec2(0.,e));
+  vec3 n=normalize(vec3((hl-hr)/(2.*e)*.22,(hd-hu)/(2.*e)*.22,1.));
+  float hc=(hl+hr+hd+hu)*.25;
+  /* 苔：割れ目や継ぎ目の低いところと、下の方に溜まる */
+  float moss=smoothstep(.08,-.22,hc)*smoothstep(-.6,.1,fbm(p*.8+21.));
+  moss=max(moss,smoothstep(.0,.5,fbm(p*1.4-4.))*.9*smoothstep(.3,-.05,hc));
+  moss*=.55+.45*smoothstep(.95,.15,vUv.y);
+  /* 汚れ：縦に垂れた筋、まだらの染み、上の方の煤 */
+  float grime=smoothstep(-.15,.45,fbm(vec2(p.x*3.2,p.y*.28)+9.))*.7+smoothstep(.0,.6,fbm(p*3.7+2.))*.4+smoothstep(.55,1.,vUv.y)*.35;
+  float alb=(.5+.5*fbm(p*2.3+11.))*(1.-clamp(grime,0.,.8));
+  gl_FragColor=vec4(n.xy*.5+.5,saturate(moss*1.15),alb);}`;
+const FRAG=HEAD+"\n"+brdf.replace(/#include[^\n]*/,'')+`
+uniform sampler2D tMap;uniform vec2 uRes;uniform float uTime;uniform vec3 uL1;uniform vec3 uL2;uniform vec4 uSt[10];uniform float uClock;uniform sampler2D tMarks;
+#define MS 384.
+varying vec2 vUv;
+vec3 lamp(vec3 N,vec3 V,vec2 fc,vec3 L,float seed,vec3 alb,float rough,float sk){
+  vec3 d=vec3(L.xy-fc,uRes.y*.32);float dist=length(d);vec3 l=d/dist;
+  float fl=.86+.14*snoise(vec2(uTime*5.3,seed))+.05*snoise(vec2(uTime*17.,seed+4.));
+  float r=dist/(uRes.y*.5);float att=L.z*fl*(exp(-r*r*2.2)*1.0+.06/(1.+r*r*4.));
+  vec3 col=vec3(1.,.58,.28);
+  float nl=saturate(dot(N,l));
+  vec3 spec=brdf_ggx(N,l,V,vec3(.04),rough);
+  return (alb*nl+spec*nl*sk)*col*att*5.5;}
+void main(){vec2 fc=gl_FragCoord.xy;vec4 t=texture2D(tMap,vUv);vec2 nxy=t.xy*2.-1.;vec3 N=vec3(nxy,sqrt(max(0.,1.-dot(nxy,nxy))));vec3 V=vec3(0.,0.,1.);
+  vec2 p=fc/uRes.y*3.2;
+  vec3 alb=mix(vec3(.055,.042,.04),vec3(.19,.155,.14),t.a);
+  /* 苔：くすんだ緑。毛羽立って凹凸がやわらぐ */
+  float moss=t.b;vec3 mc=mix(vec3(.08,.14,.03),vec3(.22,.30,.07),snoise(p*9.)*.5+.5)*(.75+.5*snoise(p*23.));alb=mix(alb,mc,moss);
+  N=normalize(mix(N,vec3(0.,0.,1.),moss*.45));
+  /* 捧げた跡：勢力ごとに違う。生＝血、老＝枯れた根、病＝カビ、死＝ひび割れと剥離。重なって溜まる */
+  float fuzz=0.,blood=0.,fresh=0.,edge=0.,root=0.,mold=0.,spore=0.,crack=0.,flake=0.,cov=0.,mty=-1.,mh=0.,occl=0.;vec2 grd=vec2(0.);float en=snoise(p*7.)*.012;
+  for(int i=0;i<10;i++){vec4 st=uSt[i];if(st.z<=0.)continue;float tt=uClock-st.w;if(tt<0.)continue;
+    float ty=floor(st.z/10.);float am=st.z-ty*10.;float fi=float(i);
+    vec2 dd=(fc-st.xy)/uRes.y;float r=length(dd);
+    if(ty<.5){
+      /* 生：血。広がって下へ垂れ、乾くと黒ずむ */
+      float grow=1.-exp(-tt*1.3);float rad=am*(.06+.14*grow);
+      vec2 dv=dd;if(dv.y<0.)dv.y*=.42+.3*(snoise(vec2(dv.x*38.,fi*3.1))*.5+.5);
+      float sd=rad-length(dv)+snoise(p*2.2+fi*7.)*.04+en;float bb=smoothstep(0.,.005,sd);
+      float dr=smoothstep(.72,.8,snoise(p*24.+fi*13.))*smoothstep(rad*1.9,rad*1.1,length(dv))*step(sd,0.);
+      bb=max(bb,dr*grow);float rim=smoothstep(.0,.004,sd)*smoothstep(.016,.004,sd);
+      float k=.6+.4*exp(-tt*.2);blood=max(blood,bb*k);fresh=max(fresh,bb*exp(-tt*.35));edge=max(edge,rim*k);
+    }else{
+      /* 老・病・死：あらかじめ描いた形（根の枝・カビの群れ・ひびと剥がれ）を貼り、育つ順に現す */
+      float k=ty-1.;float ra=fract(st.w*7.13+fi*.37)*6.2832;vec2 rd=mat2(cos(ra),sin(ra),-sin(ra),cos(ra))*dd*(1.+.25*fract(st.w*3.7));vec2 lu=rd/(am*.30)*.5+.5;
+      if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){
+        vec2 tc=vec2((k+lu.x)/3.,lu.y);vec2 tx=vec2(1./(3.*MS),1./MS);
+        vec3 s0=texture2D(tMarks,tc).rgb;
+        float rate=k<.5?.5:(k<1.5?.4:2.4);float g=1.-exp(-tt*rate);
+        float vis=smoothstep(s0.b-.04,s0.b,g)*s0.g;
+        if(vis>.002){
+          float h0=(s0.r-.5)*2.;
+          float hx=(texture2D(tMarks,tc+vec2(tx.x,0.)).r-.5)*2.,hy=(texture2D(tMarks,tc+vec2(0.,tx.y)).r-.5)*2.;
+          float av=0.;for(int j=0;j<4;j++){float an=float(j)*1.5708+.7;av+=(texture2D(tMarks,tc+vec2(cos(an),sin(an))*tx*5.).r-.5)*2.;}
+          float occ=saturate((av*.25-h0)*1.6);
+          vec2 gg=vec2(hx-h0,hy-h0)*vis;
+          if(vis>cov){cov=vis;mty=k;mh=h0;}
+          grd+=gg;occl=max(occl,occ*vis*(k>1.5?.3:1.));
+          if(k<.5)root=max(root,vis);else if(k<1.5){mold=max(mold,vis);spore=max(spore,smoothstep(.6,.85,h0)*vis);fuzz=max(fuzz,(1.-smoothstep(.5,.95,s0.g))*smoothstep(.05,.3,s0.g)*smoothstep(s0.b-.04,s0.b,g));}else{crack=max(crack,smoothstep(-.6,-.9,h0)*vis);flake=max(flake,smoothstep(-.1,-.3,h0)*(1.-smoothstep(-.6,-.9,h0))*vis);}
+        }
+      }
+    }}
+  vec3 bc=mix(vec3(.075,.008,.01),vec3(.36,.012,.018),fresh);
+  alb=mix(alb,bc,blood*.97);alb*=1.-edge*.55;
+  /* 凹凸：貼った形の高さから面の向きを作る。くぼみと根元は影になる */
+  N=normalize(N+vec3(-grd*7.,0.));alb*=1.-occl*.75;
+  float bark=snoise(p*vec2(70.,16.))*.5+.5;
+  vec3 rootC=mix(vec3(.07,.05,.035),vec3(.30,.25,.19),saturate(mh*.9))*(.6+.55*bark)*(.85+.3*snoise(p*9.));
+  vec3 moldC=mix(mix(vec3(.07,.12,.04),vec3(.16,.25,.08),saturate(mh*1.4))*(.8+.4*snoise(p*30.)),vec3(.50,.56,.42),spore*.8);
+  vec3 deadC=mix(vec3(.46,.42,.39)*(.7+.45*snoise(p*60.))*(.8+.2*snoise(p*14.)),vec3(.012,.01,.01),crack);
+  alb=mix(alb,rootC,root);alb=mix(alb,vec3(.36,.40,.33)*(.7+.6*snoise(p*90.)),fuzz*.6);alb=mix(alb,moldC,mold*.96);alb=mix(alb,deadC,max(flake*.9,crack));
+  float rough=mix(mix(mix(mix(.55,.9,moss),1.,mold),.45,root),.12,fresh*blood),sk=mix(mix(mix(.9,.25,mold),1.3,root),3.2,fresh*blood);
+  vec3 c=alb*vec3(.07,.05,.055)+mc*moss*(1.-blood)*vec3(.10,.16,.12)*(.6+.4*vUv.y)+lamp(N,V,fc,uL1,1.7,alb,rough,sk)+lamp(N,V,fc,uL2,8.3,alb,rough,sk);
+  /* 煙：下から湧いてゆっくり流れる */
+  vec2 q=p*.55+vec2(uTime*.018,uTime*.035);vec2 w=vec2(fbm3(q+3.),fbm3(q-5.));float sm=fbm3(q*1.7+w*1.8+vec2(0.,-uTime*.05));
+  float rise=smoothstep(.95,.0,vUv.y)*.8+.2;float smoke=saturate(sm*.9+.25)*rise;
+  float lit=length(c)*2.;c=mix(c,vec3(.16,.10,.10)*(.4+lit),smoke*.35);
+  c+=vec3(.45,.03,.02)*fresh*.10*(.7+.3*snoise(vec2(uTime*3.,2.)));
+  /* 周辺の闇 */
+  vec2 u=vUv-.5;c*=smoothstep(1.05,.25,length(u*vec2(1.25,1.0)));
+  c=c/(1.+c*.6);gl_FragColor=vec4(pow(c,vec3(1./1.15)),1.);}`;
+
+/* 跡の形を一度だけ描く（384px×3枠）。R＝高さ（128が平ら）、G＝覆い、B＝現れる順（小さいほど早い） */
+function makeMarks(){const S=384,Wd=S*3;const mk=()=>{const c=document.createElement('canvas');c.width=Wd;c.height=S;return [c,c.getContext('2d')]};
+  const [Hc,h]=mk(),[Mc,m]=mk(),[Ac,a]=mk();h.fillStyle='rgb(128,128,128)';h.fillRect(0,0,Wd,S);m.fillStyle='#000';m.fillRect(0,0,Wd,S);a.fillStyle='#fff';a.fillRect(0,0,Wd,S);
+  let sd=91;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const g=(v)=>`rgb(${v|0},${v|0},${v|0})`;
+  const dome=(ctx,x,y,r,top,base)=>{const gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,g(top));gr.addColorStop(.55,g(base+(top-base)*.75));gr.addColorStop(1,g(base));ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  const dot=(ctx,x,y,r,v)=>{ctx.fillStyle=g(v);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  const rmax=S*.48;
+  /* 老：枯れた根。中心の瘤から太い根が這い出し、枝分かれして細る */
+  {const cx=S*.5,cy=S*.5;h.globalCompositeOperation='lighten';a.globalCompositeOperation='darken';
+   const br=(x,y,an,w,d)=>{let n=0;while(w>.55&&n<400){const st=Math.max(1.2,w*.45);an+=(R()-.5)*.32;x+=Math.cos(an)*st;y+=Math.sin(an)*st;d+=st;w*=.991-(R()*.004);n++;
+      const rr=Math.hypot(x-cx,y-cy);if(rr>rmax)break;
+      dome(h,x,y,w*1.15,128+Math.min(127,w*16),128);dot(m,x,y,w*1.05+.6,255);dot(a,x,y,w+1,Math.min(250,d/rmax*230));
+      if(R()<.035+.02*(w<3))br(x,y,an+(R()<.5?-1:1)*(.45+R()*.6),w*(.55+R()*.2),d)}};
+   const n=7;for(let i=0;i<n;i++)br(cx,cy,i/n*6.283+R()*.5,7+R()*5,0);
+   for(let i=0;i<6;i++){const an=R()*6.283,rr=R()*14;dome(h,cx+Math.cos(an)*rr,cy+Math.sin(an)*rr,14+R()*8,250,128);dot(m,cx+Math.cos(an)*rr,cy+Math.sin(an)*rr,18,255);dot(a,cx+Math.cos(an)*rr,cy+Math.sin(an)*rr,18,0)}
+   h.globalCompositeOperation=a.globalCompositeOperation='source-over'}
+  /* 病：カビ。中心に濃く、外ほどまばらな群れ。群れごとに盛り上がり、上に胞子の粒 */
+  {const ox=S,cx=ox+S*.5,cy=S*.5;h.globalCompositeOperation='lighten';m.globalCompositeOperation='lighten';a.globalCompositeOperation='darken';
+   for(let i=0;i<70;i++){const an=R()*6.283,rr=Math.pow(R(),1.4)*rmax*.92,x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr,r=(26-rr/rmax*16)*(.5+R()*.8);
+     const mg=m.createRadialGradient(x,y,r*.6,x,y,r*1.35);mg.addColorStop(0,'#fff');mg.addColorStop(1,'#000');m.fillStyle=mg;m.beginPath();m.arc(x,y,r*1.35,0,7);m.fill();
+     dome(h,x,y,r,170+R()*30,128);dot(a,x,y,r*1.3,Math.min(250,rr/rmax*220+R()*25));
+     for(let j=0;j<r*2.6;j++){const b=R()*6.283,q=Math.sqrt(R())*r*.95;dome(h,x+Math.cos(b)*q,y+Math.sin(b)*q,.7+R()*1.5,215+R()*35,150)}}
+   h.globalCompositeOperation=m.globalCompositeOperation=a.globalCompositeOperation='source-over'}
+  /* 死：中心から放射状のひび、輪のようにつなぐひび、ひびの間で剥がれ落ちた石の欠片 */
+  {const ox=2*S,cx=ox+S*.5,cy=S*.5;h.globalCompositeOperation='darken';a.globalCompositeOperation='darken';
+   const paths=[];
+   const a0s=[];const crack=(x,y,an,w,d,lv)=>{const pts=[[x,y]];const base=an;let n=0;while(w>.35&&n<300){const st=2.6;an=base+(an-base)*.6+(R()-.5)*.35+(R()<.07?(R()-.5)*1.1:0);x+=Math.cos(an)*st;y+=Math.sin(an)*st;d+=st;n++;w*=.994;
+      if(Math.hypot(x-cx,y-cy)>rmax)break;pts.push([x,y]);
+      dot(h,x,y,w+1.,112);dot(h,x,y,w*.7,8);dot(m,x,y,w+1.2,255);dot(a,x,y,w+2,Math.min(250,d/rmax*140));
+      if(lv<2&&R()<.025)crack(x,y,an+(R()<.5?-1:1)*(.45+R()*.4),w*.65,d,lv+1)}paths.push(pts)};
+   const n=13;for(let i=0;i<n;i++)crack(cx,cy,i/n*6.283+R()*.3,1.7+R()*.9,0,0);
+   /* 蜘蛛の巣のように、放射のひびを輪でつなぐ */
+   for(const rr of [34,70,112,150]){let an=R()*6.283;const end=an+6.283*(.5+R()*.45);let x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr;
+     while(an<end){an+=.045+R()*.03;const r2=rr*(1+(R()-.5)*.08);const nx=cx+Math.cos(an)*r2,ny=cy+Math.sin(an)*r2;for(let t=0;t<1;t+=.15){const px=x+(nx-x)*t,py=y+(ny-y)*t;const w=1.1-rr/260;dot(h,px,py,w+.9,104);dot(h,px,py,w*.6,10);dot(m,px,py,w+1.1,255);dot(a,px,py,w+2,Math.min(250,rr/rmax*150+20))}x=nx;y=ny;if(R()<.06)break}}
+   /* 剥がれ：中心近くの不規則な多角形。一段低く、少し遅れて現れる */
+   for(let i=0;i<15;i++){const an=R()*6.283,rr=18+Math.pow(R(),.8)*rmax*.55,x=cx+Math.cos(an)*rr,y=cy+Math.sin(an)*rr,sz=7+R()*14,k=4+(R()*3|0);
+     const poly=[];for(let j=0;j<k;j++){const b=j/k*6.283+R()*.6,q=sz*(.55+R()*.6);poly.push([x+Math.cos(b)*q,y+Math.sin(b)*q])}
+     for(const [ctx,v] of [[h,72],[m,255],[a,Math.min(250,110+rr/rmax*120+R()*20)]]){ctx.fillStyle=g(v);ctx.beginPath();poly.forEach((pt,j)=>j?ctx.lineTo(...pt):ctx.moveTo(...pt));ctx.closePath();ctx.fill()}
+     h.globalCompositeOperation='lighten';for(let j=0;j<sz;j++){const b=R()*6.283,q=R()*sz*.6;dot(h,x+Math.cos(b)*q,y+Math.sin(b)*q,.8+R()*1.2,96+R()*20)}h.globalCompositeOperation='darken'}
+   h.globalCompositeOperation=a.globalCompositeOperation='source-over'}
+  const out=document.createElement('canvas');out.width=Wd;out.height=S;const o=out.getContext('2d');const id=o.createImageData(Wd,S);
+  const H=h.getImageData(0,0,Wd,S).data,M=m.getImageData(0,0,Wd,S).data,A=a.getImageData(0,0,Wd,S).data;
+  for(let i=0;i<id.data.length;i+=4){id.data[i]=H[i];id.data[i+1]=M[i];id.data[i+2]=A[i];id.data[i+3]=255}
+  o.putImageData(id,0,0);return out}
+/* GL の下ごしらえ（ogl を使わず、素の WebGL で描く） */
+const VERT=`attribute vec2 position;varying vec2 vUv;void main(){vUv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`;
+let cv=null,gl=null,ok=null,PB=null,PM=null,UB={},UM={},tMap=null,fb=null,tMk=null,DPR=1,W=0,Hh=0,raf=0,last=0,busy=0,RM=false;
+const LT={p:{x:0,y:0,tx:0,ty:0,i:1},c:{x:0,y:0,tx:0,ty:0,i:.9}};let STS=[],seen=new Set(),gref=null,rnd=-1,linit=false;
+function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function mkProg(fs,names){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VERT));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'position');gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));const u={};names.forEach(n=>u[n]=gl.getUniformLocation(p,n));return [p,u]}
+function texOpt(){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)}
+function init(){if(ok!==null)return ok;try{
+  try{RM=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  cv=document.createElement('canvas');cv.id='bgl';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+  gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error('no webgl');
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  [PB,UB]=mkProg(BAKE,['uRes']);[PM,UM]=mkProg(FRAG,['tMap','tMarks','uRes','uTime','uL1','uL2','uSt','uClock']);
+  tMk=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tMk);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,makeMarks());texOpt();
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ok=false;cv.classList.remove('ok')});
+  addEventListener('resize',()=>{if(ok){linit=false;resize()}});addEventListener('scroll',()=>kick(),{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
+  ok=true}catch(e){console.warn('BOARD',e);ok=false;if(cv)cv.remove()}return ok}
+function resize(){DPR=Math.min(devicePixelRatio||1,2)*.55;W=innerWidth;Hh=innerHeight;const w=Math.max(1,Math.round(W*DPR)),h=Math.max(1,Math.round(Hh*DPR));cv.width=w;cv.height=h;
+  if(tMap)gl.deleteTexture(tMap);if(fb)gl.deleteFramebuffer(fb);
+  tMap=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tMap);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);texOpt();
+  fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tMap,0);
+  gl.viewport(0,0,w,h);gl.useProgram(PB);gl.uniform2f(UB.uRes,w,h);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);kick()}
+/* 光と跡は、ページの座標（スクロールを足した値）で持つ */
+function rest(){if(linit)return;const a=document.querySelector('.gm .g-me .alt'),b=document.querySelector('.gm .g-opp .alt');if(!a||!b)return;const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  LT.p.tx=ra.left+ra.width*.18+scrollX;LT.p.ty=ra.top+ra.height*.15+scrollY;LT.c.tx=rb.left+rb.width*.82+scrollX;LT.c.ty=rb.top+rb.height*.15+scrollY;
+  for(const k of ['p','c']){LT[k].x=LT[k].tx;LT[k].y=LT[k].ty}linit=true}
+function shadows(){document.querySelectorAll('.gm .alt .card').forEach(el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2+scrollX,cy=r.top+r.height/2+scrollY;let sx=0,sy=0,lit=0;
+  for(const k of ['p','c']){const dx=cx-LT[k].x,dy=cy-LT[k].y,d=Math.hypot(dx,dy)+1,w=LT[k].i/(1+d/300);sx+=dx/d*w*10;sy+=dy/d*w*10;lit+=LT[k].i*Math.exp(-(d*d)/(260*260))}
+  el.style.setProperty('--sx',sx.toFixed(1));el.style.setProperty('--sy',(sy+3).toFixed(1));el.style.setProperty('--lit',Math.min(1,lit).toFixed(2))})}
+function kick(){busy=performance.now()+2600;if(!raf&&ok&&active())raf=requestAnimationFrame(frame)}
+const active=()=>!!(OPT.deco&&OPT.dboard&&document.body.classList.contains('ingame'));
+function frame(t){raf=0;if(!ok||document.hidden||!active())return;
+  const k=1-Math.pow(.0016,Math.min(.05,(t-last)/1000||.016));last=t;let moving=false;
+  for(const s of ['p','c']){const o=LT[s];o.x+=(o.tx-o.x)*k*.9;o.y+=(o.ty-o.y)*k*.9;if(Math.abs(o.tx-o.x)+Math.abs(o.ty-o.y)>.5)moving=true}
+  const G2=(x,y)=>[(x-scrollX)*DPR,(Hh-(y-scrollY))*DPR];
+  gl.viewport(0,0,cv.width,cv.height);gl.useProgram(PM);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tMap);gl.uniform1i(UM.tMap,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tMk);gl.uniform1i(UM.tMarks,1);
+  gl.uniform2f(UM.uRes,cv.width,cv.height);gl.uniform3f(UM.uL1,...G2(LT.p.x,LT.p.y),LT.p.i);gl.uniform3f(UM.uL2,...G2(LT.c.x,LT.c.y),LT.c.i);
+  const A=new Float32Array(40);STS.forEach((o,i)=>{const g=G2(o.x,o.y);A[i*4]=g[0];A[i*4+1]=g[1];A[i*4+2]=o.a;A[i*4+3]=o.t0});gl.uniform4fv(UM.uSt,A);
+  gl.uniform1f(UM.uClock,t/1000);gl.uniform1f(UM.uTime,RM?0:t/1000);gl.drawArrays(gl.TRIANGLES,0,3);
+  if(moving)shadows();
+  /* 動きがあるあいだは毎フレーム、静かなときは約20fps（炎のちらつきと煙のため）。動きを減らす設定では、静かなら止める */
+  if(RM&&!moving)return;
+  if(t<busy||moving)raf=requestAnimationFrame(frame);else setTimeout(()=>{if(!raf&&active())raf=requestAnimationFrame(frame)},50)}
+const FT={sei:0,rou:1,byo:2,shi:3};
+/* render() の最後に呼ぶ。新しく祭壇に置かれた札の下に跡を残し、灯りをその札へ寄せる */
+function tick(){if(!active()){if(cv)cv.classList.remove('ok');return}if(!init())return;
+  const first=!cv.classList.contains('ok');cv.classList.add('ok');if(first||!tMap){linit=false;resize()}
+  if(G!==gref||G.round!==rnd){if(G!==gref)linit=false;gref=G;rnd=G.round;STS=[];seen=new Set();var resume=true}
+  rest();const now=performance.now()/1000;
+  document.querySelectorAll('.gm .alt .card').forEach(el=>{const u=el.dataset.u;if(!u||seen.has(u))return;seen.add(u);if(el.classList.contains('back'))return;
+    const fm=/\bf-(sei|rou|byo|shi)\b/.exec(el.className);if(!fm)return;const r=el.getBoundingClientRect();if(!r.width)return;
+    const s=el.closest('.g-me')?'p':'c',gr=el.classList.contains('kin')?1.5:el.classList.contains('gou')?1.15:.85;
+    const x=r.left+r.width/2+(Math.random()-.5)*30+scrollX,y=r.top+r.height*.85+scrollY;
+    STS.push({x,y,a:FT[fm[1]]*10+gr*(s==='p'?1:.85),t0:resume?now-60:now});if(STS.length>10)STS.shift();
+    if(!resume){LT[s].tx=r.left+r.width/2+scrollX;LT[s].ty=r.top+r.height/2-30+scrollY}});
+  shadows();kick()}
+return {tick}})();
+
 function render(){
   applyDeco();
   const hr=$app.querySelector('.hrow'),sl=hr?hr.scrollLeft:0,lg=$app.querySelector('.log'),ls=lg?lg.scrollTop:0;
@@ -3682,6 +3899,7 @@ function render(){
   if(UI.rev)UI.rev.fresh=false;
   try{autosave()}catch(e){}
   try{cardFx()}catch(e){}
+  try{BOARD.tick()}catch(e){console.warn('BOARD',e)}
   try{sceneFx()}catch(e){}
   try{SFX.tick(UI,G,$app)}catch(e){}
   try{tutDraw()}catch(e){console.warn('tut',e)}
