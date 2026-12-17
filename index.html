@@ -92,14 +92,18 @@ html.deco.d-rust .gm .pile:nth-child(1)::before{background-image:url("data:image
 html.deco.d-rust .gm .pile:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='2.5' width='9' height='9' rx='1'/%3E%3Cpath d='M3.5 13.5h9M4.5 15h7'/%3E%3C/svg%3E")}
 html.deco.d-rust .gm .pile:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h8l-1 9H5z'/%3E%3Cpath d='M3 5h10M6.5 3h3'/%3E%3Cpath d='M7 8l2 3M9 8l-2 3'/%3E%3C/svg%3E")}
 html.deco.d-rust .gm .pile:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='5.5' stroke-dasharray='3 2.2'/%3E%3Ccircle cx='8' cy='8' r='1.4'/%3E%3C/svg%3E")}
-/* 支配力：錆びた青銅の菱形の印章に、刻んだ数字 */
 html.deco.d-rust .gm .tot{display:inline-flex;align-items:center;gap:0;color:#cdb896}
-html.deco.d-rust .gm .tot>b{position:relative;display:grid;place-items:center;min-width:20px;height:36px;margin:0 6px 0 8px;color:#ead2a0;text-shadow:0 1px 0 #000,0 0 6px rgba(230,180,100,.35);z-index:0}
-html.deco.d-rust .gm .tot>b::before{content:"";position:absolute;width:25px;height:25px;left:50%;top:50%;margin:-12.5px 0 0 -12.5px;transform:rotate(45deg);border-radius:3px;z-index:-1;
-  background:var(--rs-pit) 0 0/60px,var(--rs-verd) 0 0/120px,var(--rs-rust) 0 0/100px,conic-gradient(from 30deg,#4a3820,#a8885a,#5a4222,#8c6c40,#3a2a16,#a8885a,#4a3820);
-  box-shadow:0 0 0 2px #140d08,0 0 0 3px rgba(150,115,70,.45),0 4px 10px rgba(0,0,0,.7)}
-html.deco.d-rust .gm .tot>b::after{content:"";position:absolute;width:17px;height:17px;left:50%;top:50%;margin:-8.5px 0 0 -8.5px;transform:rotate(45deg);border-radius:2px;z-index:-1;
-  background:radial-gradient(circle at 40% 35%,#2e2014,#120b07);box-shadow:inset 0 2px 4px rgba(0,0,0,.9),0 0 0 1px rgba(255,220,160,.2)}
+/* 支配力の印：盤面と同じ、苔むした黒い石の菱形。左上から燭台の灯りが当たり、彫りくぼめた中に骨色の数を刻む。縁には擦れた青銅の象嵌 */
+html.deco.d-rust .gm .tot>b{position:relative;display:grid;place-items:center;min-width:26px;height:46px;margin:0 12px 0 14px;font-size:16px;letter-spacing:-.02em;color:#f2d9a4;text-shadow:0 1px 0 #000,0 0 7px rgba(255,160,70,.6);z-index:0}
+/* 外の枠：四つの面を削いだ石。左上の面がいちばん明るく、右下がいちばん暗い（灯りは左上から） */
+html.deco.d-rust .gm .tot>b::before{content:"";position:absolute;width:34px;height:34px;left:50%;top:50%;margin:-17px 0 0 -17px;transform:rotate(45deg);border-radius:2px;z-index:-1;
+  background:var(--rs-pit) 0 0/50px,radial-gradient(circle at 12% 50%,rgba(255,165,85,.28),transparent 55%),radial-gradient(circle at 90% 90%,rgba(70,92,34,.55),transparent 40%),
+   conic-gradient(#5b4b3d 0 45deg,#17110e 45deg 135deg,#2b221c 135deg 225deg,#6c5843 225deg 315deg,#5b4b3d 315deg);
+  box-shadow:0 0 0 1px #050302,0 3px 7px rgba(0,0,0,.85),0 0 14px rgba(255,140,60,.16)}
+/* 内のくぼみ：彫り下げた黒い石に、擦れた青銅の象嵌の細線 */
+html.deco.d-rust .gm .tot>b::after{content:"";position:absolute;width:24px;height:24px;left:50%;top:50%;margin:-12px 0 0 -12px;transform:rotate(45deg);border-radius:1px;z-index:-1;
+  background:var(--rs-pit) 0 0/40px,radial-gradient(circle at 40% 40%,#211813,#070504 80%);
+  box-shadow:inset 2px 0 3px rgba(0,0,0,.95),inset 0 2px 3px rgba(0,0,0,.9),inset -1px 0 0 rgba(255,190,130,.16),inset 0 -1px 0 rgba(255,190,130,.12),0 0 0 1px rgba(176,136,80,.55),0 0 0 2px rgba(0,0,0,.55)}
 /* 司祭の座：石のくぼみ */
 html.deco.d-rust .gm .prn{box-shadow:inset 0 6px 12px rgba(0,0,0,.95),0 1px 0 rgba(255,220,170,.07)}
 html.deco.d-rust .gm .prn.off .pg{color:#6a5a4c;text-shadow:0 1px 0 rgba(255,220,170,.08),0 -1px 0 #000}
