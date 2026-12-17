@@ -1403,6 +1403,45 @@ html.deco.d-fac .prn .pg{text-shadow:0 1px 0 #000}
 /* 勢力を選ぶ板（司祭など）：選んだときのにじむ光を、細い線に */
 html.deco.d-fac .fac.on{box-shadow:0 0 0 1px var(--fc),inset 0 0 0 1px var(--fc),inset 0 2px 6px #000a}
 </style>
+<style id="deco-card">
+/* ===== ⑬ 札の面 =====
+   札の縁を、赤錆と緑青の浮いた古い青銅の額にする（内側に金の細線と勢力の色）。名前の上に金の細い罫。
+   支配力の数は青銅の硬貨（強められると緑青、弱められると血の色）。格の印は 俗＝鉄・業＝青銅・禁＝黒漆に血の縁。効果の札と状態の札も錆びた金具にする */
+html.deco.d-card{--cd-rust:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='4' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .2  0 0 0 0 .07  2.2 0 0 0 -1.0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url%28%23r%29'/%3E%3C/svg%3E");--cd-verd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .3  0 0 0 0 .5  0 0 0 0 .42  0 2.4 0 0 -1.35'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url%28%23v%29'/%3E%3C/svg%3E");--cd-pit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 .05  0 0 0 0 .03  0 0 0 0 .02  0 0 -3 0 1.75'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url%28%23p%29'/%3E%3C/svg%3E")}
+html.deco.d-card .card.card:not(.back):not(.deity){border:max(2px,calc(var(--w)*.03)) solid transparent!important;border-radius:4px;
+  background:linear-gradient(#15100d,#15100d) padding-box,var(--cd-pit) 0 0/90px border-box,var(--cd-verd) 0 0/160px border-box,var(--cd-rust) 0 0/120px border-box,
+   linear-gradient(145deg,#9c7c4a,#4a3418 35%,#b0905e 55%,#3a2812 80%,#7a5a30) border-box;
+  box-shadow:0 0 0 1px #060303,0 2px 0 #060303,0 6px 14px rgba(0,0,0,.7)}
+html.deco.d-card .card.full:not(.back):not(.deity){background:linear-gradient(#000,#000) padding-box,var(--cd-pit) 0 0/90px border-box,var(--cd-verd) 0 0/160px border-box,var(--cd-rust) 0 0/120px border-box,
+   linear-gradient(145deg,#9c7c4a,#4a3418 35%,#b0905e 55%,#3a2812 80%,#7a5a30) border-box}
+html.deco.d-card .card.sel:not(.back):not(.deity){box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(230,180,90,.45),0 12px 26px #000c}
+html.deco.d-card .card.kin:not(.back):not(.deity){box-shadow:0 0 0 1px #060303,0 0 0 2px rgba(150,30,20,.7),0 0 12px rgba(180,30,20,.35),0 6px 14px rgba(0,0,0,.7)}
+html.deco.d-card .card.kin.sel:not(.back):not(.deity){box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(200,50,30,.5),0 12px 26px #000c}
+/* 内側：黒い線・金の細線・勢力の色・縁の影 */
+html.deco.d-card .card.full:not(.back):not(.deity) .art::after{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px rgba(225,190,125,.42),inset 0 0 0 3px color-mix(in srgb,var(--fd,var(--fc)) 55%,transparent),inset 0 0 16px rgba(0,0,0,.65)}
+html.deco.d-card .card:not(.full):not(.back):not(.deity) .art{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px rgba(225,190,125,.3),inset 0 2px 8px #000}
+/* 名前：上に金の細い罫と中央の小さな菱形。刻んだような文字 */
+html.deco.d-card .card.full:not(.back):not(.deity) .cn{color:#f1e2c4;letter-spacing:.04em;padding-top:5px;text-shadow:0 1px 0 #000,0 0 6px #000,0 0 12px rgba(0,0,0,.8);
+  background:linear-gradient(90deg,transparent 6%,rgba(210,173,98,.55) 30%,rgba(210,173,98,.55) 70%,transparent 94%) top/100% 1px no-repeat}
+/* 支配力：青銅の硬貨に刻んだ数 */
+html.deco.d-card .card:not(.deity) .pw{border:none;color:#2a1608;font-family:var(--font-num);font-weight:700;text-shadow:0 1px 0 rgba(255,240,200,.55);
+  background:var(--cd-verd) 0 0/46px,radial-gradient(circle at 35% 30%,#f3dca4,#c49a52 38%,#80592a 78%,#4a3214);
+  box-shadow:inset 0 0 0 1.5px rgba(70,42,12,.75),inset 0 -2px 3px rgba(50,28,8,.55),inset 0 2px 2px rgba(255,240,200,.35),0 0 0 1px #0a0605,0 2px 4px rgba(0,0,0,.8)}
+html.deco.d-card .card:not(.deity) .pw.up{color:#0f2414;text-shadow:0 1px 0 rgba(220,255,220,.5);background:radial-gradient(circle at 35% 30%,#e6ffd8,#8fcf7a 38%,#3d7a32 78%,#1c3d16);
+  box-shadow:inset 0 0 0 1.5px rgba(20,50,15,.7),inset 0 -2px 3px rgba(10,40,10,.5),0 0 0 1px #0a0605,0 0 8px rgba(140,220,120,.55),0 2px 4px rgba(0,0,0,.8)}
+html.deco.d-card .card:not(.deity) .pw.dn{color:#fff1ea;text-shadow:0 1px 0 #000;background:radial-gradient(circle at 35% 30%,#ffc8b8,#c8402c 38%,#6e140c 78%,#360604);
+  box-shadow:inset 0 0 0 1.5px rgba(60,10,5,.75),inset 0 -2px 3px rgba(40,5,0,.55),0 0 0 1px #0a0605,0 0 8px rgba(220,50,30,.5),0 2px 4px rgba(0,0,0,.8)}
+/* 格の印 */
+html.deco.d-card .card .gb{border:none;font-weight:700;letter-spacing:.05em;padding:0 5px;color:#cfc2aa;text-shadow:0 1px 0 #000;
+  background:var(--cd-pit) 0 0/60px,linear-gradient(#4a4540,#24211e);box-shadow:inset 0 0 0 1px rgba(170,160,145,.45),0 1px 2px #000}
+html.deco.d-card .card .gb.gou{color:#2a1608;text-shadow:0 1px 0 rgba(255,236,190,.5);background:var(--cd-verd) 0 0/60px,linear-gradient(#e2c27e,#a8803e 55%,#6e5024);box-shadow:inset 0 0 0 1px rgba(80,50,15,.7),0 1px 2px #000}
+html.deco.d-card .card .gb.kin{color:#ffd9a0;text-shadow:0 0 6px rgba(255,120,60,.8),0 1px 0 #000;background:linear-gradient(#1c0806,#080202);box-shadow:inset 0 0 0 1px #b8321f,inset 0 0 6px rgba(200,40,20,.5),0 1px 2px #000}
+/* 効果の札：黒漆に青銅の縁。印（年輪など）は血の色の漆 */
+html.deco.d-card .card .kw{border:none;color:#e9d8b8;background:linear-gradient(#241a16,#0f0a08);box-shadow:inset 0 0 0 1px rgba(170,130,75,.6),inset 0 1px 0 rgba(255,220,170,.1)}
+html.deco.d-card .card .kw.mk{color:#ffe1d0;background:linear-gradient(#6e2416,#3a0f09);box-shadow:inset 0 0 0 1px rgba(210,120,80,.7)}
+/* 状態の札（残・伏・屍兵など）：錆びた鉄の札 */
+html.deco.d-card .card .cr{border:none;color:#e6d6bc;text-shadow:0 1px 0 #000;background:var(--cd-rust) 0 0/80px,linear-gradient(#3a2c22,#1a120d);box-shadow:inset 0 0 0 1px rgba(150,110,65,.55),0 1px 2px #000}
+</style>
 <script id="sfx">
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
@@ -3412,10 +3451,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
+const DECO_PARTS=[['dcard','札の面','札の縁を古い青銅の額に、支配力の数を青銅の硬貨に、格の印を鉄・青銅・黒漆の札にする'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
