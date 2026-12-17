@@ -371,10 +371,21 @@ html.deco.d-book .pan-rules .rfi b{filter:brightness(.6)}
   .gm .hrow{padding:12px 2px 2px;gap:6px}.gm .hrow .card{--w:64px}
   .gm .card .cn{font-size:11px}.gm .pw{min-width:22px;height:22px;font-size:14px}
 }
+/* スマホの幅：真ん中の欄（儀式の印・見通し・出た札）が入りきらず、下の自分の側に重なっていたので詰める。
+   儀式の名前と献納の数は上の見出しにもあるので隠し、見通しの「今のまま判定すると」も省く。はみ出す分は欄の中で切る */
+@media (max-width:600px){
+  .gm .mid{overflow:hidden}
+  .gm .rev .ctr>b,.gm .rev .ctr>.st,.gm .olk .t{display:none}
+  .gm .rev .ctr{gap:3px}.gm .olk{margin-top:2px;padding:3px 6px}
+  .gm .rev .card,.gm .rev .ph{--w:40px;width:40px}.gm .rev .slot{font-size:9px}
+  .gm .alt{height:74px}
+  html.deco.d-rust .gm .pile::before{display:none}
+}
 @media (max-width:600px) and (max-height:760px){
   .gm .meters{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .gm .alt{height:70px}.gm .card.sm{--w:42px}
   .gm .mid{overflow:hidden}.gm .rev .card,.gm .rev .ph{--w:40px;width:40px}.gm .rev .slot{font-size:9px}
+  .gm .rev{flex-direction:row;align-items:center}.gm .rev .ctr{width:96px}.gm .olk{padding:3px 4px}
   .gm .hrow .card{--w:56px}.gm .det p{-webkit-line-clamp:2}
   .gm .hrow .kw{font-size:8px;padding:0 2px}
 }
