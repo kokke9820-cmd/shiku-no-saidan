@@ -3762,13 +3762,15 @@ let fxSeen=new Set();
    司祭の登場：司祭が新しく現れたとき、司祭の座から勢力の色の光の柱が立ち、名を宣告する帯が出る。
    試合の始め・再開のときに既にいる司祭には出さない。重ね表示（判定など）が出ている間は待って、閉じてから出す。 */
 const MRITE='<div class="mrite" aria-hidden="true"><i class="mdk"></i><i class="msm s1"></i><i class="msm s2"></i><i class="msm s3"></i><i class="mhalo"></i><i class="mcr"></i><i class="mrg"></i><i class="mrg r2"></i><i class="mfl"></i></div>';
-const prnSeen=new WeakMap();let prnPend=[];
+const prnSeen=new WeakMap();let prnPend=[],riteUntil=0;
+// 司祭の登場の演出が終わるまで待つ（判定の窓や次の献納へ進むのを、演出のあとにする）
+const riteWait=async()=>{const d=riteUntil-Date.now();if(d>0)await sleep(d)};
 function priestWatch(){if(!G||!G.P)return;const was=prnSeen.get(G),now={p:G.P.p&&G.P.p.f,c:G.P.c&&G.P.c.f};prnSeen.set(G,now);
   if(was)for(const s of ['p','c'])if(now[s]&&now[s]!==was[s])prnPend.push({s,k:now[s],g:G});
   prnPend=prnPend.filter(x=>x.g===G);
   if(!prnPend.length||UI.ov||UI.devour||!OPT.deco||!OPT.drite)return;
   let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
-  const list=prnPend;prnPend=[];list.forEach((x,i)=>setTimeout(()=>priestRise(x.s,x.k,rm),i*900))}
+  const list=prnPend;prnPend=[];riteUntil=Date.now()+(list.length-1)*900+2900;list.forEach((x,i)=>setTimeout(()=>priestRise(x.s,x.k,rm),i*900))}
 function priestRise(s,k,rm){const el=$app.querySelector(`.prn[data-s="${s}"]`);if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
   const P=PRIESTS[k];if(!P)return;const fs=P.pair||[k],c1=`var(--${fs[0]})`,c2=`var(--${fs[1]||fs[0]})`;
   const l=FXL(),box=document.createElement('div');box.className='prr'+(rm?' rm':'');
@@ -4050,6 +4052,7 @@ function render(){
   try{BOARD.tick()}catch(e){console.warn('BOARD',e)}
   try{sceneFx()}catch(e){}
   try{priestWatch()}catch(e){console.warn('PRN',e)}
+  if(UI.ov&&UI.ov.t==='manifest'&&!UI.ov.lockTo){let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}UI.ov.lockTo=rm?1:Date.now()+4300}
   try{SFX.tick(UI,G,$app)}catch(e){}
   try{tutDraw()}catch(e){console.warn('tut',e)}
   if(UI.ov&&UI.ov.t==='open'&&!UI.ov.tm){const ov=UI.ov;ov.tm=1;setTimeout(()=>{if(UI.ov===ov){UI.ov=null;render()}},4200)}
@@ -4135,6 +4138,7 @@ async function doPlay(pass){
   diffFx(sn,[pc&&pc.uid,cc&&cc.uid].filter(Boolean));
   UI.rev.p=pc?{...pc}:null;UI.rev.c=cc?{...cc}:null;
   render();
+  await riteWait();
   if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.review.store={...g.store};UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
   UI.busy=false;render();
 }
@@ -4315,7 +4319,7 @@ document.addEventListener('click',e=>{
   else if(a==='dcall'){if(G&&callDeity(G,'p',L)){UI.info={t:'efx',s:'p',k:'deity'}}render()}
   else if(a==='dskip'){UI.dskip=G.round;render()}
   else if(a==='next')next();
-  else if(a==='go'){UI.ov=null;startRound(G,L);L('顕現の儀が始まる');render()}
+  else if(a==='go'){if(UI.ov&&UI.ov.lockTo&&Date.now()<UI.ov.lockTo)return;UI.ov=null;startRound(G,L);L('顕現の儀が始まる');render()}
   else if(a==='rules'){UI.ov={t:'rules'};render()}
   else if(a==='close'){UI.ov=null;render()}
 });
