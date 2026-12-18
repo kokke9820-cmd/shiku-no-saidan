@@ -329,6 +329,8 @@ button.pile{cursor:pointer;font-family:inherit}.pile.v{border-color:#6b5230;colo
 <style>
 /* 重ね表示 */
 .ov{position:fixed;inset:0;background:#070405d9;display:grid;place-items:center;padding:16px;z-index:9;overflow-y:auto}
+/* 窓が画面より高いとき、上が切れて見えなくならないように：中央寄せは上下の余白（auto）で行い、はみ出すときは上から並べる */
+.ov{place-items:start center}.ov>.pan{margin-block:auto}
 /* 手ほどき：老祭司の案内の窓（#tutbox）と、示す場所を囲む光の枠（#tutspot）。枠の外は暗くする。動きは透明度だけ */
 .tutbox{display:block;position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;width:min(560px,calc(100vw - 20px));box-sizing:border-box;padding:12px 16px 10px;border-radius:10px;background:#140a0cf2;border:1px solid #d2ad62;box-shadow:0 6px 30px #000d;color:#f0dcc0;transition:opacity .2s}
 .tutbox.top{bottom:auto;top:max(12px,env(safe-area-inset-top))}
@@ -548,7 +550,7 @@ html.deco.d-book .pan-rules .rfi b{filter:brightness(.6)}
 .bal.big .trail{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#d2ad6200,#f6d98a);animation:tr 1.5s 1.7s cubic-bezier(.2,.9,.2,1) both;transform-origin:left}
 .bal.big .trail.l{background:linear-gradient(270deg,#b8291f00,#ff7a5c);transform-origin:right}
 @keyframes tr{from{transform:scaleX(0)}}
-.vdh{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);margin:0 0 30px}
+.vdh{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);margin:0 0 46px}
 .vends{display:flex;justify-content:space-between;margin:10px 8px 0;font-size:12px;color:var(--mute)}
 .bal.big i em{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap;font-size:12px;padding:2px 9px;border-radius:10px;background:#1a1005;border:1px solid var(--gold);color:#f6dfa8;animation:fadeu .5s 3.1s both}
 .bal.big i em.c{border-color:#ff7a5c;color:#ffc2b8;background:#2a0f0c}.bal.big i em.er{left:auto;right:-6px;transform:none}.bal.big i em.el{left:-6px;transform:none}
@@ -1194,7 +1196,7 @@ html.deco{--dk-tint:linear-gradient(#d9b672a0,#c9a05e96);--dk-leaf:url(art/ui/go
    大きな場面（顕現の儀・最終決着）の小窓は、もとの演出のまま。遊び方は ⑧ 金の書板 が受け持つ */
 html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border:26px solid transparent;border-radius:0;
   border-image:url(art/ui/eyefr.jpg?v=2) 104 round;background:var(--dk-in) padding-box;box-shadow:0 0 0 1.5px var(--dk-line),0 16px 44px #000c}
-html.deco.d-pan .pan.pan-verdict{border-image:url(art/ui/flfr.jpg) 92 round}
+html.deco.d-pan .pan.pan-verdict{border-image:url(art/ui/flfr.jpg?v=2) 92 round}
 @media (max-width:600px){html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-width:16px}}
 html.deco.d-pan .olk{border:5px solid transparent;border-radius:0;
   background:linear-gradient(var(--dk-in),var(--dk-in)) padding-box,var(--dk-tint) border-box,var(--dk-leaf) center/420px auto border-box;
@@ -1289,10 +1291,12 @@ html.deco.d-man .pan-fin .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowr
 html.deco.d-man .pan-fin:has(.fn-p){border:12px solid transparent;border-image:url(art/ui/gold.jpg) 80 round;box-shadow:0 0 0 1px #000,0 0 70px #d2ad6277,inset 0 0 0 1px #000,inset 0 0 0 5px #120c0d,inset 0 0 0 6px #c9a56088;padding-top:8px}
 html.deco.d-man .fn-p::before{content:"";display:block;width:min(300px,78%);aspect-ratio:480/188;margin:0 auto -6px;background:url(art/ui/k-flames.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 10px #d2ad6288)}
 html.deco.d-man .fn-p .vs>div{background:var(--dk-leaf) center/380px auto;border:2px solid var(--dk-line);box-shadow:inset 0 0 0 1px #fff4,inset 0 0 16px #5a360e88;color:#4a2410}
+/* 金箔の欄の見出し（最終の天秤など）が金箔の斑に埋もれないよう、明るい下地を重ねて字を濃くする */
+html.deco.d-man .fn-p .vs>div{background:var(--dk-tint),var(--dk-leaf) center/380px auto;color:#2a1206;font-weight:700}
 html.deco.d-man .fn-p .vs b{font-size:clamp(20px,5.2vw,32px);white-space:nowrap;color:var(--dk-ink);text-shadow:0 1px 0 #fff6}
 html.deco.d-man .fn-p::after{content:"";display:block;width:100%;aspect-ratio:900/117;margin-top:14px;background:url(art/ui/k-raven.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #f0d38a) drop-shadow(0 0 1px #f0d38a)}
 /* 負け（残酷）：黒ずんだ血の縁、上から垂れる血、短剣の刺さった眼、荊の腕の帯 */
-html.deco.d-man .pan-fin:has(.fn-c){border:2px solid #4a0905;box-shadow:0 0 0 1px #000,0 0 80px #5a0a0699,inset 0 0 90px #2a0000;background:radial-gradient(ellipse at 50% 25%,#1e0605f2,#080303f8 75%);padding-top:0}
+html.deco.d-man .pan-fin:has(.fn-c){border:2px solid #4a0905;box-shadow:0 0 0 1px #000,0 0 80px #5a0a0699,inset 0 0 90px #2a0000;background:radial-gradient(ellipse at 50% 25%,#1e0605f2,#080303f8 75%);padding-top:8px}
 html.deco.d-man .fn-c::before{content:"";display:block;width:100%;aspect-ratio:480/151;margin:0 0 -18px;background:url(art/ui/k-drips.png) center top/contain no-repeat;filter:drop-shadow(0 0 1px #a8382acc)}
 html.deco.d-man .fn-c .mf1::before,html.deco.d-man .fn-c .mf1::after{content:"";position:absolute;top:calc(14px + 22%);width:clamp(56px,16%,100px);aspect-ratio:220/216;background:url(art/ui/k-dagger.png) center/contain no-repeat;filter:drop-shadow(0 0 1px #a8382a) drop-shadow(0 0 .5px #a8382a);pointer-events:none}
 html.deco.d-man .fn-c .mf1::before{left:2%}html.deco.d-man .fn-c .mf1::after{right:2%;transform:scaleX(-1)}
@@ -1590,8 +1594,8 @@ html.deco.d-fin .gm ::-webkit-scrollbar-button{display:none;width:0;height:0}
    左上からの灯りの照りと影・溝に溜まるくすみ・擦れた金箔の斑・細かい粒を足したもの。もとの絵は消さずに残してある */
 html.deco.d-gild.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-image-source:url(art/ui/eyefr-g.jpg?v=2)}
 /* 判定の小窓は炎の額縁（前は眼の額縁の指定に負けて、炎の額縁が出ていなかった） */
-html.deco.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr.jpg)}
-html.deco.d-gild.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr-g.jpg)}
+html.deco.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr.jpg?v=2)}
+html.deco.d-gild.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr-g.jpg?v=2)}
 html.deco.d-gild.d-man .pan-fin:has(.fn-p){border-image-source:url(art/ui/gold-g.jpg)}
 /* 数字の読みやすさ：石の円盤の数（札の支配力）と司祭の数を、黒い縁取りで地の模様から浮かせる */
 html.deco.d-card .card:not(.deity) .pw{font-weight:800;color:#fff3dc;text-shadow:0 1px 0 #000,0 0 2px #000,0 0 4px #000,0 0 8px rgba(255,160,70,.5)}
