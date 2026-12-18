@@ -1193,7 +1193,7 @@ html.deco{--dk-tint:linear-gradient(#d9b672a0,#c9a05e96);--dk-leaf:url(art/ui/go
    小さな欄（判定の見通し・記録）は、額縁の絵では細かすぎるので金箔の細い帯。
    大きな場面（顕現の儀・最終決着）の小窓は、もとの演出のまま。遊び方は ⑧ 金の書板 が受け持つ */
 html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border:26px solid transparent;border-radius:0;
-  border-image:url(art/ui/eyefr.jpg) 104 round;background:var(--dk-in) padding-box;box-shadow:0 0 0 1.5px var(--dk-line),0 16px 44px #000c}
+  border-image:url(art/ui/eyefr.jpg?v=2) 104 round;background:var(--dk-in) padding-box;box-shadow:0 0 0 1.5px var(--dk-line),0 16px 44px #000c}
 html.deco.d-pan .pan.pan-verdict{border-image:url(art/ui/flfr.jpg) 92 round}
 @media (max-width:600px){html.deco.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-width:16px}}
 html.deco.d-pan .olk{border:5px solid transparent;border-radius:0;
@@ -1588,7 +1588,7 @@ html.deco.d-fin .gm ::-webkit-scrollbar-button{display:none;width:0;height:0}
 /* 飾りの部品「金の質感」：窓の金の額縁の絵を、本物らしい古い金にした版に差し替える。
    art/ui/*-g.jpg は、もとの絵（eyefr・flfr・gold）の形と模様はそのままに、黒い線を彫った溝、明るい所を盛り上がった金として、
    左上からの灯りの照りと影・溝に溜まるくすみ・擦れた金箔の斑・細かい粒を足したもの。もとの絵は消さずに残してある */
-html.deco.d-gild.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-image-source:url(art/ui/eyefr-g.jpg)}
+html.deco.d-gild.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-image-source:url(art/ui/eyefr-g.jpg?v=2)}
 /* 判定の小窓は炎の額縁（前は眼の額縁の指定に負けて、炎の額縁が出ていなかった） */
 html.deco.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr.jpg)}
 html.deco.d-gild.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr-g.jpg)}
