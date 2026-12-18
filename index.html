@@ -82,11 +82,11 @@ html.deco.d-rust{--rs-rust:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
   --rs-bg:var(--rs-pit) 0 0/120px,var(--rs-verd) 0 0/260px,var(--rs-rust) 0 0/220px,var(--rs-metal);
   --rs-edge:inset 0 1px 0 rgba(230,200,150,.16),inset 0 -2px 0 rgba(0,0,0,.6),inset 0 0 0 1px rgba(150,115,70,.55),inset 0 0 10px rgba(0,0,0,.55),0 2px 0 #0a0605,0 4px 8px rgba(0,0,0,.5)}
 /* ボタンと小札：錆びた青銅の板。押すと沈む */
-html.deco.d-rust .gm .g-top .btn,html.deco.d-rust .gm .chip,html.deco.d-rust .gm .pile{border:none!important;border-radius:3px!important;clip-path:none!important;background:var(--rs-bg)!important;
-  color:#c8ab74!important;text-shadow:0 -1px 0 rgba(0,0,0,.95),0 1px 0 rgba(255,214,150,.08)!important;box-shadow:var(--rs-edge)!important;transition:transform .12s,filter .2s}
+html.deco.d-rust .gm .g-top .btn,html.deco.d-rust .gm .chip,html.deco.d-rust .gm .pile{border:none!important;border-radius:3px!important;clip-path:none!important;background:radial-gradient(ellipse 70% 80% at 50% 50%,rgba(8,5,3,.62),rgba(8,5,3,.25) 70%,transparent),var(--rs-bg)!important;
+  color:#f1ddb0!important;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 7px rgba(0,0,0,.85)!important;box-shadow:var(--rs-edge)!important;transition:transform .12s,filter .2s}
 html.deco.d-rust .gm .g-top .btn:hover,html.deco.d-rust .gm .chip:hover,html.deco.d-rust .gm button.pile:hover{filter:brightness(1.15)}
 html.deco.d-rust .gm .g-top .btn:active,html.deco.d-rust .gm .chip:active,html.deco.d-rust .gm button.pile:active{transform:translateY(2px)}
-html.deco.d-rust .gm .pile{padding:0 5px 0 4px!important;gap:3px!important}html.deco.d-rust .gm .pile b{color:#e0c58e;text-shadow:0 1px 0 #000}
+html.deco.d-rust .gm .pile{padding:0 5px 0 4px!important;gap:3px!important}html.deco.d-rust .gm .pile b{color:#ffe7b4;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
 html.deco.d-rust .gm .pile::before{content:"";width:11px;height:11px;flex:none;background:center/contain no-repeat;opacity:.9}
 html.deco.d-rust .gm .pile:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12.5 6.5 3.5l4 1.6-3.4 9z'/%3E%3Cpath d='M8.6 4.5 12.8 3l1.4 8.6-4.6.8'/%3E%3C/svg%3E")}
 html.deco.d-rust .gm .pile:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b89a64' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='2.5' width='9' height='9' rx='1'/%3E%3Cpath d='M3.5 13.5h9M4.5 15h7'/%3E%3C/svg%3E")}
@@ -1425,8 +1425,8 @@ html.deco.d-card .card.kin.sel:not(.back):not(.deity){box-shadow:0 0 0 2px var(-
 html.deco.d-card .card.full:not(.back):not(.deity) .art::after{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px rgba(225,190,125,.42),inset 0 0 0 3px color-mix(in srgb,var(--fd,var(--fc)) 55%,transparent),inset 0 0 16px rgba(0,0,0,.65)}
 html.deco.d-card .card:not(.full):not(.back):not(.deity) .art{box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px rgba(225,190,125,.3),inset 0 2px 8px #000}
 /* 名前：上に金の細い罫と中央の小さな菱形。刻んだような文字 */
-html.deco.d-card .card.full:not(.back):not(.deity) .cn{color:#f1e2c4;letter-spacing:.04em;padding-top:5px;text-shadow:0 1px 0 #000,0 0 6px #000,0 0 12px rgba(0,0,0,.8);
-  background:linear-gradient(90deg,transparent 6%,rgba(210,173,98,.55) 30%,rgba(210,173,98,.55) 70%,transparent 94%) top/100% 1px no-repeat}
+html.deco.d-card .card.full:not(.back):not(.deity) .cn{color:#f1e2c4;letter-spacing:.04em;padding-top:5px;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 6px #000,0 0 12px rgba(0,0,0,.8);
+  background:linear-gradient(90deg,transparent 6%,rgba(210,173,98,.55) 30%,rgba(210,173,98,.55) 70%,transparent 94%) top/100% 1px no-repeat,linear-gradient(rgba(6,3,2,.35),rgba(6,3,2,.7))}
 /* 札の上の印は、盤面・支配力の印と同じ苔むした黒い石。灯りは左上から当たり、右下に苔が溜まる */
 /* 支配力の数：石の円盤の縁に灯りが当たり、彫りくぼめた中に骨色の数。強められると苔の緑に、弱められると血の色に灯る */
 html.deco.d-card .card:not(.deity) .pw{position:relative;isolation:isolate;border:none;border-radius:50%;color:#f2d9a4;font-family:var(--font-num);font-weight:700;
@@ -1459,6 +1459,12 @@ html.deco.d-card .card .kw.mk{color:#ffd0bc;text-shadow:0 1px 0 #000,0 0 5px rgb
 html.deco.d-card .card .cr{border:none;color:#e6d6bc;text-shadow:0 1px 0 #000;
   background:var(--cd-pit) 0 0/50px,linear-gradient(160deg,#4a3d32,#1f1814 60%,#110c09);
   box-shadow:inset 1px 1px 0 rgba(255,205,150,.28),inset -1px -1px 0 rgba(0,0,0,.85),inset 0 0 0 1px rgba(150,118,78,.35)}
+/* 小さな札でも読めるよう、印の字を明るくし、黒い縁取りを付ける */
+html.deco.d-card .card .gb,html.deco.d-card .card .kw,html.deco.d-card .card .cr{color:#fbecd0;-webkit-text-stroke:.2px rgba(0,0,0,.6)}
+html.deco.d-card .card .gb.zoku,html.deco.d-card .card .kw,html.deco.d-card .card .cr{text-shadow:0 1px 0 #000,0 0 3px #000}
+html.deco.d-card .card .gb.gou{color:#ffe09a;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 7px rgba(255,170,70,.6)}
+html.deco.d-card .card .gb.kin{color:#ffd2a8;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 7px rgba(255,90,40,.8)}
+html.deco.d-card .card .kw.mk{color:#ffe3d6;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 6px rgba(230,60,30,.6)}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
