@@ -136,6 +136,36 @@ html.deco.d-rust .gm .lb b{color:#d9bd86;text-shadow:0 1px 0 #000}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<!-- 全体の質感（飾り「全体の質感」）：明るさを高さとみなし、左上の灯りで照りと影を付け、細かい粒を散らす -->
+<filter id="tx" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+<feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="lum"/><feComposite in="lum" in2="SourceAlpha" operator="in" result="h0"/>
+<feGaussianBlur in="h0" stdDeviation="1" result="h"/>
+<feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1.12" lighting-color="#fff" result="df"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>
+<feBlend in="SourceGraphic" in2="df" mode="multiply" result="sh"/>
+<feSpecularLighting in="h" surfaceScale="3" specularConstant=".9" specularExponent="18" lighting-color="#ffe7b0" result="sp"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting>
+<feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>
+<feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 .78" result="nd"/>
+<feComposite in="nd" in2="SourceAlpha" operator="in" result="ndi"/>
+<feMerge result="m"><feMergeNode in="sh"/><feMergeNode in="ndi"/></feMerge>
+<feComposite in="m" in2="spi" operator="arithmetic" k2="1" k3=".55" result="o"/>
+<feComposite in="o" in2="SourceAlpha" operator="in"/>
+</filter>
+<!-- 細い線の絵（天秤・目の輪）用：照りを控えめにして金の色を残す -->
+<filter id="txl" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation=".8" result="h"/>
+<feOffset in="SourceAlpha" dx="1" dy="1.2" result="off"/><feComposite in="SourceGraphic" in2="off" operator="arithmetic" k1="0" k2="1" k3="0" result="sg"/>
+<feColorMatrix in="SourceGraphic" type="matrix" values="1.08 0 0 0 0  0 1.04 0 0 0  0 0 .92 0 0  0 0 0 1 0" result="sh"/>
+<feSpecularLighting in="h" surfaceScale="2" specularConstant=".8" specularExponent="22" lighting-color="#ffd98a" result="sp"><feDistantLight azimuth="225" elevation="35"/></feSpecularLighting>
+<feComposite in="sp" in2="SourceAlpha" operator="in" result="spi"/>
+<feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="n"/>
+<feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 .6" result="nd"/>
+<feComposite in="nd" in2="SourceAlpha" operator="in" result="ndi"/>
+<feMerge result="m"><feMergeNode in="sh"/><feMergeNode in="ndi"/></feMerge>
+<feComposite in="m" in2="spi" operator="arithmetic" k2="1" k3=".45" result="o"/>
+<feComposite in="o" in2="SourceAlpha" operator="in"/>
+</filter></defs></svg>
 <style>
 /* 開始画面 */
 .intro{padding:24px 4px}
@@ -1563,6 +1593,22 @@ html.deco.d-gild.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules)
 html.deco.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr.jpg)}
 html.deco.d-gild.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr-g.jpg)}
 html.deco.d-gild.d-man .pan-fin:has(.fn-p){border-image-source:url(art/ui/gold-g.jpg)}
+</style>
+<style id="deco-tex">
+/* 飾りの部品「全体の質感」：平らだった絵に、左上の灯りの照りと彫りの影と細かい粒を足す（SVG のフィルター #tx） */
+/* 天秤（儀式の始まり） */
+html.deco.d-tex .scale>g{filter:url(#txl)}
+/* 悪神の目：瞼・虹彩・輪。瞳はずっと動くので、重くならないよう瞳の入った束にはかけず、ひとつずつかける */
+html.deco.d-tex .eye .rng{filter:url(#txl)}html.deco.d-tex .eye .lid>:not(.pup){filter:url(#tx)}
+/* 金の線の飾り絵（顕現・決着の窓の顔・眼の紋など） */
+html.deco.d-man.d-tex{--kgl:url(#tx) drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 .5px #d8b46a)}
+/* 右の顔は、左右反転（transform）すると質感のフィルターが黒くつぶれるので、反転済みの絵を使う */
+html.deco.d-man.d-tex .pan-manifest::after{transform:none;background-image:url(art/ui/k-face-m.png)}
+html.deco.d-tex .opsig{filter:url(#tx) drop-shadow(0 0 18px #c8963a88)}
+/* 手の紋（札の面と勢力の印）は、絵そのものに照りと影 */
+html.deco.d-tex .ofe{filter:url(#tx)}
+/* ボタン・見出しの金箔：擦れてひびの入った古い金箔に（上に重ねる淡い金で、字は読める明るさのまま） */
+html.deco.d-tex{--dk-leaf:url(art/ui/gold-g.jpg)}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
@@ -3576,10 +3622,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true,drite:true,dfin:true,dgild:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true,drite:true,dfin:true,dgild:true,dtex:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dgild','金の質感','窓の金の額縁を、左上の灯りで照りと影が出る、溝を彫った古い金の浮き彫りにする（形と模様はもとの絵のまま）'],['dfin','盤面の仕上げ','操作の欄・亞神を呼ぶ欄・司祭の座・空いた札の枠・スクロールバーを、盤面と同じ苔むした石と古い青銅にそろえる'],['drite','登場の演出','司祭が現れると勢力の色の光の柱と名の宣告を、悪神の顕現では祭壇の裂け目・立ちのぼる煙・衝撃の輪を出す'],['dcard','札の面','札の縁を古い青銅の額にし、支配力の数・格・効果・状態の印を、盤面と同じ苔むした石に刻む'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
+const DECO_PARTS=[['dtex','全体の質感','天秤・悪神の目・飾りの絵・手の紋に、左上の灯りの照りと彫りの影と細かい粒を足し、ボタンや見出しの金箔も擦れた古い金箔にする'],['dgild','金の質感','窓の金の額縁を、左上の灯りで照りと影が出る、溝を彫った古い金の浮き彫りにする（形と模様はもとの絵のまま）'],['dfin','盤面の仕上げ','操作の欄・亞神を呼ぶ欄・司祭の座・空いた札の枠・スクロールバーを、盤面と同じ苔むした石と古い青銅にそろえる'],['drite','登場の演出','司祭が現れると勢力の色の光の柱と名の宣告を、悪神の顕現では祭壇の裂け目・立ちのぼる煙・衝撃の輪を出す'],['dcard','札の面','札の縁を古い青銅の額にし、支配力の数・格・効果・状態の印を、盤面と同じ苔むした石に刻む'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
