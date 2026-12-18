@@ -1020,11 +1020,25 @@ html.nosynth{font-synthesis:none}
 @media (max-width:600px){
   .gm .mid{display:flex!important;flex-direction:column;gap:4px;min-height:0!important;contain:none!important}
   .gm .rev{flex-direction:row!important;align-items:center;justify-content:space-around;gap:8px}
-  .gm .rev .ctr>b,.gm .rev .ctr>.st{display:inline!important}
-  .gm .rev .ctr>b{font-size:14px}
+  .gm .rev .ctr>b{display:inline!important;font-size:14px;line-height:1.2}
+  .olk .ovs b{font-size:14px;line-height:1.05}.gm .olk{line-height:1.2}
   .gm .log{max-height:42px!important;flex:none;padding-block:4px}
   .gm .g-hand>.det:not(:has(.card)) p{display:block!important}
 }
+/* ===== 敵とあなたの表記 =====
+   盤面は 敵が上・あなたが下。見通しの数も同じ順に2行で並べる。
+   敵は赤み・あなたは金みの色にどこでも揃え、名前の途中で改行しない。記録の行の頭の「敵」「あなた」は同じ幅の札にして、続く文の頭を揃える */
+:root{--sd-c:#e6a0a0;--sd-p:#f0d7a0}
+.sd-c,.sd-p{white-space:nowrap}
+.gm .sh .who.sd-c,.gm .rev .slot .sd-c,.olk .ovs .sd-c{color:var(--sd-c)}
+.gm .sh .who.sd-p,.gm .rev .slot .sd-p,.olk .ovs .sd-p{color:var(--sd-p)}
+.olk .ovs{display:grid!important;grid-template-columns:auto auto;column-gap:8px;row-gap:0;align-items:baseline;justify-items:end;font-size:11px}
+.olk .ovs>span{justify-self:start}
+.olk .ovs b{line-height:1.1}
+.gm .log .ltag{display:inline-block;min-width:3.4em;margin-right:4px;padding:0 4px;border-radius:3px;font-size:11px;line-height:1.5;text-align:center;vertical-align:1px;background:#00000066;border:1px solid currentColor}
+.gm .log .ltag.sd-c{color:var(--sd-c)}.gm .log .ltag.sd-p{color:var(--sd-p)}
+.gm .meters .lb .sd-c{color:var(--sd-c)}.gm .meters .lb .sd-p{color:var(--sd-p)}
+html .gm .log>div.c::before{background:var(--sd-c)!important}html .gm .log>div.p::before{background:var(--sd-p)!important}
 /* ===== 支配力の演出（飾り「支配力の演出」） ===== */
 html.deco.d-pow .gm .tot>b{transition:filter .3s}
 html.deco.d-pow .gm .tot.lead>b{filter:drop-shadow(0 0 5px rgba(240,196,96,.75)) brightness(1.12)}
@@ -3686,7 +3700,7 @@ function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=tot
   const d=tp-tc,stake=Math.max(0,tp+tc)+(G.pot||0),amt=G.manifest&&G.aspect==='wrath'?stake*2:stake,rem=G.steps-G.step;
   const who=special?'<span>相で判定が変わる</span>':d>0?`<b class="up">優勢 +${d}</b>`:d<0?`<b class="dn">劣勢 −${-d}</b>`:'<b>同点</b>';
   let tip='';if(!special&&rem>0&&d<0&&-d>7*rem)tip='<small>大差。弱い札で損を抑える手も</small>';else if(!special&&rem>0&&d>0&&d>7*rem)tip='<small>ほぼ勝ち。強い札は温存できる</small>';
-  const vs=special?'':`<span class="ovs">敵<b class="${tc>tp?'hi':''}">${tc}</b>対<b class="${tp>tc?'hi':''}">${tp}</b>あなた</span>`;
+  const vs=special?'':`<span class="ovs"><span class="sd-c">敵</span><b class="${tc>tp?'hi':''}">${tc}</b><span class="sd-p">あなた</span><b class="${tp>tc?'hi':''}">${tp}</b></span>`;
   return`<div class="olk"><span class="t">見通し</span>${who}${vs}<span>動く寵愛 <b>${amt}</b></span>${tip}</div>`}
 function previews(){const key=[G.round,G.step,G.S.p.hand.map(x=>x.uid+':'+eff(x)).join(','),G.S.p.altar.map(x=>x.uid+':'+eff(x)).join(','),G.S.c.altar.map(x=>x.uid+':'+eff(x)).join(','),G.F.p.passion].join('|');
   if(UI.pvKey===key)return UI.pv;const out={};const t0p=total(G,'p'),t0c=total(G,'c');
@@ -3742,14 +3756,14 @@ function board(){
   const fl=s=>S[s].f.map(f=>FAC[f].k).join('・');
   const fx=s=>chips(s);
   const fxOld=s=>{const F=G.F[s],P=G.P[s],a=[];if(P.f)a.push(`司祭 ${PRIESTS[P.f].name}（${priestPow(G,s)}）`);else if(P.streak>=2)a.push(`${FAC[P.streakF].k}連続 ${P.streak}/5`);if(F.passion)a.push(`激情 ${F.passion}`);if(F.pen)a.push(`減衰 −${F.pen}`);if(F.curse)a.push(`呪い −${F.curse}`);if(F.nextPen)a.push(`次の儀式 −${F.nextPen}`);if(F.immune)a.push('皮膚');return a.length?`<span class="fxs">${a.join(' ・ ')}</span>`:''};
-  const rv=s=>{const r0=UI.rev&&UI.rev[s],r=r0&&D[r0.id].kw==='怨'?{...r0,hid:true}:r0;return`<div class="slot">${s==='c'?'敵':'あなた'}${r?cardHTML(r,UI.rev.fresh?'flip':'','sel'):'<div class="ph">伏せ札</div>'}</div>`};
+  const rv=s=>{const r0=UI.rev&&UI.rev[s],r=r0&&D[r0.id].kw==='怨'?{...r0,hid:true}:r0;return`<div class="slot"><span class="sd-${s}">${s==='c'?'敵':'あなた'}</span>${r?cardHTML(r,UI.rev.fresh?'flip':'','sel'):'<div class="ph">伏せ札</div>'}</div>`};
   const ex=s=>S[s].exile.length?` ・ 除外 ${S[s].exile.length}`:'';
   return`${UI.devour&&!UI.devour.done?`<div class="dveye l-${UI.devour.loser||'t'}">${EYE('ir3',0,`<g class="grin"><defs><clipPath id="halfeye"><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z"/></clipPath></defs><path d="M8 63 Q100 24 192 63 Q100 54 8 63Z" fill="#17100b"/><g clip-path="url(#halfeye)"><circle cx="100" cy="62" r="34" fill="url(#ir3)"/><ellipse cx="100" cy="64" rx="6" ry="26" fill="#0a0304"/><path d="M8 62 Q100 24 192 62 L192 30 L8 30Z" fill="#000" opacity=".35"/></g><path d="M4 64 Q100 22 196 64" fill="none" stroke="#c9a560" stroke-width="4" stroke-linecap="round"/><path d="M4 64 Q100 14 196 64" fill="none" stroke="#6a5228" stroke-width="2" stroke-linecap="round" opacity=".8"/><path d="M6 64 Q100 54 194 64" fill="none" stroke="#c9a560" stroke-width="3" stroke-linecap="round"/></g>`)}<p>${UI.devour.loser?'悪神が喰らう':'悪神は何も喰らわなかった'}</p></div>`:''}<div class="gm ${UI.review?'rvw':''} ${G.manifest?'mnf':''} ${UI.devour?(UI.devour.done?'dvd':'dv')+'-'+(UI.devour.loser||'t'):''}"><div class="top g-top"><div><h1>四苦の祭壇</h1></div><div class="r">${G.over?'<button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button>':''}<button class="btn ghost" data-a="list">一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="svnow">保存</button><button class="btn ghost" data-a="nav" data-s="settings">設定</button></div></div>
-  <div class="meters g-met"><div class="m"><div class="lb"><span>敵</span><b>${G.race?"蓄えの差":"寵愛の天秤"}：${lean}</b><span>あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
+  <div class="meters g-met"><div class="m"><div class="lb"><span class="sd-c">敵</span><b>${G.race?"蓄えの差":"寵愛の天秤"}：${lean}</b><span class="sd-p">あなた</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
   <div class="m">${G.tut&&!G.tut.belly?`<div class="lb"><span>手ほどき</span><b>${G.tut.name}</b></div><div class="m2">${G.tut.goal}</div>`:G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.race?`<div class="lb"><span>捧げ比べ</span><b>先に ${G.race}</b></div>${[['p','あなた'],['c','敵']].map(([k,n])=>`<div style="display:flex;gap:6px;align-items:center;margin-top:2px"><span style="min-width:6.5em;font-size:.8em">${n} ${G.store[k]}</span><div class="belly" style="flex:1"><i style="width:${Math.min(100,G.store[k]/G.race*100)}%${k==='c'?';filter:hue-rotate(200deg) saturate(.6)':''}"></i></div></div>`).join('')}`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
-  <div class="side g-opp"><div class="sh"><div class="shl"><span class="who">敵${G.tut?'':' Lv'+UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}<div class="ohand" role="img" aria-label="敵の手札 ${G.S.c.hand.length}枚">${G.S.c.hand.map(()=>'<i></i>').join('')}</div></div><div class="shr">${fx('c')}${totHTML('c')}</div></div><div class="alt">${alt('c')}</div></div>
-  <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).map(l=>`<div class="${l.s}">${linkify(l.t)}${l.n>1?`<span class="lgn">×${l.n}</span>`:''}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
-  <div class="side g-me"><div class="sh"><div class="shl"><span class="who">あなた</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}${totHTML('p')}</div></div><div class="alt">${alt('p')}</div></div>
+  <div class="side g-opp"><div class="sh"><div class="shl"><span class="who sd-c">敵${G.tut?'':' Lv'+UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}<div class="ohand" role="img" aria-label="敵の手札 ${G.S.c.hand.length}枚">${G.S.c.hand.map(()=>'<i></i>').join('')}</div></div><div class="shr">${fx('c')}${totHTML('c')}</div></div><div class="alt">${alt('c')}</div></div>
+  <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).map(l=>`<div class="${l.s}">${linkify(l.t).replace(/^(敵|あなた)：/,(m,w)=>`<span class="ltag sd-${w==='敵'?'c':'p'}">${w}</span>`)}${l.n>1?`<span class="lgn">×${l.n}</span>`:''}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
+  <div class="side g-me"><div class="sh"><div class="shl"><span class="who sd-p">あなた</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}${totHTML('p')}</div></div><div class="alt">${alt('p')}</div></div>
   <div class="hand g-hand">${UI.review?reviewPanel():`${dyBar()}${promptDet()}<div class="hrow">${sortHand(S.p.hand).map(c=>pvCard(c)).join('')}</div>`}</div></div>${dmodal()}${pileModal()}`;
 }
 // ── 遊び方：図で見る説明 ──
