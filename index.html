@@ -1554,6 +1554,16 @@ html.deco.d-fin .gm ::-webkit-scrollbar-track{background:rgba(0,0,0,.35);border-
 html.deco.d-fin .gm ::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#4e3a24,#7a5a36,#4e3a24);border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
 html.deco.d-fin .gm ::-webkit-scrollbar-button{display:none;width:0;height:0}
 </style>
+<style id="deco-gild">
+/* 飾りの部品「金の質感」：窓の金の額縁の絵を、本物らしい古い金にした版に差し替える。
+   art/ui/*-g.jpg は、もとの絵（eyefr・flfr・gold）の形と模様はそのままに、黒い線を彫った溝、明るい所を盛り上がった金として、
+   左上からの灯りの照りと影・溝に溜まるくすみ・擦れた金箔の斑・細かい粒を足したもの。もとの絵は消さずに残してある */
+html.deco.d-gild.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules),.dbox){border-image-source:url(art/ui/eyefr-g.jpg)}
+/* 判定の小窓は炎の額縁（前は眼の額縁の指定に負けて、炎の額縁が出ていなかった） */
+html.deco.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr.jpg)}
+html.deco.d-gild.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr-g.jpg)}
+html.deco.d-gild.d-man .pan-fin:has(.fn-p){border-image-source:url(art/ui/gold-g.jpg)}
+</style>
 <script id="sfx">
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
@@ -3566,10 +3576,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true,drite:true,dfin:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true,drite:true,dfin:true,dgild:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dfin','盤面の仕上げ','操作の欄・亞神を呼ぶ欄・司祭の座・空いた札の枠・スクロールバーを、盤面と同じ苔むした石と古い青銅にそろえる'],['drite','登場の演出','司祭が現れると勢力の色の光の柱と名の宣告を、悪神の顕現では祭壇の裂け目・立ちのぼる煙・衝撃の輪を出す'],['dcard','札の面','札の縁を古い青銅の額にし、支配力の数・格・効果・状態の印を、盤面と同じ苔むした石に刻む'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
+const DECO_PARTS=[['dgild','金の質感','窓の金の額縁を、左上の灯りで照りと影が出る、溝を彫った古い金の浮き彫りにする（形と模様はもとの絵のまま）'],['dfin','盤面の仕上げ','操作の欄・亞神を呼ぶ欄・司祭の座・空いた札の枠・スクロールバーを、盤面と同じ苔むした石と古い青銅にそろえる'],['drite','登場の演出','司祭が現れると勢力の色の光の柱と名の宣告を、悪神の顕現では祭壇の裂け目・立ちのぼる煙・衝撃の輪を出す'],['dcard','札の面','札の縁を古い青銅の額にし、支配力の数・格・効果・状態の印を、盤面と同じ苔むした石に刻む'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
