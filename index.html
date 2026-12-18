@@ -1466,6 +1466,65 @@ html.deco.d-card .card .gb.gou{color:#ffe09a;text-shadow:0 1px 0 #000,0 0 3px #0
 html.deco.d-card .card .gb.kin{color:#ffd2a8;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 7px rgba(255,90,40,.8)}
 html.deco.d-card .card .kw.mk{color:#ffe3d6;text-shadow:0 1px 0 #000,0 0 3px #000,0 0 6px rgba(230,60,30,.6)}
 </style>
+<style id="deco-rite">
+/* 飾りの部品「登場の演出」：司祭の登場と悪神の顕現 */
+.mrite{display:none}
+/* ── 悪神の顕現：窓の後ろの層。音（地鳴り1.6秒 → 一撃と銅鑼）に合わせて、1.6秒で裂け目が開いて光が弾ける ── */
+html.deco.d-rite .mrite{display:block;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+html.deco.d-rite .ov-manifest>.pan{z-index:1}
+.mrite i{position:absolute;display:block}
+.mrite .mdk{inset:0;background:#000;opacity:0;animation:mdk 2s ease-in both}
+@keyframes mdk{0%,72%{opacity:1}100%{opacity:0}}
+.mrite .msm{left:50%;width:90vw;height:70vh;margin-left:-45vw;bottom:-35vh;border-radius:50%;opacity:0;
+  background:radial-gradient(closest-side,rgba(70,22,18,.75),rgba(40,10,10,.35) 55%,transparent);animation:msm 9s ease-in-out infinite}
+.mrite .s1{margin-left:-75vw;animation-delay:1.4s}.mrite .s2{margin-left:-20vw;animation-delay:3.6s}.mrite .s3{margin-left:-48vw;animation-delay:6s;width:110vw}
+@keyframes msm{0%{transform:translateY(0) scale(.8);opacity:0}25%{opacity:.9}100%{transform:translateY(-95vh) scale(1.5);opacity:0}}
+.mrite .mhalo{left:50%;top:36%;width:min(150vw,980px);height:min(150vw,980px);margin:calc(min(150vw,980px) / -2) 0 0 calc(min(150vw,980px) / -2);border-radius:50%;opacity:0;
+  background:repeating-conic-gradient(rgba(255,120,70,.16) 0 1.5deg,transparent 1.5deg 10deg),radial-gradient(circle,transparent 30%,rgba(255,110,60,.14) 31%,transparent 32%,transparent 46%,rgba(255,110,60,.12) 47%,transparent 48%);
+  -webkit-mask:radial-gradient(circle,transparent 24%,#000 34%,#000 58%,transparent 70%);mask:radial-gradient(circle,transparent 24%,#000 34%,#000 58%,transparent 70%);
+  animation:mhin 1.4s 1.7s ease-out both,mhrot 90s 1.7s linear infinite}
+@keyframes mhin{from{opacity:0}to{opacity:1}}@keyframes mhrot{to{transform:rotate(360deg)}}
+.mrite .mcr{left:50%;top:0;bottom:0;width:4px;margin-left:-2px;opacity:0;transform-origin:50% 40%;
+  background:linear-gradient(transparent 4%,#b8291f 22%,#ff8a5a 38%,#fff2dc 42%,#ff8a5a 46%,#b8291f 62%,transparent 90%);box-shadow:0 0 24px 6px rgba(224,85,58,.7);animation:mcr 2.4s .15s cubic-bezier(.5,0,.3,1) both}
+@keyframes mcr{0%{transform:scaleY(0);opacity:0}12%{opacity:1}60%{transform:scaleY(1) scaleX(1);opacity:1}68%{transform:scaleY(1) scaleX(14);opacity:.95}100%{transform:scaleY(1.1) scaleX(90);opacity:0}}
+.mrite .mfl{inset:0;opacity:0;background:radial-gradient(circle at 50% 38%,rgba(255,236,210,.9),rgba(224,85,58,.6) 30%,rgba(60,6,6,0) 75%);animation:mfl 1s 1.55s ease-out both}
+@keyframes mfl{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+.mrite .mrg{left:50%;top:36%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;opacity:0;border:3px solid #ff9a6a;box-shadow:0 0 30px #e0553a,inset 0 0 30px #e0553a;animation:mrg 1.5s 1.6s cubic-bezier(.2,.6,.3,1) both}
+.mrite .r2{border-width:2px;animation-delay:1.9s;animation-duration:1.8s}
+@keyframes mrg{0%{transform:scale(.2);opacity:1}100%{transform:scale(7);opacity:0}}
+/* 窓そのものも、闇の中から重く降りてくる */
+html.deco.d-rite .pan-manifest{animation:mdesc 1.4s .25s cubic-bezier(.2,.7,.2,1) both,shake .5s 1.6s 3}
+@keyframes mdesc{from{transform:translateY(-26px) scale(1.04);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:600px){.mrite .mrg{width:120px;height:120px;margin:-60px 0 0 -60px}}
+
+/* ── 司祭の登場：司祭の座から勢力の色の光の柱が立ち、名を宣告する帯が出る（合計2.8秒、操作は止めない） ── */
+#fxl .prr{position:absolute;inset:0}
+.prr i{position:absolute;display:block}
+.prr .pv{inset:0;opacity:0;background:radial-gradient(circle at var(--x) var(--y),transparent 0 50px,rgba(0,0,0,.6) 300px);animation:prv 2.8s ease both}
+@keyframes prv{0%{opacity:0}14%,62%{opacity:1}100%{opacity:0}}
+.prr .pc{left:var(--x);top:calc(var(--y) + var(--h) / 2);width:calc(var(--w) * 1.7);height:min(75vh,560px);margin-left:calc(var(--w) * -.85);transform-origin:50% 100%;opacity:0;
+  background:linear-gradient(to top,var(--c1),var(--c2) 35%,transparent 92%);mix-blend-mode:screen;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent);mask:linear-gradient(90deg,transparent,#000 38%,#000 62%,transparent);
+  translate:0 -100%;animation:prc 2.5s cubic-bezier(.2,.7,.3,1) both}
+@keyframes prc{0%{transform:scaleY(0) scaleX(.4);opacity:0}18%{opacity:.85}35%{transform:scaleY(1) scaleX(1)}70%{opacity:.6}100%{transform:scaleY(1.05) scaleX(.2);opacity:0}}
+.prr .pg{left:calc(var(--x) - var(--w) / 2 - 4px);top:calc(var(--y) - var(--h) / 2 - 4px);width:calc(var(--w) + 8px);height:calc(var(--h) + 8px);border-radius:999px 999px 10px 10px;opacity:0;
+  box-shadow:0 0 22px 6px var(--c1),inset 0 0 16px var(--c2);animation:prg 2.6s ease-out both}
+@keyframes prg{0%{opacity:0}12%{opacity:1}30%{opacity:.55}45%{opacity:.95}100%{opacity:0}}
+.prr .pr{left:var(--x);top:var(--y);width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:2px solid var(--c1);box-shadow:0 0 16px var(--c1);opacity:0;animation:prr 1s .1s ease-out both}
+.prr .p2{animation-delay:.35s;border-color:var(--c2);box-shadow:0 0 16px var(--c2)}
+@keyframes prr{0%{transform:scale(.3);opacity:1}100%{transform:scale(3.4);opacity:0}}
+.prr .pe{left:var(--x);top:var(--y);width:var(--s);height:var(--s);border-radius:50%;background:#ffe2b8;box-shadow:0 0 8px 2px var(--c1);opacity:0;animation:pre 1.6s var(--dl) cubic-bezier(.3,.6,.4,1) both}
+@keyframes pre{0%{transform:none;opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.prr .pb{position:absolute;left:50%;top:clamp(90px,var(--y),calc(100% - 90px));translate:-50% -50%;min-width:min(78vw,440px);padding:10px 48px 12px;text-align:center;opacity:0;
+  background:linear-gradient(90deg,transparent,rgba(10,5,4,.92) 18%,rgba(10,5,4,.92) 82%,transparent);
+  border-image:linear-gradient(90deg,transparent,rgba(210,173,98,.8) 25%,rgba(210,173,98,.8) 75%,transparent) 1;border-style:solid;border-width:1px 0;
+  animation:prb 2.8s .25s cubic-bezier(.2,.7,.3,1) both}
+.prr .pb small{display:block;font-size:12px;letter-spacing:.3em;color:#d6c3a0;text-shadow:0 1px 0 #000}
+.prr .pb b{display:block;margin-top:2px;font-family:var(--font-title);font-weight:800;font-size:clamp(22px,5.5vw,32px);letter-spacing:.12em;color:#fff1dc;text-shadow:0 1px 0 #000,0 0 14px var(--c1),0 0 34px var(--c2)}
+@keyframes prb{0%{transform:scaleX(.55);opacity:0;letter-spacing:.4em}14%{transform:none;opacity:1}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+/* 「動きを減らす」設定：光らせず、名の帯だけを2.8秒そっと出す */
+@media (prefers-reduced-motion:reduce){#fxl>.prr.rm{display:block}.prr.rm i{display:none}.prr.rm .pb{opacity:1}}
+</style>
 <script id="sfx">
 /* ===== 効果音 =====
    外部の音声ファイルは使わず、Web Audio でその場で合成する。
@@ -1557,6 +1616,8 @@ const SFX=(()=>{
     die:(t,d)=>{noise(t,{dur:.25,vol:.35,type:'highpass',f:1100,dest:d});thud(t+.02,{f:50,vol:.55,dur:.9,dest:d});
       for(let i=0;i<5;i++)noise(t+.1+i*.08+Math.random()*.05,{dur:.07,vol:.1,type:'bandpass',f:1500+Math.random()*1800,q:6,dest:d})},
     open:(t,d)=>{thud(t,{f:46,vol:.35,dur:1,dest:d});bell(t+.05,73.4,{dur:5,vol:.28,dest:d})},
+    // 司祭の登場：低い衝撃、深い鐘、暗い合唱のうなり
+    priest:(t,d)=>{thud(t,{f:42,vol:.6,dur:1.6,dest:d});noise(t,{dur:1.2,vol:.08,f:600,f2:120,att:.3,dest:d});bell(t+.12,98,{dur:5,vol:.2,dest:d});bell(t+.5,146.8,{dur:4,vol:.1,dest:d});pad(t+.25,[49,73.4],{dur:3,vol:.1,att:.7,dest:d,dark:1})},
     win:(t,d)=>{bell(t,98,{dur:3.6,vol:.2,dest:d});bell(t+.45,146.8,{dur:3.6,vol:.15,dest:d})},
     lose:(t,d)=>{bell(t,87.3,{dur:3.6,vol:.2,dest:d});bell(t+.45,82.4,{dur:3.6,vol:.16,dest:d})},
     draw:(t,d)=>{bell(t,87.3,{dur:2.6,vol:.16,dest:d})},
@@ -1597,7 +1658,7 @@ const SFX=(()=>{
     try{S[name](ctx.currentTime+.02+delay,bus(),arg)}catch(e){console.warn('SFX',name,e)}};
 
   // 画面の状態から「いま鳴らす音」を決める（render() の最後に毎回呼ばれる）
-  let seen=new Set(),lastOv=null,lastDev=null;
+  let seen=new Set(),lastOv=null,lastDev=null,lastPrn=0;
   const tick=(UI,G,app)=>{
     if(UI){const side=['list','gloss','settings','restore'];let sc=UI.screen;if(side.includes(sc)){const st=UI.stack||[];for(let i=st.length-1;i>=0;i--)if(!side.includes(st[i])){sc=st[i];break}}
       setTrack(UI.opening?'open':(sc==='game'||sc==='duo')&&G&&!(UI.screen!==sc&&G.over)?'battle':'menu')}
@@ -1614,6 +1675,7 @@ const SFX=(()=>{
       else if(t==='end'){const b=G?G.bal:0;play(b>0?'victory':b<0?'defeat':'draw')}
     }
     lastOv=ov||null;
+    if(UI.prnSnd&&UI.prnSnd!==lastPrn)play('priest');lastPrn=UI.prnSnd||0;
     // 「動きを減らす」設定では喰らわれる場面がすぐ終わるので、一撃だけにする
     if(UI.devour&&UI.devour!==lastDev&&!UI.devour.done){if(reduced())play('die');else play('devour',0,UI.devour.loser)}
     lastDev=UI.devour||null;
@@ -3475,10 +3537,10 @@ function detail(){
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
-const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
+const OPT=(()=>{const o={olk:true,pv:true,tmpart:true,deco:true,dpan:true,dbtn:true,dhd:true,dband:true,dbook:true,dfac:true,dman:true,dtitle:true,dtop:true,dtut:true,drust:true,dboard:true,dcard:true,drite:true};try{Object.assign(o,JSON.parse(localStorage.getItem('shiku.opt')||'{}'))}catch(e){}return o})();
 /* 画面の飾り（中世のイコン画風）。「通常」で全部を外し、「装飾」のときは部品ごとに入/切できる。
    部品を足すときは、ここに [OPTの名前, 名前, 説明] を足し、<style id="deco-…"> に html.deco.d-○○ で始まる CSS を書く（○○は OPT の名前から先頭の d を除いたもの） */
-const DECO_PARTS=[['dcard','札の面','札の縁を古い青銅の額にし、支配力の数・格・効果・状態の印を、盤面と同じ苔むした石に刻む'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
+const DECO_PARTS=[['drite','登場の演出','司祭が現れると勢力の色の光の柱と名の宣告を、悪神の顕現では祭壇の裂け目・立ちのぼる煙・衝撃の輪を出す'],['dcard','札の面','札の縁を古い青銅の額にし、支配力の数・格・効果・状態の印を、盤面と同じ苔むした石に刻む'],['dboard','石の盤面','対戦の背景を、燭台の灯りに照らされた苔むした石にし、捧げた札の下に勢力ごとの跡（生＝血・老＝枯れた根・病＝カビ・死＝ひびと剥がれ）を残す'],['drust','古錆びの部品','上のボタン・札の枚数・支配力・献納の印・判定の見通し・記録・天秤・悪神の腹を、赤錆と緑青の浮いた古い青銅にする'],['dpan','小窓','説明や結果の小窓を、眼と炎の額縁で囲む'],['dbtn','ボタン','大事なボタンを金箔の板に、ほかのボタンを金で縁取った黒い板にする'],['dhd','見出し','見出しの印を金の光輪に、儀式の名前を翼のある眼の紋つきの金の帯にする'],['dband','飾りの帯','タイトル・儀式の始まり・負けの決着に、手・変わっていく人・眼の紋の帯を置く'],['dbook','金の書板','遊び方と、選んだ用語を、金箔の板に黒い文字で書く'],['dfac','勢力の印と札の面','生・老・病・死の印を勢力ごとの手の紋にし、札の面と印の色のにじみを抑える'],['dman','顕現と決着','顕現の小窓に眼と血の帯と紋、決着の小窓を勝ちは金箔と炎、負けは垂れる血と荊で飾る。眼の群れを重ねずに並べる'],['dtitle','タイトル','題字を剣と手の黒い額に入れ、メニューに紋と金の二重線を付ける'],['dtop','タイトル画面','背景いっぱいに心臓を掲げる青い人物の絵を置き、題字を赤い眼の紋に、生老病死の手を光輪に、ボタンを金の銘板にする'],['dtut','手ほどきの窓','手ほどきの案内を、金の二重線で縁取った黒い書板にする']];
 const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',!!OPT.deco);for(const [k] of DECO_PARTS)c.toggle('d-'+k.slice(1),!!OPT[k])};applyDeco();
 // 判定の見通し：今のまま判定したら、どちらが何点差で勝ち、寵愛がいくつ動くか
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
@@ -3684,7 +3746,7 @@ function overlay(){
     h=`<div class="fn fn-${w}">${EYE('ir2',1)}<p class="mf1">${G.race?'捧げ比べ　決着':G.endless?'果てしない祀戰　決着':'顕現の儀　決着'}</p><h2 class="mf2">${big}</h2><p class="fnt">${F[0]}</p><p class="mf3">${F[1]}</p>
     <div class="vs mf4">${G.race?`<div>蓄え<b>${G.store.p} 対 ${G.store.c}</b></div>`:`<div>最終の天秤<b>${SGN(b)}</b></div>`}<div>儀式の数<b>${G.round}</b></div></div>
     <div class="row mf4"><button class="btn ghost" data-a="close">盤面を見る</button><button class="btn" data-a="again">もう一度</button><button class="btn ghost" data-a="home">タイトルへ</button></div></div>`}
-  return`<div class="ov ov-${o.t}"><div class="pan pan-${o.t}">${h}</div></div>`;
+  return`<div class="ov ov-${o.t}">${o.t==='manifest'?MRITE:''}<div class="pan pan-${o.t}">${h}</div></div>`;
 }
 const FXL=()=>{let l=document.getElementById('fxl');if(!l){l=document.createElement('div');l.id='fxl';document.body.appendChild(l)}return l};
 function burst(r,o){const l=FXL(),cx=r.left+r.width/2,cy=r.top+r.height/2,box=document.createElement('div');box.className='fxb '+(o.cls||'');box.style.left=cx+'px';box.style.top=cy+'px';let h='';
@@ -3695,6 +3757,29 @@ function burst(r,o){const l=FXL(),cx=r.left+r.width/2,cy=r.top+r.height/2,box=do
   for(let i=0;i<(o.n||0);i++){const a=Math.random()*Math.PI*2,d=(o.d||50)*(.5+Math.random()*.8),sz=(o.sz||4)*(.6+Math.random()*.8);h+=`<i class="pt ${o.shard?'sh':''}" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+(o.fall||0)}px;--r:${Math.round(Math.random()*720-360)}deg;width:${sz}px;height:${o.shard?sz*1.6:sz}px;animation-delay:${Math.round(Math.random()*(o.jit||80))}ms;animation-duration:${(o.dur||700)+Math.round(Math.random()*300)}ms"></i>`}
   box.innerHTML=h;l.appendChild(box);setTimeout(()=>box.remove(),(o.dur||700)+1400)}
 let fxSeen=new Set();
+/* ===== 登場の演出（飾り「登場の演出」） =====
+   悪神の顕現：顕現の窓の後ろに、祭壇の裂け目・立ちのぼる煙・衝撃の輪・ゆっくり回る光輪を置く（CSS は deco-rite）。
+   司祭の登場：司祭が新しく現れたとき、司祭の座から勢力の色の光の柱が立ち、名を宣告する帯が出る。
+   試合の始め・再開のときに既にいる司祭には出さない。重ね表示（判定など）が出ている間は待って、閉じてから出す。 */
+const MRITE='<div class="mrite" aria-hidden="true"><i class="mdk"></i><i class="msm s1"></i><i class="msm s2"></i><i class="msm s3"></i><i class="mhalo"></i><i class="mcr"></i><i class="mrg"></i><i class="mrg r2"></i><i class="mfl"></i></div>';
+const prnSeen=new WeakMap();let prnPend=[];
+function priestWatch(){if(!G||!G.P)return;const was=prnSeen.get(G),now={p:G.P.p&&G.P.p.f,c:G.P.c&&G.P.c.f};prnSeen.set(G,now);
+  if(was)for(const s of ['p','c'])if(now[s]&&now[s]!==was[s])prnPend.push({s,k:now[s],g:G});
+  prnPend=prnPend.filter(x=>x.g===G);
+  if(!prnPend.length||UI.ov||UI.devour||!OPT.deco||!OPT.drite)return;
+  let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
+  const list=prnPend;prnPend=[];list.forEach((x,i)=>setTimeout(()=>priestRise(x.s,x.k,rm),i*900))}
+function priestRise(s,k,rm){const el=$app.querySelector(`.prn[data-s="${s}"]`);if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
+  const P=PRIESTS[k];if(!P)return;const fs=P.pair||[k],c1=`var(--${fs[0]})`,c2=`var(--${fs[1]||fs[0]})`;
+  const l=FXL(),box=document.createElement('div');box.className='prr'+(rm?' rm':'');
+  box.style.cssText=`--c1:${c1};--c2:${c2};--x:${r.left+r.width/2}px;--y:${r.top+r.height/2}px;--w:${r.width}px;--h:${r.height}px`;
+  const who=s==='p'?'あなた':'敵',fk=fs.map(f=>FAC[f].k).join('と');
+  let h='<i class="pv"></i><i class="pc"></i><i class="pg"></i><i class="pr"></i><i class="pr p2"></i>';
+  if(!rm)for(let i=0;i<14;i++)h+=`<i class="pe" style="--dx:${Math.round((Math.random()-.5)*r.width*1.4)}px;--dy:${-Math.round(80+Math.random()*160)}px;--dl:${Math.round(150+Math.random()*700)}ms;--s:${(2+Math.random()*3).toFixed(1)}px"></i>`;
+  h+=`<div class="pb"><small>${who}の祭壇に　${fk}の司祭</small><b>${esc(P.name)}</b></div>`;
+  box.innerHTML=h;l.appendChild(box);UI.prnSnd=(UI.prnSnd||0)+1;
+  try{SFX.tick(UI,G,null)}catch(e){}
+  setTimeout(()=>box.remove(),3000)}
 /* ===== 場面の空気（判定・顕現・決着） =====
    画面のいちばん上の層 #sfl に、火の粉・灰・光の粒を出す。
    重なり：盤面 < #fxl(7) < 重ね表示 .ov(9) < #sfl(10)。押す操作のじゃまをしないよう pointer-events:none。
@@ -3964,6 +4049,7 @@ function render(){
   try{cardFx()}catch(e){}
   try{BOARD.tick()}catch(e){console.warn('BOARD',e)}
   try{sceneFx()}catch(e){}
+  try{priestWatch()}catch(e){console.warn('PRN',e)}
   try{SFX.tick(UI,G,$app)}catch(e){}
   try{tutDraw()}catch(e){console.warn('tut',e)}
   if(UI.ov&&UI.ov.t==='open'&&!UI.ov.tm){const ov=UI.ov;ov.tm=1;setTimeout(()=>{if(UI.ov===ov){UI.ov=null;render()}},4200)}
