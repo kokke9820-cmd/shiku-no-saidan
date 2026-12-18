@@ -1593,22 +1593,30 @@ html.deco.d-gild.d-pan :is(.pan:not(.pan-manifest):not(.pan-fin):not(.pan-rules)
 html.deco.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr.jpg)}
 html.deco.d-gild.d-pan .pan.pan-verdict.pan-verdict.pan-verdict.pan-verdict{border-image-source:url(art/ui/flfr-g.jpg)}
 html.deco.d-gild.d-man .pan-fin:has(.fn-p){border-image-source:url(art/ui/gold-g.jpg)}
+/* 数字の読みやすさ：石の円盤の数（札の支配力）と司祭の数を、黒い縁取りで地の模様から浮かせる */
+html.deco.d-card .card:not(.deity) .pw{font-weight:800;color:#fff3dc;text-shadow:0 1px 0 #000,0 0 2px #000,0 0 4px #000,0 0 8px rgba(255,160,70,.5)}
+html.deco.d-card .card:not(.deity) .pw::before{inset:12%}
+html.deco.d-card .card:not(.deity) .pw.up{color:#e4ffd0;text-shadow:0 1px 0 #000,0 0 2px #000,0 0 4px #000,0 0 8px rgba(130,220,100,.8)}
+html.deco.d-card .card:not(.deity) .pw.dn{color:#ffd0c0;text-shadow:0 1px 0 #000,0 0 2px #000,0 0 4px #000,0 0 8px rgba(230,50,30,.8)}
+html.deco.d-fin .gm .prn .pp{color:#fff;font-weight:800;text-shadow:0 1px 0 #000,0 0 2px #000,0 0 4px rgba(0,0,0,.8)}
 </style>
 <style id="deco-tex">
 /* 飾りの部品「全体の質感」：平らだった絵に、左上の灯りの照りと彫りの影と細かい粒を足す（SVG のフィルター #tx） */
 /* 天秤（儀式の始まり） */
 html.deco.d-tex .scale>g{filter:url(#txl)}
 /* 悪神の目：瞼・虹彩・輪。瞳はずっと動くので、重くならないよう瞳の入った束にはかけず、ひとつずつかける */
-html.deco.d-tex .eye .rng{filter:url(#txl)}html.deco.d-tex .eye .lid>:not(.pup){filter:url(#tx)}
+html.deco.d-tex .eye .rng,html.deco.d-tex .eye .lid:not(.lp){filter:url(#txl)}
 /* 金の線の飾り絵（顕現・決着の窓の顔・眼の紋など） */
 html.deco.d-man.d-tex{--kgl:url(#tx) drop-shadow(0 0 1px #d8b46acc) drop-shadow(0 0 .5px #d8b46a)}
 /* 右の顔は、左右反転（transform）すると質感のフィルターが黒くつぶれるので、反転済みの絵を使う */
+html.deco.d-man.d-tex .pan-manifest::before{background-image:url(art/ui/k-face-c.png)}
 html.deco.d-man.d-tex .pan-manifest::after{transform:none;background-image:url(art/ui/k-face-m.png)}
+/* k-face-c.png・k-face-m.png は、もとの絵の菱形の外に残っていた切り抜きの欠片（細い線）を消したもの */
 html.deco.d-tex .opsig{filter:url(#tx) drop-shadow(0 0 18px #c8963a88)}
 /* 手の紋（札の面と勢力の印）は、絵そのものに照りと影 */
 html.deco.d-tex .ofe{filter:url(#tx)}
 /* ボタン・見出しの金箔：擦れてひびの入った古い金箔に（上に重ねる淡い金で、字は読める明るさのまま） */
-html.deco.d-tex{--dk-leaf:url(art/ui/gold-g.jpg)}
+html.deco.d-tex{--dk-leaf:url(art/ui/gold-g.jpg);--dk-tint:linear-gradient(#e0bf7cc8,#cfa864c0)}
 </style>
 <script id="sfx">
 /* ===== 効果音 =====
@@ -4178,7 +4186,7 @@ function devBlackout(){document.querySelectorAll('.blkout').forEach(x=>x.remove(
 // 負け：画面じゅうに悪神の目が開いて増えていき、すき間なく埋め尽くしてから暗転（0.9〜3.3秒で増えて埋め尽くす → 3.8秒から暗転）
 // 目は1枚の画像（data URL）にして使い回す。絵は最初に1回だけ描かれ、あとは開く動き（transform と opacity）だけなので軽い
 // 悪神の眼：黒地に金の線で描く。黒褐色のまぶたに金の刻み、赤い虹彩、細く尖った黒い瞳。ring で外側に二重の輪と印を付ける
-const EYE=(id,ring,extra='')=>`<svg class="eye${ring?' rg':''}" viewBox="${ring?'-52 -46 304 202':'-52 -30 304 170'}" aria-hidden="true"><defs><radialGradient id="${id}" cx="50%" cy="50%"><stop offset="0" stop-color="#b3261c"/><stop offset=".72" stop-color="#8a1a14"/><stop offset="1" stop-color="#4a0b08"/></radialGradient></defs>${ring?`<g class="rng" fill="none" stroke="#c9a560"><circle cx="100" cy="55" r="97" stroke-width="1.6"/><circle cx="100" cy="55" r="81" stroke-width="1.1"/>${[30,60,90,120,150,210,240,270,300,330].map(a=>{const x=100+89*Math.cos(a*Math.PI/180),y=55+89*Math.sin(a*Math.PI/180);return`<path d="M${(x-3).toFixed(1)} ${y.toFixed(1)}h6M${x.toFixed(1)} ${(y-3).toFixed(1)}v6" stroke-width="1.4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="#c9a560"/>`}).join('')}<path d="M-6 55h7M199 55h7M-2 51v8M202 51v8" stroke-width="1.4"/></g>`:''}<g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#17100b" stroke="#c9a560" stroke-width="2"/><path d="M16 55 Q100 -12 184 55" fill="none" stroke="#c9a560" stroke-width="4" stroke-dasharray="1 5"/><path d="M16 55 Q100 122 184 55" fill="none" stroke="#c9a560" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 6"/><path d="M27 55 Q100 1 173 55 Q100 109 27 55Z" fill="#2c2621" stroke="#c9a560" stroke-width="1.2"/><path d="M60 33 Q51 55 60 77M140 33 Q149 55 140 77M100 6v5M100 99v5" fill="none" stroke="#c9a560" stroke-width="1.2"/><circle cx="100" cy="55" r="32" fill="url(#${id})" stroke="#0a0505" stroke-width="2"/><g class="pup"><path d="M100 26 Q108.5 55 100 84 Q91.5 55 100 26Z" fill="#050203" stroke="#050203" stroke-width="3" stroke-dasharray="1 1.6"/></g></g>${extra}</svg>`;
+const EYE=(id,ring,extra='')=>`<svg class="eye${ring?' rg':''}" viewBox="${ring?'-52 -46 304 202':'-52 -30 304 170'}" aria-hidden="true"><defs><radialGradient id="${id}" cx="50%" cy="50%"><stop offset="0" stop-color="#b3261c"/><stop offset=".72" stop-color="#8a1a14"/><stop offset="1" stop-color="#4a0b08"/></radialGradient></defs>${ring?`<g class="rng" fill="none" stroke="#c9a560"><circle cx="100" cy="55" r="97" stroke-width="1.6"/><circle cx="100" cy="55" r="81" stroke-width="1.1"/>${[30,60,90,120,150,210,240,270,300,330].map(a=>{const x=100+89*Math.cos(a*Math.PI/180),y=55+89*Math.sin(a*Math.PI/180);return`<path d="M${(x-3).toFixed(1)} ${y.toFixed(1)}h6M${x.toFixed(1)} ${(y-3).toFixed(1)}v6" stroke-width="1.4"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="#c9a560"/>`}).join('')}<path d="M-6 55h7M199 55h7M-2 51v8M202 51v8" stroke-width="1.4"/></g>`:''}<g class="lid"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#17100b" stroke="#c9a560" stroke-width="2"/><path d="M16 55 Q100 -12 184 55" fill="none" stroke="#c9a560" stroke-width="4" stroke-dasharray="1 5"/><path d="M16 55 Q100 122 184 55" fill="none" stroke="#c9a560" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 6"/><path d="M27 55 Q100 1 173 55 Q100 109 27 55Z" fill="#2c2621" stroke="#c9a560" stroke-width="1.2"/><path d="M60 33 Q51 55 60 77M140 33 Q149 55 140 77M100 6v5M100 99v5" fill="none" stroke="#c9a560" stroke-width="1.2"/><circle cx="100" cy="55" r="32" fill="url(#${id})" stroke="#0a0505" stroke-width="2"/></g><g class="lid lp"><g class="pup"><path d="M100 26 Q108.5 55 100 84 Q91.5 55 100 26Z" fill="#050203" stroke="#050203" stroke-width="3" stroke-dasharray="1 1.6"/></g></g>${extra}</svg>`;
 const SEYE='url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 110"><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#17100b" stroke="#000" stroke-width="12"/><path d="M6 55 Q100 -22 194 55 Q100 132 6 55Z" fill="#17100b" stroke="#c9a560" stroke-width="3"/><path d="M18 55 Q100 -10 182 55" fill="none" stroke="#c9a560" stroke-width="5" stroke-dasharray="1.5 5"/><path d="M18 55 Q100 120 182 55" fill="none" stroke="#c9a560" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 8"/><path d="M30 55 Q100 4 170 55 Q100 106 30 55Z" fill="#241c16" stroke="#c9a560" stroke-width="1.6"/><circle cx="100" cy="55" r="27" fill="#8a1a14" stroke="#050203" stroke-width="2.5"/><path d="M100 30 Q107 55 100 80 Q93 55 100 30Z" fill="#050203"/></svg>`)+'")';
 document.documentElement.style.setProperty('--seye-s',SEYE);document.documentElement.style.setProperty('--backimg','url(art/back-eye.jpg)');
 function eyeSwarm(){const W=innerWidth,H=innerHeight,cell=Math.max(72,Math.sqrt(W*H/70)),dy=cell*.7,rows=Math.ceil(H/dy)+1,cols=Math.ceil(W/cell)+1;let h='';
