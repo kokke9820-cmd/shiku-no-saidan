@@ -3160,7 +3160,7 @@ function settingsScreen(){const tab=(on,a,v,l,ex='')=>`<button class="tab ${on?'
    <div class="optr"><div><b>BGM の音量</b><div class="m">効果音の「音量」もかかる</div></div><div class="volr"><input type="range" id="bgmvol" min="0" max="100" step="5" value="${SFX.bvol}" aria-label="BGM の音量" ${SFX.bgm?'':'disabled'}><output id="bgmvolv">${SFX.bvol}</output></div></div></section>
   <section class="sbox"><h3>敵のレベル</h3><div class="tabs">${[[1,'レベル1 目先の一手'],[2,'レベル2 先を読む'],[3,'レベル3 深く読む']].map(([v,l])=>tab(UI.lvl===v,'lvl',v,l)).join('')}</div></section>
   <section class="sbox"><h3>カードの絵</h3><div class="optr"><div><b>仮の絵</b><div class="m">絵がまだないカードに、生・老・病・死それぞれの仮の絵を出す</div></div><div class="tabs">${tab(OPT.tmpart,'opt',1,'表示する',' data-k="tmpart"')}${tab(!OPT.tmpart,'opt',0,'隠す',' data-k="tmpart"')}</div></div></section>
-  <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央に「今のまま判定すると」どちらが何点上回るか、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'表示する',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'隠す',` data-k="${k}"`)}</div></div>`).join('')}</section>
+  <section class="sbox"><h3>試合中の手がかり</h3>${[['olk','判定の見通し','中央の「見通し」に、今のまま判定したときの優勢・劣勢の点差と、動く寵愛の量を出す'],['pv','出したときの効果','カードの詳細に、この状況で出したときにかかる効果と、出したあとの点差を出す']].map(([k,l,d])=>`<div class="optr"><div><b>${l}</b><div class="m">${d}</div></div><div class="tabs">${tab(OPT[k],'opt',1,'表示する',` data-k="${k}"`)}${tab(!OPT[k],'opt',0,'隠す',` data-k="${k}"`)}</div></div>`).join('')}</section>
   </div>`}
 function HD(k,t,p){return`<span class="hdx"><span class="sig" aria-hidden="true">${k}</span><span><span class="hdt">${t}</span>${p?`<span class="hdp">${p}</span>`:''}</span></span>`}
 function toast(c,sub){if(!c)return;let t=document.getElementById('tst');if(!t){t=document.createElement('div');t.id='tst';t.setAttribute('role','status');document.body.appendChild(t)}const d=D[c.id];
@@ -3471,7 +3471,7 @@ function detail(){
   if(c.hid&&c.side==='c')return`<div class="det">${cardHTML(c,'','none')}<div><h3>伏せ札</h3><div class="fm">敵の怨 ・ 支配力 ${2*(c.age||0)}（積怨${c.age||0}×2）として数える</div><p>中身は分からない。条件に合うカードを出すと噴き出す。カードの効果の対象にはならない。</p></div><div class="act">${act}</div></div>`;
   const d=D[c.id];const pv=inHand&&!UI.review&&OPT.pv?previews()[c.uid]:null;
   let pvl='';if(pv){const body=D[c.id].kw==='共喰い'?'山札の一番上しだいで結果が変わる（共喰い）。':pv.gone?'このカードは祭壇に残らない。':pv.hid?'伏せ札として置かれ、積怨×2（はじめは2）として数える。':`${pv.fx.length?`<span class="pvfx">${pv.fx.map(f=>`<i class="${f.n>0?'up':'dn'}">${esc(f.t)}${f.src&&D[f.src]&&f.src!==c.id?`（${esc(D[f.src].name)}）`:''} ${f.n>0?'＋':'−'}${Math.abs(f.n)}</i>`).join('')}</span>`:'<span class="pvfx"><i>かかる効果なし</i></span>'}<b class="pvp">支配力 ${d.pow} → ${pv.pow}</b>`;
-    pvl=`<div class="pvl"><button class="pvt" data-a="pvopen">${UI.pvOpen?'▲':'▼'} この状況で出したときの効果</button>${UI.pvOpen?`<div class="pvbody">${body}${(()=>{const nd=total(G,'p')+pv.me-(total(G,'c')+pv.op);return`<div class="pvd">出したあとの差：${nd>0?`あなたが ${nd} 上回る`:nd<0?`敵が ${-nd} 上回る`:'同点'}</div>`})()}<small>敵が同時に出すカードと伏せた怨は含まない</small></div>`:''}</div>`}
+    pvl=`<div class="pvl"><button class="pvt" data-a="pvopen">${UI.pvOpen?'▲':'▼'} この状況で出したときの効果</button>${UI.pvOpen?`<div class="pvbody">${body}${(()=>{const nd=total(G,'p')+pv.me-(total(G,'c')+pv.op);return`<div class="pvd">出したあと：${nd>0?`優勢 +${nd}`:nd<0?`劣勢 −${-nd}`:'同点'}</div>`})()}<small>敵が同時に出すカードと伏せた怨は含まない</small></div>`:''}</div>`}
   return`<div class="det">${cardHTML(c,'','none')}<div><h3>${esc(d.name)}</h3>${pvl}<div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${eff(c)!==d.pow?`（いま ${eff(c)}${c.decay?`・永久に−${c.decay}`:''}）`:''}${d.kw?` ・ 【${d.kw}】`:''}</div>
   ${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}${G.manifest?'（いま有効）':'（顕現の儀でのみ働く）'}</p>`:''}${c.fx&&c.fx.length?`<div class="chips cfx">${c.fx.map(e=>`<button class="chip" ${e.src&&D[e.src]?`data-a="info" data-id="${e.src}"`:''}>${esc(e.t)} ${e.n>0?'＋':'−'}${Math.abs(e.n)}${e.src&&D[e.src]?`・${esc(D[e.src].name)}`:''}</button>`).join('')}</div>`:''}${c.carried?'<p class="fm">前の儀式から祭壇に残っている</p>':''}${D[c.id].text?`<div class="chips cfx">${termsOf(D[c.id]).map(t=>`<button class="chip tchip" data-a="term" data-id="${t.id}">${esc(t.n)}</button>`).join('')}</div>`:''}${c.bleed?'<p class="fm">出血中：献納が進むたびに−1</p>':''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}</div></div>`;
 }
@@ -3484,9 +3484,9 @@ const applyDeco=()=>{const c=document.documentElement.classList;c.toggle('deco',
 function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=total(G,'c');
   const special=G.manifest&&(G.aspect==='duelist'||G.aspect==='scorn');
   const d=tp-tc,stake=Math.max(0,tp+tc)+(G.pot||0),amt=G.manifest&&G.aspect==='wrath'?stake*2:stake,rem=G.steps-G.step;
-  const who=special?'<span>相の決まりで判定が変わる</span>':d>0?`<b class="up">あなたが ${d} 上回る</b>`:d<0?`<b class="dn">敵が ${-d} 上回る</b>`:'<b>同点</b>';
-  let tip='';if(!special&&rem>0&&d<0&&-d>7*rem)tip='<small>差が大きい。弱いカードで損を抑える手もある</small>';else if(!special&&rem>0&&d>0&&d>7*rem)tip='<small>ほぼ勝ち。強いカードは温存できる</small>';
-  return`<div class="olk"><span class="t">今のまま判定すると</span>${who}<span>動く寵愛 <b>${amt}</b></span>${tip}</div>`}
+  const who=special?'<span>相で判定が変わる</span>':d>0?`<b class="up">優勢 +${d}</b>`:d<0?`<b class="dn">劣勢 −${-d}</b>`:'<b>同点</b>';
+  let tip='';if(!special&&rem>0&&d<0&&-d>7*rem)tip='<small>大差。弱い札で損を抑える手も</small>';else if(!special&&rem>0&&d>0&&d>7*rem)tip='<small>ほぼ勝ち。強い札は温存できる</small>';
+  return`<div class="olk"><span class="t">見通し</span>${who}<span>寵愛 <b>${amt}</b></span>${tip}</div>`}
 function previews(){const key=[G.round,G.step,G.S.p.hand.map(x=>x.uid+':'+eff(x)).join(','),G.S.p.altar.map(x=>x.uid+':'+eff(x)).join(','),G.S.c.altar.map(x=>x.uid+':'+eff(x)).join(','),G.F.p.passion].join('|');
   if(UI.pvKey===key)return UI.pv;const out={};const t0p=total(G,'p'),t0c=total(G,'c');
   for(const c of G.S.p.hand){if(out[c.id+':'+eff(c)]){out[c.uid]=out[c.id+':'+eff(c)];continue}
