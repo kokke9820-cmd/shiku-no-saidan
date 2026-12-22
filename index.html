@@ -791,6 +791,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .opq{font-family:var(--font-title);font-size:clamp(20px,4vw,30px);letter-spacing:.4em;text-indent:.4em;color:var(--gold);margin:0}
 .opbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.opbtns .btn{min-height:50px;padding:0 22px;font-size:16px}
 .opnote{font-size:13px;color:#d6c8b0;margin:0}
+@media (max-height:480px){.opgate{gap:8px;padding:10px 24px}.opsig{width:72px}}
 /* 飛ばすボタン：始まる前は小さく下に、始まったあとは右上に出す */
 .opskip0{min-height:40px;padding:0 16px;font-size:13px;opacity:.85}
 .opskip{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:40px;padding:0 16px;font-size:13px;letter-spacing:.2em;background:#0008;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -1473,7 +1474,8 @@ html.deco.d-top .tt-m.x1{--x:213}html.deco.d-top .tt-m.x2{--x:448}html.deco.d-to
   html.deco.d-top .tt-b small{display:none}}
 /* 縦長の画面：絵の左右が切れて金帯の空きが足りないので、上下に同じ金の帯を描き、項目を3つずつ並べる。大きなボタンは縦に3つ */
 @media (orientation:portrait){
-  html.deco.d-top .ttop{--fs:calc(100vw * .095)}
+  /* 上の帯が2段なので、心臓の先が隠れないよう絵を下げる（下の空きは下の帯に隠れる） */
+  html.deco.d-top .ttop{--fs:calc(100vw * .095);background-position:center calc(30px + env(safe-area-inset-top))}
   html.deco.d-top .tt-big{flex-direction:column;gap:9px;bottom:calc(72px + 2 * var(--vh))}
   html.deco.d-top .tt-b{width:min(64vw,290px);min-height:58px}html.deco.d-top .tt-b.hi{width:min(74vw,330px);min-height:70px}
   html.deco.d-top .tt-band{position:absolute;left:0;right:0;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:3px 0;padding:5px 0 6px;background:linear-gradient(#7a140c,#4a0806)}
@@ -1481,10 +1483,7 @@ html.deco.d-top .tt-m.x1{--x:213}html.deco.d-top .tt-m.x2{--x:448}html.deco.d-to
   html.deco.d-top .b-hi{top:0;padding-top:calc(5px + env(safe-area-inset-top));box-shadow:0 2px 0 #d6b066,0 3px 0 #2a1206,0 6px 14px #000a}
   html.deco.d-top .tt-m{position:relative;left:auto;top:auto;transform:none;width:auto;height:30px;font-size:min(3.6vw,15px);
     background:linear-gradient(#e6c47a,#c89a4a);box-shadow:inset 0 1px 0 #2a1206,inset 0 -1px 0 #2a1206}
-  html.deco.d-top .tt-m:not(:nth-child(3n+1))::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;transform:translateY(-50%) rotate(45deg);background:#2a1206;box-shadow:0 0 0 2px #c89a4a,0 0 0 3px #2a1206;z-index:1}
-  /* 上の帯は4つ（試験対戦・保存と復元・手ほどき・設定）なので、1段に4つ並べる */
-  html.deco.d-top .b-hi{grid-template-columns:repeat(4,1fr)}html.deco.d-top .b-hi .tt-m{font-size:min(3.2vw,15px)}
-  html.deco.d-top .b-hi .tt-m:nth-child(4)::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;transform:translateY(-50%) rotate(45deg);background:#2a1206;box-shadow:0 0 0 2px #c89a4a,0 0 0 3px #2a1206;z-index:1}}
+  html.deco.d-top .tt-m:not(:nth-child(3n+1))::before{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;transform:translateY(-50%) rotate(45deg);background:#2a1206;box-shadow:0 0 0 2px #c89a4a,0 0 0 3px #2a1206;z-index:1}}
 </style>
 <style id="deco-fac">
 /* ===== 勢力の印と札の面：色のにじみ（光のぼかし・明るいにじみ）を抑え、勢力ごとの「手」の紋で見分ける =====
@@ -1777,7 +1776,7 @@ html.deco.d-rel.d-top .tt-f{background:url(art/ui/r-medal.webp) center/100% 100%
 html.deco.d-rel.d-top .tt-f::after{inset:10%;filter:drop-shadow(2px 3px 2px #1a0c02cc)}
 html.deco.d-rel.d-top .tt-f.h1::after{background-image:url(art/ui/r-hand-sei.webp)}html.deco.d-rel.d-top .tt-f.h2::after{background-image:url(art/ui/r-hand-rou.webp)}
 html.deco.d-rel.d-top .tt-f.h3::after{background-image:url(art/ui/r-hand-byo.webp)}html.deco.d-rel.d-top .tt-f.h4::after{background-image:url(art/ui/r-hand-shi.webp)}
-@media (orientation:portrait){html.deco.d-rel.d-top .tt-m.tt-m:not(:nth-child(3n+1))::before,html.deco.d-rel.d-top .b-hi .tt-m:nth-child(4)::before{left:-10px;width:20px;height:20px;transform:translateY(-50%);background:url(art/ui/r-ros.webp) center/contain no-repeat;box-shadow:none}}
+@media (orientation:portrait){html.deco.d-rel.d-top .tt-m.tt-m:not(:nth-child(3n+1))::before{left:-10px;width:20px;height:20px;transform:translateY(-50%);background:url(art/ui/r-ros.webp) center/contain no-repeat;box-shadow:none}}
 /* もう一つのタイトル（「タイトル画面」を切ったとき） */
 html.deco.d-rel.d-title .tscr h1{background-image:url(art/ui/r-dwide.webp);filter:var(--rsh) drop-shadow(0 0 18px #6a1a1066)}
 html.deco.d-rel.d-band .tscr .menu3::before{background-image:url(art/ui/r-hands2.webp)}
@@ -3608,11 +3607,11 @@ function title(){
    <button class="btn mbtn" data-a="goto" data-s="army"><span>軍勢を組織する</span><small>デッキを組む・保存する（${UI.decks.length}/5）</small></button>
    <button class="btn mbtn" data-a="goto" data-s="records"><span>記録を見る</span><small>試合の記録・保存した試合とデッキ</small></button>
   </div>
-  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="gallery">イラストを見る</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button></div></div>
+  <div class="tmenu"><button class="btn ghost" data-a="list">カード一覧</button><button class="btn ghost" data-a="nav" data-s="gloss">用語集</button><button class="btn ghost" data-a="rules">遊び方</button><button class="btn ghost" data-a="goto" data-s="gallery">イラストを見る</button><button class="btn ghost" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="btn ghost" data-a="goto" data-s="sim">試験対戦</button><button class="btn ghost" data-a="goto" data-s="restore">保存と復元</button><button class="btn ghost" data-a="story">物語を見る</button><button class="btn ghost" data-a="bgm" data-v="${SFX.bgm?0:1}" aria-pressed="${!!SFX.bgm}">BGM：${SFX.bgm?'入':'切'}</button></div></div>
   <div class="ttop"><h1 class="tt-h" aria-label="四苦の祭壇">${[...'四苦の祭壇'].map(c=>`<span aria-hidden="true">${c}</span>`).join('')}</h1>
    ${['sei','rou','byo','shi'].map((f,i)=>`<i class="tt-f h${i+1}" style="--m:url(art/ui/hand-${f}.png)" aria-hidden="true"></i>`).join('')}
    <div class="tt-big">${canResume?`<button class="tt-b" data-a="resume"><span>続きから</span><small>${esc(sv.label||'')}</small></button>`:''}<button class="tt-b hi" data-a="goto" data-s="setup"><span>悪神に捧げる</span><small>デッキと相手を選んで儀式を始める</small></button><button class="tt-b" data-a="goto" data-s="army"><span>軍勢を組織する</span><small>デッキを組む・保存する（${UI.decks.length}/5）</small></button></div>
-   <nav class="tt-band b-hi" aria-label="ほかの画面"><button class="tt-m x2" data-a="goto" data-s="sim">試験対戦</button><button class="tt-m x3" data-a="goto" data-s="restore">保存と復元</button><button class="tt-m x4" data-a="goto" data-s="tut">手ほどき</button><button class="tt-m x5" data-a="nav" data-s="settings">設定</button></nav>
+   <nav class="tt-band b-hi" aria-label="ほかの画面"><button class="tt-m x1" data-a="story">物語を見る</button><button class="tt-m x2" data-a="goto" data-s="sim">試験対戦</button><button class="tt-m x3" data-a="goto" data-s="restore">保存と復元</button><button class="tt-m x4" data-a="goto" data-s="tut">手ほどき</button><button class="tt-m x5" data-a="nav" data-s="settings">設定</button><button class="tt-m x6" data-a="bgm" data-v="${SFX.bgm?0:1}" aria-pressed="${!!SFX.bgm}">BGM：${SFX.bgm?'入':'切'}</button></nav>
    <nav class="tt-band b-lo" aria-label="メニュー"><button class="tt-m x1" data-a="list">カード一覧</button><button class="tt-m x2" data-a="nav" data-s="gloss">用語集</button><button class="tt-m x3" data-a="rules">遊び方</button><button class="tt-m x4" data-a="goto" data-s="gallery">イラストを見る</button><button class="tt-m x5" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="tt-m x6" data-a="goto" data-s="records">記録を見る</button></nav></div>${tutAsk()}`;
 }
 // ===== デッキの保存・テーマから組む =====
@@ -4623,6 +4622,7 @@ document.addEventListener('click',e=>{
   else if(a==='pclose'){UI.pile=null;render()}
   else if(a==='dclose'){UI.info=null;UI.sel=null;render()}
   else if(a==='noop'){}
+  else if(a==='story'){opening(true);render()}
   else if(a==='devour0'){}
   else if(a==='devour'){const b=UI.review?UI.review.bal:G.bal;UI.ov=null;UI.sel=null;UI.info=null;UI.devour={loser:b>0?'c':b<0?'p':null};render();window.scrollTo(0,0);
     let rm=false;try{rm=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}
@@ -4838,14 +4838,21 @@ const opLines=s=>s.split('／').flatMap(seg=>{const ps=seg.split(/[、。]/).map
   ps.forEach(p=>{if(cur&&(cur.length+1+p.length)>22){out.push(cur);cur=p}else cur=cur?cur+'　'+p:p});if(cur)out.push(cur);return out});
 // 1行を見せる長さ（ミリ秒）：文字数に合わせる（1文字 0.11秒＋1.3秒、最短2.6秒）。『悪神』は3.4秒
 const opLen=s=>typeof s==='object'?3400:Math.max(2600,1300+s.length*110);
-function opening(){
-  if(/[?&]noop\b/.test(location.search))return;   // 確かめるとき用：?noop を付けると出さない
+// 自動で流れるのは、その端末で初めて開いたときだけ。始めるか飛ばすかを選んだら shiku.opSeen に残す
+// （この仕組みより前に遊んだ人は、曲の入/切・手ほどきの返事・記録のどれかが残っているので、見たことがあるとみなす）
+const opSeen=()=>{try{return['shiku.opSeen','shiku.bgm','shiku.tutAsk','shiku.records'].some(k=>localStorage.getItem(k)!=null)}catch(e){return false}};
+const opMark=()=>{try{localStorage.setItem('shiku.opSeen','1')}catch(e){}};
+// again：題名の画面の「物語を見る」から。始まりの画面を出さず、音は今の設定のまま、すぐ流す
+function opening(again){
+  if(UI.opening)return;
+  const from=+((location.search.match(/[?&]opat=(\d+)/)||[])[1]||0);   // ?opat=番号 でその場面から、必ず出す（確かめる用）
+  if(!again&&(/[?&]noop\b/.test(location.search)||(opSeen()&&!/[?&]opat=/.test(location.search))))return;   // ?noop を付けると出さない（確かめる用）
   UI.opening=true;
   const el=document.createElement('div');el.id='opening';el.setAttribute('role','dialog');el.setAttribute('aria-label','オープニング');
-  el.innerHTML=`<div class="opgate"><div class="opsig" aria-hidden="true"></div><p class="opq">悪神の祭壇へ</p>
+  el.innerHTML=(again?'':`<div class="opgate"><div class="opsig" aria-hidden="true"></div><p class="opq">悪神の祭壇へ</p>
     <div class="opbtns"><button class="btn glow" data-op="1">音とともに始める</button><button class="btn ghost" data-op="0">音なしで始める</button></div>
     <button class="btn ghost sm opskip0" data-op="skip">オープニングを飛ばす</button>
-    <p class="opnote">始まったあとは、画面に1回触れると次の場面へ。右上の「飛ばす」か、2回続けて触れるとタイトルへ</p></div>
+    <p class="opnote">始まったあとは、画面に1回触れると次の場面へ。右上の「飛ばす」か、2回続けて触れるとタイトルへ<br>流れるのは初めの1回だけ。タイトルの「物語を見る」で見返せる</p></div>`)+`
     <button class="btn ghost sm opskip" data-op="skip" aria-label="オープニングを飛ばしてタイトルへ">飛ばす</button>`;
   document.body.appendChild(el);
   [...new Set(OPS.map(s=>s.img).filter(Boolean)),'art/back-eye.jpg'].forEach(src=>{const i=new Image();i.src=src});
@@ -4876,9 +4883,9 @@ function opening(){
   const fin=()=>{const prev=el.querySelector('.opst:not(.gone)');if(prev)prev.classList.add('gone');at(2000,finish)};
   el.addEventListener('click',e=>{const b=e.target.closest('[data-op]');
     // 「飛ばす」：始まる前でも途中でも、すぐタイトルへ（始まる前に押したときは、音の設定は今のまま）
-    if(b&&b.dataset.op==='skip'){if(!live){live=true;el.querySelector('.opgate').classList.add('gone')}finish();return}
-    if(!live){if(!b)return;live=true;t0=Date.now();try{SFX.setBgm(b.dataset.op==='1')}catch(e){}
-      el.querySelector('.opgate').classList.add('gone');el.classList.add('run');at(700,()=>scene(+((location.search.match(/[?&]opat=(\d+)/)||[])[1]||0)));return}  // ?opat=番号 でその場面から（確かめる用）
+    if(b&&b.dataset.op==='skip'){if(!live){live=true;opMark();el.querySelector('.opgate').classList.add('gone')}finish();return}
+    if(!live){if(!b)return;live=true;opMark();t0=Date.now();try{SFX.setBgm(b.dataset.op==='1')}catch(e){}
+      el.querySelector('.opgate').classList.add('gone');el.classList.add('run');at(700,()=>scene(from));return}
     if(done||Date.now()-t0<800)return;
     // 1回触れると次の場面へ。0.3秒のうちにもう1回触れるとタイトルへ
     if(tapT){clearTimeout(tapT);tapT=0;finish();return}
@@ -4886,6 +4893,7 @@ function opening(){
   // 次の場面へ：今の場面の残りの文と時計を止めて、すぐ次を始める（最後の場面なら暗転してタイトルへ）
   const next=()=>{if(done)return;timers.forEach(clearTimeout);timers.length=0;scene(cur+1)};
   addEventListener('keydown',e=>{if(!live||done)return;if(e.key==='Escape')finish();else if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight')next()});
+  if(again){live=true;t0=Date.now();el.classList.add('run');at(300,()=>scene(0))}
 }
 opening();
 render();
