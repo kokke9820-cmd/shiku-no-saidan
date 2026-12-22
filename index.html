@@ -769,6 +769,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 .rlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;border-left:4px solid #666}.rrow.win{border-left-color:var(--gold)}.rrow.lose{border-left-color:#a33}
 .rr1{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.rr1 .res{font-size:16px;font-family:var(--font-title)}.rrow.win .res{color:var(--gold)}.rrow.lose .res{color:#ff8a78}.rr2{margin:3px 0;font-size:14px}.rr2 i{font-style:normal;color:var(--mute);margin:0 4px}
 @media (max-width:600px){.tgr{grid-template-columns:26px repeat(3,minmax(0,1fr))}.tch{font-size:11.5px;padding:3px 4px}}
+.tdesc{margin:8px 0 2px;display:flex;flex-direction:column;gap:6px}.tdesc p{margin:0;padding:6px 10px;border-left:3px solid var(--line);background:#0004;font-size:14px;line-height:1.6}.tdesc b{display:block;font-size:13px;color:var(--gold)}.tdesc .m{font-size:12px}
 .themes{margin:10px 0 4px;display:flex;flex-direction:column;gap:6px}.themes>.m{font-size:12px;color:var(--mute,#a99)}
 .thf{display:grid;grid-template-columns:34px 1fr;gap:8px}.thl{display:flex;flex-wrap:wrap;gap:6px}.thf>.k{display:flex;align-items:center;justify-content:center;width:34px;font-size:18px;border-radius:8px;border:1px solid var(--line)}
 .thb{flex:1 1 200px;text-align:left;background:#1c1214;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:inherit;display:flex;flex-direction:column;gap:2px;cursor:pointer}
@@ -2684,7 +2685,7 @@ function discardRandom(G,s,L){const h=G.S[s].hand;if(!h.length)return null;const
 const rnd=a=>{a=a.filter(x=>!x.hid&&!isCorpse(x));return a.length?a[Math.floor(Math.random()*a.length)]:null};
 // 血闘：c が t と支配力を比べる。結果は c から見た 'win'/'lose'/'tie'
 function mikoWin(G,w,L){if(altar(G,w).some(x=>x.id==='bloodmiko'&&!x.hid)){let k=0;for(const x of altar(G,w))if(D[x.id].kw==='血闘'&&!x.hid){const b=G.manifest?4:3;x.mod+=b;addFx(x,'血飲',b,'bloodmiko');k++}if(k)L(`血飲の巫女が勝利の血を注ぐ――${SN[w]}の血闘カード＋${G.manifest?4:2}`)}}
-function duel(G,c,t,L){c.foe=t;t.foe=c;const s=c.side,o=t.side;G.F[s].duels=(G.F[s].duels||0)+1;if(D[t.id].kw==='血闘')G.F[o].duels=(G.F[o].duels||0)+1;const wk=x=>x.decay>0||x.tmp<0||x.fx.some(e=>e.n<0);let a=eff(c),b=eff(t);if(c.id==='young'&&wk(t))a+=5;if(t.id==='young'&&wk(c))b+=5;
+function duel(G,c,t,L){c.foe=t.uid;t.foe=c.uid;const s=c.side,o=t.side;G.F[s].duels=(G.F[s].duels||0)+1;if(D[t.id].kw==='血闘')G.F[o].duels=(G.F[o].duels||0)+1;const wk=x=>x.decay>0||x.tmp<0||x.fx.some(e=>e.n<0);let a=eff(c),b=eff(t);if(c.id==='young'&&wk(t))a+=5;if(t.id==='young'&&wk(c))b+=5;
   L(`血闘：${nm(c)}（${a}）対 ${nm(t)}（${b}）`);
   if(a>b){ACT=s;destroy(G,t,L);ACT=null;if(D[c.id].kw==='血闘')c.dwin=true;if(b>0)boost(c,b,L,'血闘');G.F[s].passion+=2;setSrc(G,s,'passion');L(`${SN[s]}の激情＋2`);if(D[c.id].kw==='血闘')mikoWin(G,s,L);return'win'}
   if(a<b){if(D[t.id].kw==='血闘')t.dwin=true;if(a>0)boost(t,a,L,'血闘');ACT=o;destroy(G,c,L);ACT=null;G.F[o].passion+=2;setSrc(G,o,'passion');if(D[t.id].kw==='血闘')mikoWin(G,o,L);return'lose'}
@@ -2696,7 +2697,7 @@ const BLOOD={
   scorch:(G,m,o,c,r,L)=>{if(altar(G,m).includes(c)){L('抱擁者は自らを焦がし尽くす');destroy(G,c,L)}const t=top(G,o);if(t)destroy(G,t,L)},
   rage:(G,m,o,c,r,L)=>{const k=Math.floor(Math.random()*3);
     if(k===0){const t=top(G,o);if(t)weaken(G,t,4,L)}else if(k===1){const t=rnd(altar(G,o));if(t)destroy(G,t,L)}else discardRandom(G,o,L)},
-  kofutou:(G,m,o,c,r,L)=>{if(r!=='lose')return;const t=c.foe;if(t&&altar(G,t.side).includes(t))weaken(G,t,4,L)},
+  kofutou:(G,m,o,c,r,L)=>{if(r!=='lose')return;const t=[...altar(G,'p'),...altar(G,'c')].find(x=>x.uid===c.foe);if(t)weaken(G,t,4,L)},
   gaudy:(G,m,o,c,r,L)=>{G.F[m].passion+=2;L(`観衆が沸く――${SN[m]}の激情＋2`)}
 };
 function drawN(G,s,n){const S=G.S[s];let k=0;for(let i=0;i<n&&S.deck.length;i++){S.hand.push(S.deck.pop());k++}return k}
@@ -3459,7 +3460,7 @@ const deckOfThemes=ts=>ts.length===2?hybridDeck(ts[0],ts[1]):ts.length===1?theme
 const nameOfThemes=ts=>ts.map(t=>thById(t).name).join('×');
 const saveDecks=()=>LS.set('shiku.decks',UI.decks),saveRecords=()=>LS.set('shiku.records',UI.records);
 const facBar=ids=>{const byF={};ids.forEach(id=>{const f=D[id].f;byF[f]=(byF[f]||0)+1});return`<div class="fbar sm">${facOrder.filter(f=>byF[f]).map(f=>`<i class="f-${f}" style="flex:${byF[f]}">${FAC[f].k}${byF[f]}</i>`).join('')}</div>`};
-function themeGrid(sel,act){return`<div class="tgrid">${facOrder.map(f=>`<div class="tgr"><span class="k f-${f}">${FAC[f].k}</span>${THEMES.filter(t=>t.f===f).map(t=>{const i=sel.indexOf(t.id);return`<button class="tch f-${f} ${i>=0?'on':''}" data-a="${act}" data-id="${t.id}">${i>=0?`<em>${i+1}</em>`:''}${esc(t.name)}</button>`}).join('')}</div>`).join('')}</div>`}
+function themeGrid(sel,act){const desc=sel.map(id=>THEMES.find(t=>t.id===id)).filter(Boolean).map(t=>`<p style="border-left-color:var(--${t.f})"><b>${esc(t.name)}</b>${esc(t.d)}</p>`).join('');return`<div class="tgrid">${facOrder.map(f=>`<div class="tgr"><span class="k f-${f}">${FAC[f].k}</span>${THEMES.filter(t=>t.f===f).map(t=>{const i=sel.indexOf(t.id);return`<button class="tch f-${f} ${i>=0?'on':''}" data-a="${act}" data-id="${t.id}">${i>=0?`<em>${i+1}</em>`:''}${esc(t.name)}</button>`}).join('')}</div>`).join('')}</div><div class="tdesc">${desc||'<span class="m">テーマを押すと、戦い方の説明が出る</span>'}</div>`}
 function mySpecIds(sp){if(!sp)return null;if(sp.kind==='saved'){const d=UI.decks.find(x=>x.id===sp.id);return d&&!deckIssues(d.ids).length?d.ids:null}if(sp.kind==='current')return UI.deck;if(sp.kind==='themes')return deckOfThemes(sp.themes);return null}
 function mySpecName(sp){if(!sp)return'';if(sp.kind==='saved'){const d=UI.decks.find(x=>x.id===sp.id);return d?d.name:''}if(sp.kind==='current'){const t=curTheme();return t?t.name:'いま組んでいるデッキ'}return nameOfThemes(sp.themes)}
 // ===== 悪神に捧げる =====
@@ -4224,7 +4225,7 @@ function svRead(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):
 function svWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function svLabel(G){return`${UI.meName||'あなた'} 対 ${UI.foeTheme||'敵'} ・ ${G.manifest?'顕現の儀':`第${G.round}の儀式`} 献納${Math.min(G.step+1,G.steps)}/${G.steps}${G.endless?' ・ 果てしない祀戰':''}${G.race?' ・ 捧げ比べ':''}`}
 function svSnap(){return{v:1,t:Date.now(),label:svLabel(G),G,log:UI.log.slice(0,40),lvl:UI.lvl,foeTheme:UI.foeTheme,meName:UI.meName,lastStart:UI.lastStart||null}}
-function autosave(){if(!G||G.tut||UI.screen!=='game'||UI.busy||UI.review||UI.devour||G.over)return;if(UI.ov&&UI.ov.t!=='open')return;
+function autosave(){if(G&&G.over&&!G.tut&&UI.screen==='game'){try{localStorage.removeItem(SV_CUR)}catch(e){}svKey='';return}if(!G||G.tut||UI.screen!=='game'||UI.busy||UI.review||UI.devour||G.over)return;if(UI.ov&&UI.ov.t!=='open')return;
   const k=[G.round,G.step,G.S.p.hand.length,G.S.c.hand.length,G.bal].join('/');if(k===svKey)return;svKey=k;const sn=svSnap();
   svWrite(SV_CUR,sn);let list=svRead(SV_LIST,[]);list.unshift(sn);list=list.slice(0,SV_MAX);while(list.length&&!svWrite(SV_LIST,list))list.pop()}
 function svLoad(sn){if(!sn||!sn.G)return false;G=sn.G;let m=0;for(const s of ['p','c'])for(const z of ['deck','hand','altar','trash','exile'])for(const c of G.S[s][z])if(c.uid>m)m=c.uid;UID=Math.max(UID,m+1);HG=G;
