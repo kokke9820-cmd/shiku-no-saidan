@@ -577,7 +577,8 @@ html.deco.d-book .pan-rules .rfi b{filter:brightness(.6)}
 .pan-manifest .asp{animation:aspin .9s 3s both;border-width:2px}
 @keyframes aspin{from{transform:perspective(600px) rotateX(90deg);opacity:0}}
 .pan-manifest .asp .k{font-size:clamp(34px,9vw,48px)}
-.mf4{animation:fadeu .5s 3.8s both}.pan-manifest .row{justify-content:center}
+.mf4{animation:fadeu .5s 3.8s both}
+@media (min-height:501px) and (max-height:860px){.pan-manifest .eye{width:auto!important;height:19vh!important;margin-left:auto;margin-right:auto;display:block}.pan-manifest .mf2{font-size:50px!important;margin:0!important}.pan-manifest .asp{margin:6px 0!important;padding-top:24px!important;padding-bottom:10px!important}html.deco.d-man .pan-manifest .asp{margin-top:28px!important}.pan-manifest .mf1,.pan-manifest .mf3,.pan-manifest .note{margin-top:2px!important;margin-bottom:2px!important}.pan-manifest .row{margin-top:4px!important}}.pan-manifest .row{justify-content:center}
 /* 顕現の儀の盤面 */
 .gm.mnf .ctr b{color:#ffcbb5;text-shadow:0 0 16px #e0553a;animation:ctrp 1.6s infinite alternate}
 @keyframes ctrp{to{text-shadow:0 0 30px #ff6a4a,0 0 4px #fff}}
@@ -626,6 +627,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 @keyframes dyrvim{0%{opacity:0;transform:scale(1.12)}22%{opacity:1;transform:scale(1)}75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94)}}
 .card.dydesc{animation:dydesc 1.4s cubic-bezier(.2,1.3,.4,1) both}@keyframes dydesc{0%{transform:translateY(-60px) scale(1.6);opacity:0;filter:brightness(3)}50%{opacity:1;filter:brightness(2)}100%{transform:none;filter:none}}
 .ik.dyk{background:linear-gradient(#e8c877,#a8812e);color:#1a1005}
+.det .dyimg{width:66px;aspect-ratio:5/7;object-fit:cover;object-position:50% 40%;border:2px solid #d2ad62;border-radius:6px}.dbox .det .dyimg{grid-area:c;width:min(42vw,300px,calc((100dvh - 120px)*5/7))}@media (max-width:600px){.dbox .det.dydet{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"c" "t" "a"}.dbox .det .dyimg{width:min(76vw,300px);justify-self:center}.dbox .det.dydet>div:nth-child(2){padding-right:0}}
 .card.redglow{animation:redglow .9s ease-in forwards}@keyframes redglow{0%{box-shadow:0 0 0 #e0553a00;filter:none}60%{box-shadow:0 0 18px 4px #ff3a1a,inset 0 0 18px #ff3a1a;filter:brightness(1.1) sepia(.8) saturate(4) hue-rotate(-38deg)}100%{box-shadow:0 0 30px 8px #ff5a2a,inset 0 0 30px #ff6a3a;filter:brightness(1.4) sepia(1) saturate(6) hue-rotate(-42deg)}}
 .card.swallowed{opacity:0!important;transform:scale(1.04);transition:opacity .25s,transform .25s}
 .blk{position:fixed;inset:0;z-index:20;background:#000;pointer-events:none;animation:blk 1.8s ease-in-out both}@keyframes blk{0%{opacity:0}30%,58%{opacity:1}100%{opacity:0}}
@@ -3458,7 +3460,7 @@ function title(){
   <div class="ttop"><h1 class="tt-h" aria-label="四苦の祭壇">${[...'四苦の祭壇'].map(c=>`<span aria-hidden="true">${c}</span>`).join('')}</h1>
    ${['sei','rou','byo','shi'].map((f,i)=>`<i class="tt-f h${i+1}" style="--m:url(art/ui/hand-${f}.png)" aria-hidden="true"></i>`).join('')}
    <div class="tt-big">${canResume?`<button class="tt-b" data-a="resume"><span>続きから</span><small>${esc(sv.label||'')}</small></button>`:''}<button class="tt-b hi" data-a="goto" data-s="setup"><span>悪神に捧げる</span><small>デッキと相手を選んで儀式を始める</small></button><button class="tt-b" data-a="goto" data-s="army"><span>軍勢を組織する</span><small>デッキを組む・保存する（${UI.decks.length}/5）</small></button></div>
-   <nav class="tt-band b-hi" aria-label="ほかの画面"><button class="tt-m x1" data-a="goto" data-s="sim">試験対戦</button><button class="tt-m x2" data-a="goto" data-s="restore">保存と復元</button><button class="tt-m x3" data-a="goto" data-s="tut">手ほどき</button><button class="tt-m x6" data-a="nav" data-s="settings">設定</button></nav>
+   <nav class="tt-band b-hi" aria-label="ほかの画面"><button class="tt-m x2" data-a="goto" data-s="sim">試験対戦</button><button class="tt-m x3" data-a="goto" data-s="restore">保存と復元</button><button class="tt-m x4" data-a="goto" data-s="tut">手ほどき</button><button class="tt-m x5" data-a="nav" data-s="settings">設定</button></nav>
    <nav class="tt-band b-lo" aria-label="メニュー"><button class="tt-m x1" data-a="list">カード一覧</button><button class="tt-m x2" data-a="nav" data-s="gloss">用語集</button><button class="tt-m x3" data-a="rules">遊び方</button><button class="tt-m x4" data-a="goto" data-s="gallery">イラストを見る</button><button class="tt-m x5" data-a="goto" data-s="duosetup">ふたりで対戦</button><button class="tt-m x6" data-a="goto" data-s="records">記録を見る</button></nav></div>${tutAsk()}`;
 }
 // ===== デッキの保存・テーマから組む =====
@@ -3684,7 +3686,7 @@ function chips(s){const F=G.F[s],P=G.P[s],a=[];const NX={nextPen:1,limit:1,nextC
   return a.length?`<span class="chips">${a.join('')}</span>`:''}
 function infoView(act){const I=UI.info,close='<button class="btn ghost" data-a="infoclose">閉じる</button>';
   if(I.t==='card'){const d=D[I.id];return`<div class="det"><div class="k f-${d.f} ik">${FAC[d.f].k}</div><div><h3>${esc(d.name)}</h3><div class="fm">${FAC[d.f].k}${d.g&&GR[d.g]?`・${GR[d.g].k}`:''} ・ 支配力 ${d.pow}${d.kw?` ・ 【${d.kw}】`:''}</div>${d.text?`<p>${esc(d.text)}</p>`:''}${d.man?`<p class="mf">${esc(d.man)}</p>`:''}${d.kw?`<p class="fm">【${d.kw}】${KW[d.kw]}</p>`:''}</div><div class="act">${act}${close}</div></div>`}
-  if(I.k==='deity'){const k=DY(G,I.s)||(G.D[I.s]&&G.P[I.s].f);const d=k&&DEITIES[k];if(d)return`<div class="det"><div class="ik ek dyk">亞</div><div><h3>${SN[I.s]}：${esc(d.n)}${d.r?`<small>（${esc(d.r)}）</small>`:''}</h3><p>${esc(d.t)}</p><p class="fm">支配力 ${G.D[I.s].pow||0}。亞神以外の影響を受けない。この儀式が終わると去る。</p></div><div class="act">${act}${close}</div></div>`}
+  if(I.k==='deity'){const k=DY(G,I.s)||(G.D[I.s]&&G.P[I.s].f);const d=k&&DEITIES[k];if(d)return`<div class="det ${DY_ART[k]?'dydet':''}">${DY_ART[k]?`<img class="dyimg" src="${DY_ART[k]}" alt="${esc(d.n)}">`:'<div class="ik ek dyk">亞</div>'}<div><h3>${SN[I.s]}：${esc(d.n)}${d.r?`<small>（${esc(d.r)}）</small>`:''}</h3><p>${esc(d.t)}</p><p class="fm">支配力 ${G.D[I.s].pow||0}。亞神以外の影響を受けない。この儀式が終わると去る。</p></div><div class="act">${act}${close}</div></div>`}
   const e=EFX[I.k],F=G.F[I.s],P=G.P[I.s];let src='';
   if(I.k==='priest'&&P.f)src=`<p><b>${isPair(P.f)?PRIESTS[P.f].pair.map(x=>FAC[x].k).join('×'):FAC[P.f].k}「${PRIESTS[P.f].name}」</b>：${esc(PRIESTS[P.f].text)}</p>`;
   else if(I.k==='throne')src=`<p>影響元：${lk('throne')}</p>`;
