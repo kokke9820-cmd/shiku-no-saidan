@@ -829,6 +829,19 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 /* 触手から始めて見上げ、『悪神』の字が出る前（場面の7割）に眼へ着く */
 .k-evil .opimg{object-position:50% 0;transform-origin:50% 0;animation:opevil var(--d) ease-in-out forwards}
 @keyframes opevil{from{object-position:50% 62%;transform-origin:50% 100%;transform:scale(1.32);filter:brightness(.5) saturate(.6)}66%,to{object-position:50% 0;transform-origin:50% 0;transform:scale(1);filter:brightness(1) saturate(1)}}
+/* 人が暗がりに沈まないよう、下の暗さを文の高さだけにする3つの場面 */
+:is(.k-lamp,.k-reach,.k-war) .opvig{background:linear-gradient(180deg,#0008 0,#0000 16%,#0000 74%,#000c 90%,#000 100%)}
+/* 煙突の大地：横に流れ、灯りを背負う人で止まって近づく */
+.k-lamp .opimg{transform-origin:50% 78%;animation:oplamp var(--d) ease-in-out forwards}
+@keyframes oplamp{from{object-position:4% 50%;transform:scale(1.04)}62%{object-position:50% 50%;transform:scale(1.04)}to{object-position:50% 50%;transform:translateY(-9%) scale(1.4)}}
+/* 月へ手を伸ばす人々：根元から見上げ、人々と月がどちらも見える高さで止まる */
+.k-reach .opimg{--y:15%;object-position:50% var(--y);animation:opreach var(--d) ease-in-out forwards}
+@keyframes opreach{from{object-position:50% 92%;transform:scale(1.12)}to{object-position:50% var(--y);transform:scale(1)}}
+@media (min-aspect-ratio:8/5){.k-reach .opimg{--y:37%}}
+/* 争う群れ：左の悪鬼から右の巨体へ渡り、引いて全体と天の眼を見せる */
+.k-war .opimg{--z:1.5;object-position:50% 0;animation:opwar var(--d) ease-in-out forwards}
+@media (orientation:portrait){.k-war .opimg{--z:1.12}}
+@keyframes opwar{from{object-position:0 40%;transform-origin:0 28%;transform:scale(var(--z))}52%{object-position:100% 40%;transform-origin:100% 28%;transform:scale(var(--z))}90%,to{object-position:50% 0;transform-origin:50% 0;transform:scale(1)}}
 .k-reveal .opimg{animation:opreveal var(--d) cubic-bezier(.3,0,.2,1) forwards}
 .k-zin .opimg{animation:opzin var(--d) ease-out forwards}
 @keyframes opzin{from{transform:scale(1)}to{transform:scale(1.14)}}
@@ -4818,16 +4831,16 @@ function tutAsk(){let seen=true;try{seen=!!localStorage.getItem('shiku.tutAsk')|
 const OPS=[
  {img:'art/op/lt/op14.webp',k:'planet',m:0,t:['退廃の極まれる未来、あるいは廃れ果てた過去か、人類の銀河全域への壮大な旅路の汚濁として、星の瞬きも届かない／星系の陰鬱な片隅に取り残され、汚れ果てた囚人惑星があった。']},
  {img:'art/op/lt/op2.webp',k:'panx',m:1,t:['かつて赫赫たる銀河文明の老廃物として／産まれる億万の罪状に触れた哀れな囚人を集め、拘束し、拷問する収監惑星であり、廃棄惑星だったその星は、人類の星間文明の衰退とともに／荒廃したまま捨て置かれた。','人々は支配者の残した／機械的で自動的な惑星の働きによる／苛烈な支配と無益な労苦の果てに、あらゆる艱難辛苦の中で／ただ呻き生きるしかなかった。']},
- {img:'art/op/lt/op9.webp',k:'panx',m:2,t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。']},
+ {img:'art/op/lt/op9.webp',k:'lamp',m:2,t:['その救い難い惑星の住人たちは、いつか来たる刑期の終わり、自分たちの罪が許される時まで、それまで耐え忍ばねばならない苦しみに耐え、救済を待ち望んで世代を重ねてきた。']},
  {img:'art/op/lt/op3.webp',k:'up',m:2,c:1,t:['しかし数十年、数百年、数千年を超えても汚濁に塗れたまま／生きざるを得なかった哀れな人々の絶叫は、']},
- {img:'art/op/lt/op13.webp',k:'up',m:2,c:1,t:['星の大地を恥辱と怨嗟で幾重にも塗り固め、やがてその絶望は宇宙に腐臭を漂わせ始める。']},
+ {img:'art/op/lt/op13.webp',k:'reach',m:2,c:1,t:['星の大地を恥辱と怨嗟で幾重にも塗り固め、やがてその絶望は宇宙に腐臭を漂わせ始める。']},
  {img:'art/op/lt/op4.webp',k:'dawn',m:3,t:['そしてついに、彼らが待ち望んだ時が来た。','その深い絶望、耐え難い無残の濁りが、紛れもなく宇宙を支配する法則の実体、形而上の存在者、別次元の来訪者、「神」の招来の時が訪れたのだ。','もはや惑星を覆い尽くした惨憺たる運命への諦念、無力に支配されていた人々は歓喜に沸き、神の支配を喜んで受け入れた。神の齎すであろう救いの慈悲を待ち望んで。']},
  {img:'art/op/lt/op5.webp',k:'evil',m:4,t:['しかし、その惑星の腐臭により集まったのは、救済を齎す秩序の源ではなく、その腐臭を愛し、苦痛を味わい、あらゆる艱難辛苦によって満足を覚える／紛うことなき',{big:'『悪神』'},'であったのだ。']},
  {img:'art/op/lt/op1.webp',k:'reveal',m:5,t:['悪神による惑星の支配が／さらに遥かな期間を越え続いた。','かつて銀河の汚濁を集めたその惑星は／今では人類の文明で最も多様な生と／闊達な文明となった。']},
  {img:'art/op/lt/op8.webp',k:'band',m:6,t:['かつての囚人惑星は、悪神の歓心を買うために／あらゆる苦しみをお互いに暴露し合う、邪悪に残酷に歪み捻じ曲がった／人類の末裔が栄える、']},
  {img:'art/op/lt/op10.webp',k:'zin',m:6,c:1,t:['悪神の熱烈なる信仰者の溢れる星となった。']},
  {k:'fac',m:7,t:['人々は、己の抱える生老病死の苦痛を体現した／数百億の信仰組織に集い、果てない渇望の果てに神の顕現の場を祀り、司祭と祭壇の壮大な／快楽と退廃と衰亡と殺戮の葬祭に猛り狂う。','その儀式の果てに、悪神が顕現する時、惑星の輝きは／人類の墓標となった億万の星々を照らす／穢れ切った邪悪の灯火となり、星々の邪悪な爛漫の中枢となった／崇高な輝きを誇らしげに掲げるのだ。']},
- {img:'art/op/lt/op6.webp',k:'panx',m:8,t:['かつての人類星間文明のなれ果てとなった／様々な文化と文明の亡骸から拾い上げられた、歪み混じり合った邪悪な大伽藍を、種々の信仰者が様々に練り上げた儀式の為の造形、情熱、悪意、陰謀、虐殺の罠たち。','かつて諦念と絶望の海の中を／ただ浮遊するような姿はもはやない。']},
+ {img:'art/op/lt/op6.webp',k:'war',m:8,t:['かつての人類星間文明のなれ果てとなった／様々な文化と文明の亡骸から拾い上げられた、歪み混じり合った邪悪な大伽藍を、種々の信仰者が様々に練り上げた儀式の為の造形、情熱、悪意、陰謀、虐殺の罠たち。','かつて諦念と絶望の海の中を／ただ浮遊するような姿はもはやない。']},
  {img:'art/op/lt/op11.webp',k:'up',m:8,c:1,t:['惑星の住人は熱烈な信仰に突き動かされて／偉大な存在への奉仕を競い合う。']},
  {img:'art/op/lt/op7.webp',k:'up',m:9,t:['人々の求めるものは一つ。']},
  {img:'art/op/lt/op12.webp',k:'dawn',m:9,c:1,t:['崇拝の究極的な高み、悪神の眷属として再臨して、宇宙の歪みの極点となった／この惑星の惨めな苦しみから抜け出して、悪神の側仕えとして苦痛を吸い上げ、その腐臭と奇怪な味わいの中に恍惚として／無限の異次元存在と成り果てることである…。']},
