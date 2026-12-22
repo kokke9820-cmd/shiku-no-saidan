@@ -4302,7 +4302,7 @@ async function doPlay(pass){
   UI.rev.p=pc?{...pc}:null;UI.rev.c=cc?{...cc}:null;
   render();
   await riteWait();
-  if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.review.store={...g.store};UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
+  if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.review.store={...g.store};if(!G.tut&&afterJudge(g)==='end'){try{localStorage.removeItem(SV_CUR)}catch(e){}svKey=''}UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
   UI.busy=false;render();
 }
 const FIN=b=>b>0?['悪神はあなたを寵愛した','敵の司祭は最後の供物として喰われた。']:b<0?['悪神は敵の司祭を選んだ','あなたは最後の供物となった。']:['悪神はどちらも選ばなかった','天秤は完全な均衡のまま止まった。'];
