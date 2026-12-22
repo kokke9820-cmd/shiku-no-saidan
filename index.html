@@ -50,7 +50,7 @@ body.induo{overflow:hidden}
 .dh.top{transform:rotate(180deg)}
 .dbar{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px}.dbar .who{font-weight:700;color:var(--gold)}.dbar .tot b{font-size:20px;margin-left:4px}
 .dchips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-height:30px;overflow:hidden}.dchips .chip{font-size:11px;padding:1px 8px;min-height:0}
-@media (max-height:900px){.duo .dhand .card{width:68px}.duo .dalt{min-height:84px}.duo .dalt .card.sm{width:58px}.duo .dlog div+div{display:none}.duo .dc{padding:3px 12px}.dalt .prn{width:56px;height:80px}.dhand.closed .hb{width:40px;height:56px}.dh{padding:5px 10px;gap:3px}}
+@media (max-height:900px){.duo .dhand .card{width:68px}.duo .dalt{min-height:84px}.duo .dalt .card.sm{width:58px}.duo .dlog div:not(:last-child){display:none}.duo .dc{padding:3px 12px}.dalt .prn{width:56px;height:80px}.dhand.closed .hb{width:40px;height:56px}.dh{padding:5px 10px;gap:3px}}
 .dalt{display:flex;gap:6px;overflow-x:auto;min-height:96px;padding:2px 0;order:0;align-items:flex-start}.dalt .prn{flex:none;width:64px;height:92px}
 .dh.bot .dalt{order:-1}.dh.bot .dbar{order:-2}
 .dhand{display:flex;gap:6px;overflow-x:auto;padding:4px 0;margin-top:auto}.dhand .card{flex:none;width:84px}.dhand .card.sel{outline:2px solid var(--gold);transform:translateY(-6px)}
@@ -231,7 +231,7 @@ html.deco.d-rust .gm .lb b{color:#d9bd86;text-shadow:0 1px 0 #000}
 .flip{animation:flip .5s ease-out}
 @keyframes flip{from{transform:perspective(500px) rotateY(90deg);opacity:.2}to{transform:none;opacity:1}}
 .log{font-size:13px;line-height:1.5;padding:8px 10px;border-radius:12px;background:#0f0a0bcc;border:1px solid var(--line);max-height:178px;overflow-y:auto}
-.log div{padding:1px 0;color:var(--mute)}.log div:first-child{color:var(--ink)}
+.log div{padding:1px 0;color:var(--mute)}.log div:last-child{color:var(--ink)}
 .log .p{color:#f0d7a0}.log .c{color:#e6a0a0}
 @media(max-width:560px){.mid{grid-template-columns:minmax(0,1fr)}.rev{min-width:0}}
 </style>
@@ -3565,7 +3565,7 @@ function duoCenter(s){const U=UI.duo,lean=G.bal*(s==='p'?1:-1);
   if(U.end){const b=G.bal*(s==='p'?1:-1);body=`<b class="big">${b>0?'悪神はあなたを選んだ':b<0?'悪神は相手を選んだ':'悪神はどちらも選ばなかった'}</b><span class="m">最後の天秤 ${SGN(b)}</span><div class="row"><button class="btn sm" data-a="duoagain">もう一度</button><button class="btn ghost sm" data-a="goto" data-s="title">やめる</button></div>`}
   if(U.aspect)body+=`<span class="m">悪神の相：${esc(ASPECTS[G.aspect].name)} ── ${esc(ASPECTS[G.aspect].text)}</span>`;
   const bp=Math.max(-100,Math.min(100,lean/BM(G)*100));
-  return`<div class="dc ${s==='c'?'top':'bot'}"><div class="dci">${body}</div><div class="dbal"><i style="left:${50+bp/2}%"></i></div><div class="dlog">${UI.log.slice(0,2).map(l=>`<div>${linkify(l.t)}</div>`).join('')}</div></div>`}
+  return`<div class="dc ${s==='c'?'top':'bot'}"><div class="dci">${body}</div><div class="dbal"><i style="left:${50+bp/2}%"></i></div><div class="dlog">${UI.log.slice(0,2).reverse().map(l=>`<div>${linkify(l.t)}</div>`).join('')}</div></div>`}
 function duoBoard(){const U=UI.duo;const rv=U.reveal?`<div class="drev">${['c','p'].map(s=>`<div class="${s==='c'?'top':''}">${U.reveal[s]?cardHTML(U.reveal[s],'flip','noop'):'<div class="ph">見送り</div>'}</div>`).join('')}</div>`:'';
   return`<div class="duo">${duoHalf('c')}<div class="dmid">${duoCenter('c')}${rv}${duoCenter('p')}</div>${duoHalf('p')}</div>`}
 async function duoResolve(){const U=UI.duo;if(!(U.lock.p&&U.lock.c)||U.reveal)return;
@@ -3779,7 +3779,7 @@ function board(){
   <div class="meters g-met"><div class="m"><div class="lb"><span class="sd-c">相手</span><b>${G.race?"蓄えの差":"寵愛の天秤"}：${lean}</b><span class="sd-p">自分</span></div><div class="bal"><i style="left:${50+bp/2}%"></i></div></div>
   <div class="m">${G.tut&&!G.tut.belly?`<div class="lb"><span>手ほどき</span><b>${G.tut.name}</b></div><div class="m2">${G.tut.goal}</div>`:G.endless?`<div class="lb"><span>果てしない祀戰</span><b>第${G.round}の儀式</b></div><div class="m2">仕切り直しまで あと${5-((G.round-1)%5)}回の儀式（トラッシュと除外が山札へ戻る）</div>`:G.race?`<div class="lb"><span>捧げ比べ</span><b>先に ${G.race}</b></div>${[['p','自分'],['c','相手']].map(([k,n])=>`<div style="display:flex;gap:6px;align-items:center;margin-top:2px"><span style="min-width:6.5em;font-size:.8em">${n} ${G.store[k]}</span><div class="belly" style="flex:1"><i style="width:${Math.min(100,G.store[k]/G.race*100)}%${k==='c'?';filter:hue-rotate(200deg) saturate(.6)':''}"></i></div></div>`).join('')}`:G.manifest?`<div class="lb"><span>悪神の相</span><b>${ASPECTS[G.aspect].name}</b></div><button class="aspbar" data-a="efx" data-s="" data-k="aspect">${ASPECTS[G.aspect].text}</button>`:`<div class="lb"><span>悪神の腹</span><b>${Math.min(BEL,BM(G))} / ${BM(G)}</b></div><div class="belly"><i style="width:${Math.min(100,BEL/BM(G)*100)}%"></i></div>`}</div></div>
   <div class="side g-opp"><div class="sh"><div class="shl"><span class="who sd-c">相手${G.tut?'':' Lv'+UI.lvl}</span><span class="thm">${UI.foeTheme?esc(UI.foeTheme):fl('c')}</span>${piles('c')}<div class="ohand" role="img" aria-label="相手の手札 ${G.S.c.hand.length}枚">${G.S.c.hand.map(()=>'<i></i>').join('')}</div></div><div class="shr">${fx('c')}${totHTML('c')}</div></div><div class="alt">${alt('c')}</div></div>
-  <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).map(l=>`<div class="${l.s}">${linkify(l.t).replace(/^(相手|自分|上|下)：/,(m,w)=>`<span class="ltag sd-${w==='相手'||w==='上'?'c':'p'}">${w}</span>`)}${l.n>1?`<span class="lgn">×${l.n}</span>`:''}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
+  <div class="mid g-mid"><div class="rev"><div class="ctr"><b>${G.manifest?'顕現の儀':`第${G.round}の儀式`}</b><span class="pips">${Array.from({length:G.steps},(_,i)=>`<i class="${i<G.step?'on':i===G.step?'cur':''}"></i>`).join('')}</span><span class="st">${UI.review?'儀式終了':`献納 ${Math.min(G.step+1,G.steps)} / ${G.steps}`}</span>${G.pot?`<button class="chip" data-a="efx" data-s="" data-k="pot">持ち越し ${G.pot}</button>`:''}${UI.review?'':outlook()}</div><div class="slots">${rv('c')}${rv('p')}</div></div><div class="log">${UI.log.slice(0,14).reverse().map(l=>`<div class="${l.s}">${linkify(l.t).replace(/^(相手|自分|上|下)：/,(m,w)=>`<span class="ltag sd-${w==='相手'||w==='上'?'c':'p'}">${w}</span>`)}${l.n>1?`<span class="lgn">×${l.n}</span>`:''}</div>`).join('')||'<div>儀式が始まった。</div>'}</div></div>
   <div class="side g-me"><div class="sh"><div class="shl"><span class="who sd-p">自分</span><span class="thm">${UI.meName?esc(UI.meName):fl('p')}</span>${piles('p')}</div><div class="shr">${fx('p')}${totHTML('p')}</div></div><div class="alt">${alt('p')}</div></div>
   <div class="hand g-hand">${UI.review?reviewPanel():`${dyBar()}${promptDet()}<div class="hrow">${sortHand(S.p.hand).map(c=>pvCard(c)).join('')}</div>`}</div></div>${dmodal()}${pileModal()}`;
 }
@@ -4216,13 +4216,13 @@ return {tick}})();
 
 function render(){
   applyDeco();
-  const hr=$app.querySelector('.hrow'),sl=hr?hr.scrollLeft:0,lg=$app.querySelector('.log'),ls=lg?lg.scrollTop:0;
+  const hr=$app.querySelector('.hrow'),sl=hr?hr.scrollLeft:0,lg=$app.querySelector('.log'),ls=lg?lg.scrollTop:0,lend=!lg||lg.scrollHeight-lg.scrollTop-lg.clientHeight<6;
   document.body.classList.toggle('ingame',UI.screen==='game'&&!!G);document.body.classList.toggle('induo',UI.screen==='duo');if(UI.screen!=='duo'){SN.p='自分';SN.c='相手'}
   $app.innerHTML=(UI.screen==='game'&&G?board():UI.screen==='restore'?restoreScreen():UI.screen==='setup'?setupScreen():UI.screen==='army'?armyScreen():UI.screen==='records'?recordsScreen():UI.screen==='sim'?simScreen():UI.screen==='duosetup'?duoSetup():UI.screen==='duo'&&G?duoBoard():UI.screen==='build'?builder():UI.screen==='list'?cardList():UI.screen==='gloss'?gloss():UI.screen==='settings'?settingsScreen():UI.screen==='gallery'?galleryScreen():UI.screen==='tut'?tutScreen():title())+overlay();
   // どの画面からでもタイトルへ戻れるボタン（見出しの右のボタン列の先頭に置く。見出しのない画面は、いちばん上に置く）
   if(UI.screen!=='title'&&!(UI.screen==='game'&&G&&G.over)){const tb='<button class="btn ghost totitle" data-a="totitle" aria-label="タイトルへ戻る"><span class="ttl">タイトルへ</span><span class="tts">トップ</span></button>',r=$app.querySelector('.bhead .r,.g-top .r'),sh=$app.querySelector('.shead,.bhead');
     if(r)r.insertAdjacentHTML('afterbegin',tb);else if(sh)sh.insertAdjacentHTML('beforeend',tb.replace('totitle','totitle tend'));else $app.insertAdjacentHTML('afterbegin','<div class="ttbar">'+tb+'</div>')}
-  const h2=$app.querySelector('.hrow');if(h2){fitHand(h2);h2.scrollLeft=sl}const l2=$app.querySelector('.log');if(l2)l2.scrollTop=ls;
+  const h2=$app.querySelector('.hrow');if(h2){fitHand(h2);h2.scrollLeft=sl}const l2=$app.querySelector('.log');if(l2)l2.scrollTop=lend?l2.scrollHeight:ls;   // 記録は上から起きた順。いちばん下（最新）を見せる
   if(UI.rev)UI.rev.fresh=false;
   try{autosave()}catch(e){}
   try{cardFx()}catch(e){}
