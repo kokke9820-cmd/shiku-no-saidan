@@ -2994,10 +2994,12 @@ function resolveStep(G,pc,cc,L){HG=G;
   G.step++;
 }
 function roundDone(G){return G.step>=G.steps||(!G.S.p.hand.length&&!G.S.c.hand.length)}
-function judge(G,L){HG=G;
-  L=L||(()=>{});DL=L;deitySweep(G,L);
+// 判定の直前に働く亞神の力（判定のまとめでも、同じ計算を盤面の写しに当てる）
+function deityJudge(G,L){HG=G;DL=L;deitySweep(G,L);
   for(const s of ['p','c'])if(DY(G,s)==='sei_byo'){const t=top(G,s);if(t){const a=altar(G,s);a.splice(a.indexOf(t),1);leaveHook(G,s,t,L);L(`沸血が${nm(t)}を除外し、残りを沸き立たせる（2倍）`);toExile(G,t)}}
-  for(const s of ['p','c'])if(DY(G,s)==='sei'){const n=G.F[s].pgen||0,t=top(G,s);if(t){if(n){t.mod+=n;t.fx.push({t:'罵嬉戯主',n,src:null})}t.stay=Math.max(t.stay||0,1);L(`罵嬉戯主が${nm(t)}に激情${n}を注ぎ、残留させた`)}}
+  for(const s of ['p','c'])if(DY(G,s)==='sei'){const n=G.F[s].pgen||0,t=top(G,s);if(t){if(n){t.mod+=n;t.fx.push({t:'罵嬉戯主',n,src:null})}t.stay=Math.max(t.stay||0,1);L(`罵嬉戯主が${nm(t)}に激情${n}を注ぎ、残留させた`)}}}
+function judge(G,L){HG=G;
+  L=L||(()=>{});deityJudge(G,L);
   const tp=total(G,'p'),tc=total(G,'c'),dl=G.manifest&&G.aspect==='duelist';
   const best=s=>{let m=null;for(const x of altar(G,s))if(!x.att){const v=eff(x)*(G.manifest&&G.aspect==='frenzy'?2:1);if(m===null||v>m)m=v}return m===null?0:m};
   const pt=dl?best('p'):tp,ct=dl?best('c'):tc;
@@ -4302,16 +4304,16 @@ async function doPlay(pass){
   UI.rev.p=pc?{...pc}:null;UI.rev.c=cc?{...cc}:null;
   render();
   await riteWait();
-  if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.review.store={...g.store};if(!G.tut&&afterJudge(g)==='end'){try{localStorage.removeItem(SV_CUR)}catch(e){}svKey=''}UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
+  if(roundDone(G)){await sleep(1500);const g=structuredClone(G);UI.review=judge(g,()=>{});UI.review.belly=g.belly;UI.review.bal=g.bal;UI.review.store={...g.store};const v=structuredClone(G);deityJudge(v,()=>{});HG=G;UI.review.view=v;if(!G.tut&&afterJudge(g)==='end'){try{localStorage.removeItem(SV_CUR)}catch(e){}svKey=''}UI.ov={t:'verdict'};UI.sel=null;UI.info=null;L('儀式が終わった。盤面を確かめよ')}
   UI.busy=false;render();
 }
 const FIN=b=>b>0?['悪神はあなたを寵愛した','敵の司祭は最後の供物として喰われた。']:b<0?['悪神は敵の司祭を選んだ','あなたは最後の供物となった。']:['悪神はどちらも選ばなかった','天秤は完全な均衡のまま止まった。'];
 function rvKind(c){if(c.hid||c.stay>0||c.att||c.hostOf&&!c.ret||isTumor(c))return'keep';const k=D[c.id].kw;return k==='回帰'||k==='餞別'||KW2[c.id]==='回帰'?'mv':'fade'}
-function reviewPanel(){const r=UI.review,S=G.S,it=[],li=(t,hl)=>it.push(`<li class="${hl?'hl':''}">${t}</li>`);
+function reviewPanel(){const r=UI.review,V=r.view||G,S=V.S,hg=HG;HG=V;const it=[],li=(t,hl)=>it.push(`<li class="${hl?'hl':''}">${t}</li>`);
   const head=r.win?`${SN[r.win]}の勝ち`:'同点';
   const res=r.win?`寵愛が <b>${r.amount}</b>、${SN[r.win]}へ傾く${G.manifest&&G.aspect==='wrath'?'（憤怒の相で2倍）':''}${G.pot?`（持ち越し ${G.pot} を含む）`:''}。`:`決着は見送られ、供物 ${r.offered} は次の儀式へ持ち越される。`;
-  const key=s=>{const a=[...S[s].altar].filter(c=>eff(c)!==0&&!c.hid).sort((x,y)=>Math.abs(eff(y))-Math.abs(eff(x))).slice(0,3).map(c=>`${lk(c.id)} ${eff(c)}`);
-    const pp=priestPow(G,s);if(G.P[s].f)a.push(`司祭 ${pp}`);if(G.F[s].pen)a.push(`衰亡 −${G.F[s].pen}`);if(G.F[s].echo)a.push(`相打ち ${G.F[s].echo}`);return a.join('、')||'なし'};
+  const key=s=>{const a=[...S[s].altar].filter(c=>eff(c)!==0&&!c.hid).sort((x,y)=>Math.abs(eff(y))-Math.abs(eff(x))).slice(0,3).map(c=>{const n=c.fx.reduce((t,e)=>e.t==='罵嬉戯主'?t+e.n:t,0);return`${lk(c.id)} ${eff(c)}${n?`（罵嬉戯主＋${n}）`:''}`});
+    const pp=priestPow(V,s);if(V.P[s].f)a.push(`司祭 ${pp}`);if(V.F[s].pen)a.push(`衰亡 −${V.F[s].pen}`);if(V.F[s].echo)a.push(`相打ち ${V.F[s].echo}`);return a.join('、')||'なし'};
   if(!G.manifest){
     for(const s of ['p','c'])for(const c of S[s].altar){const d=D[c.id];
       if(c.att){li(`${SN[c.owner]}の${lk(c.id)}は宿主を連れて${SN[c.owner]}の祭壇へ移る`,1);continue}
@@ -4322,7 +4324,7 @@ function reviewPanel(){const r=UI.review,S=G.S,it=[],li=(t,hl)=>it.push(`<li cla
       if(c.stay>0)li(`${SN[s]}の${lk(c.id)}は祭壇に残る${d.f==='rou'?'（年輪＋2）':c.id==='swollen'?'（2倍に腫れる）':''}`,1);
       else if(d.kw==='回帰')li(`${lk(c.id)}は${SN[c.owner]}の手札に戻る`,1);
       else if(d.kw==='餞別')li(`${lk(c.id)}は餞別として、次の儀式で${SN[other(c.by)]}の祭壇へ置かれる`,1)}
-    for(const s of ['p','c']){const F=G.F[s],P=G.P[s],o=other(s);
+    for(const s of ['p','c']){const F=V.F[s],P=V.P[s],o=other(s);
       if(P.f==='rou'){let t=null;for(const x of S[o].altar)if(x.id!=='symptom'&&(!t||eff(x)>eff(t)))t=x;if(t)li(`蜘蛛翁が${SN[o]}の${lk(t.id)}を${SN[s]}の手札へ奪う`,1)}
       if(F.nextPen)li(`${SN[s]}：次の儀式の合計 −${F.nextPen}`,1);
       if(F.nextCurse)li(`${SN[s]}：次の儀式、出すカードがすべて −${F.nextCurse}`,1);
@@ -4334,6 +4336,7 @@ function reviewPanel(){const r=UI.review,S=G.S,it=[],li=(t,hl)=>it.push(`<li cla
     if(G.race){const st=r.store||G.store;li(`蓄え　自分 ${st.p} ・ 相手 ${st.c}（目標 ${G.race}）`,1);if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1)}else if(G.endless){if(G.round%5===0)li('仕切り直し：次の儀式の始めに、両者のトラッシュと除外が山札に戻って切り直される',1);else li(`仕切り直しまで、あと${5-G.round%5}回の儀式`,0)}else if(!G.tut||G.tut.belly)li(`悪神の腹 ${Math.min(r.belly,BM(G))} / ${BM(G)}${r.belly>=BM(G)||G.round>=MR(G)?'　― 次は顕現の儀':''}`,r.belly>=BM(G)||G.round>=MR(G));
     if(!it.some(x=>x.includes('残る')||x.includes('戻る')||x.includes('渡る')))li('祭壇のカードはすべて片づけられる',0)}
   const last=G.manifest||(G.race&&r.store&&(r.store.p>=G.race||r.store.c>=G.race||G.round>=60)),btn=G.tut&&G.round>=G.tut.rounds?'手ほどきを終える':last?'結果を見る':(!G.endless&&!G.race&&(r.belly>=BM(G)||G.round>=MR(G)))?'顕現の儀へ進む':'次の儀式に進む';
+  HG=hg;
   return`<div class="rvp"><div class="rvh"><div><h3>${G.manifest?'顕現の儀':`第${G.round}の儀式`}の判定：${head}</h3><p>相手 <b>${r.ct}</b> 対 自分 <b>${r.pt}</b>${G.manifest&&G.aspect==='duelist'?'（烈闘の相：最も強いカード1枚どうし）':''}。${res}</p></div><div class="rvbtn">${G.endless&&!last?'<button class="btn ghost" data-a="endnow">ここで決着</button>':''}<button class="btn" data-a="${last?'home':'advance'}">${last?'もう一度':btn}</button></div></div>
   <div class="rvb"><p class="rvt">勝敗を決めたもの</p><p>相手：${key('c')}</p><p>自分：${key('p')}</p>
   ${last?`<p class="rvt">決着</p><p>${FIN(r.bal)[0]}。${G.race&&r.store?`蓄えは 自分 ${r.store.p} 対 相手 ${r.store.c}`:`最終の天秤は ${SGN(r.bal)}`}。</p>`:`<p class="rvt">次の儀式に持ち越すもの</p><ul>${it.join('')}</ul>`}<p class="note" style="margin:6px 0 0">盤面のカードや効果を押すと詳しく見られる。金色に光るものが次の儀式に関わる。</p></div></div>`}
