@@ -23,7 +23,7 @@
    PICTURE: 盤面そのもの。上に天秤と悪神の腹、中央に祭壇、下に手札。
    COLOUR and TYPE: 夜の黒赤、骨色の文字、勢力色4つ。明朝の見出し＋ゴシック本文。
    LAYOUT: 縦一列、iPadで一画面に収まる幅900pxの卓。 */
-:root{color-scheme:dark;--font-num:"Shiku Cinzel";--font-jt:"Shippori Mincho B1";--font-jb:"Zen Kaku Gothic New";--font-title:var(--font-num),var(--font-jt),"Hiragino Mincho ProN",serif;--font-body:var(--font-num),var(--font-jb),"Hiragino Sans",system-ui,sans-serif;--table-w:900px;--bg:#120c0d;--bg2:#1c1416;--ink:#efe3d3;--mute:#a99787;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;--sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd}
+:root{color-scheme:dark;--font-num:"Shiku Cinzel";--font-jt:"Shippori Mincho B1";--font-jb:"Zen Kaku Gothic New";--font-title:var(--font-num),var(--font-jt),"Hiragino Mincho ProN",serif;--font-body:var(--font-num),var(--font-jb),"Hiragino Sans",system-ui,sans-serif;--table-w:900px;--bg:#120c0d;--bg2:#1c1416;--ink:#efe3d3;--mute:#c9b9a8;--line:#3b2a2a;--gold:#d2ad62;--blood:#b8291f;--sei:#cc4431;--rou:#b48f4b;--byo:#9cc24a;--shi:#8d6bbd}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse 90% 60% at 50% 42%,#2c1517 0,#120c0d 72%) fixed var(--bg);color:var(--ink);font:16px/1.55 var(--font-body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.mn{font-family:var(--font-title);font-weight:800;margin:0}
@@ -106,7 +106,7 @@ html.deco.d-rust .gm .tot>b::after{content:"";position:absolute;width:24px;heigh
   box-shadow:inset 2px 0 3px rgba(0,0,0,.95),inset 0 2px 3px rgba(0,0,0,.9),inset -1px 0 0 rgba(255,190,130,.16),inset 0 -1px 0 rgba(255,190,130,.12),0 0 0 1px rgba(176,136,80,.55),0 0 0 2px rgba(0,0,0,.55)}
 /* 司祭の座：石のくぼみ */
 html.deco.d-rust .gm .prn{box-shadow:inset 0 6px 12px rgba(0,0,0,.95),0 1px 0 rgba(255,220,170,.07)}
-html.deco.d-rust .gm .prn.off .pg{color:#6a5a4c;text-shadow:0 1px 0 rgba(255,220,170,.08),0 -1px 0 #000}
+html.deco.d-rust .gm .prn.off .pg{color:#b09c86;text-shadow:0 1px 0 rgba(255,220,170,.08),0 -1px 0 #000}
 /* 献納の印：錆びた座に、済んだ回は赤い石 */
 html.deco.d-rust .gm .pips i{border:none;transform:rotate(45deg);border-radius:1px;background:radial-gradient(circle at 35% 35%,#2b1d14,#0c0705);box-shadow:inset 0 1px 2px #000,0 0 0 1.5px #6e5230}
 html.deco.d-rust .gm .pips i.on{background:radial-gradient(circle at 35% 30%,#ffd3c0,#e0402a 40%,#6a0e08);box-shadow:0 0 0 1.5px #9c7a48,0 0 8px rgba(230,60,40,.6)}
@@ -204,7 +204,7 @@ html.deco.d-rust .gm .lb b{color:#d9bd86;text-shadow:0 1px 0 #000}
 .fxs{color:#ffb39a;font-size:13px;margin-left:auto}
 .sh .tot{font-size:15px;color:var(--ink)}.sh .tot b{font-size:26px;font-family:var(--font-title);margin-left:4px}
 .alt{display:flex;flex-wrap:wrap;gap:6px;min-height:100px;padding:8px;border-radius:12px;background:linear-gradient(#0d0809aa,#1a1012aa);border:1px solid var(--line)}
-.alt .empty{color:#6e5d55;font-size:13px;align-self:center;margin:auto}
+.alt .empty{color:#b3a195;font-size:13px;align-self:center;margin:auto}
 .card{--w:92px;--fc:var(--mute);position:relative;width:var(--w);aspect-ratio:5/7;border-radius:9px;background:#1e1517;border:1.5px solid var(--fc);box-shadow:0 4px 12px #0008;display:flex;flex-direction:column;overflow:hidden;flex:none;padding:0;text-align:left;transition:transform .15s}
 .card .cn{font-family:var(--font-title);font-weight:800;font-size:13px;line-height:1.15;padding:5px 6px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .art{flex:1;margin:0 5px;border-radius:6px;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--fc) 60%,transparent),transparent 68%),repeating-linear-gradient(135deg,#ffffff07 0 3px,transparent 3px 9px),#120c0d}
@@ -226,7 +226,7 @@ html.deco.d-rust .gm .lb b{color:#d9bd86;text-shadow:0 1px 0 #000}
 .mid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:stretch;padding:6px 0}
 .rev{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;border:1px dashed var(--line);min-width:200px;justify-content:center}
 .rev .slot{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mute)}
-.rev .ph{width:80px;aspect-ratio:5/7;border-radius:9px;border:1px dashed #4a3838;display:grid;place-items:center;color:#5d4a44;font-size:12px}
+.rev .ph{width:80px;aspect-ratio:5/7;border-radius:9px;border:1px dashed #6a5450;display:grid;place-items:center;color:#a8928a;font-size:12px}
 .rev .card{--w:80px}
 .flip{animation:flip .5s ease-out}
 @keyframes flip{from{transform:perspective(500px) rotateY(90deg);opacity:.2}to{transform:none;opacity:1}}
@@ -240,7 +240,7 @@ html.deco.d-rust .gm .lb b{color:#d9bd86;text-shadow:0 1px 0 #000}
 .hand{position:sticky;bottom:0;margin:6px calc(-1*max(12px,2vw)) 0;padding:8px max(12px,2vw) 12px;background:linear-gradient(#120c0d00,#120c0df2 18%);}
 .prn{position:relative;flex:none;width:68px;align-self:stretch;min-height:96px;margin-right:4px;padding:16px 3px 4px;border-radius:34px 34px 8px 8px;border:2px solid transparent;background:linear-gradient(#1a1012,#0d0708) padding-box,linear-gradient(160deg,var(--c1,#5a4a3a),var(--c2,#5a4a3a)) border-box;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);overflow:hidden}
 .prn.on{box-shadow:0 0 14px color-mix(in srgb,var(--c1) 60%,transparent),inset 0 -20px 30px color-mix(in srgb,var(--c2) 25%,transparent)}
-.prn.off{opacity:.55;background:linear-gradient(#141011,#0d0708) padding-box,linear-gradient(160deg,var(--c1,#4a3a32),var(--c2,#4a3a32)) border-box;border-style:dashed}
+.prn.off{opacity:.85;background:linear-gradient(#141011,#0d0708) padding-box,linear-gradient(160deg,var(--c1,#4a3a32),var(--c2,#4a3a32)) border-box;border-style:dashed}
 .prn .pt{position:absolute;top:3px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.2em;color:var(--mute)}
 .prn .pg{font-family:var(--font-title);font-size:22px;line-height:1.2;text-shadow:0 0 10px var(--c1,#000)}
 .prn .pn{font-size:9px;line-height:1.25;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
@@ -786,7 +786,7 @@ body.quake #app{animation:quake .9s linear both}@keyframes quake{0%,100%{transfo
 @keyframes opbreath{50%{filter:drop-shadow(0 0 34px #e0a84acc);transform:scale(1.04)}}
 .opq{font-family:var(--font-title);font-size:clamp(20px,4vw,30px);letter-spacing:.4em;text-indent:.4em;color:var(--gold);margin:0}
 .opbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.opbtns .btn{min-height:50px;padding:0 22px;font-size:16px}
-.opnote{font-size:13px;color:#a99a84;margin:0}
+.opnote{font-size:13px;color:#d6c8b0;margin:0}
 /* 飛ばすボタン：始まる前は小さく下に、始まったあとは右上に出す */
 .opskip0{min-height:40px;padding:0 16px;font-size:13px;opacity:.85}
 .opskip{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:40px;padding:0 16px;font-size:13px;letter-spacing:.2em;background:#0008;opacity:0;pointer-events:none;transition:opacity .6s}
@@ -1003,10 +1003,10 @@ html.nosynth{font-synthesis:none}
    ・手札・山札・トラッシュ・除外の数は脇役なので、枠をやめて小さな文字の1行にする（押せるトラッシュと除外には点線の下線）
    ・手札の上の案内は見出しと説明を横に並べて1行にする
    ・見通しに「相手 ○ ／ 自分 ○」を出す */
-.gm .log .lgn{margin-left:6px;font-size:11px;color:#a8957a}
-:root .gm .piles>.pile.pile.pile{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:0 7px!important;font-size:11px!important;color:#a8957a!important;filter:none!important;clip-path:none!important;position:relative;transform:none!important}
+.gm .log .lgn{margin-left:6px;font-size:11px;color:#cdb998}
+:root .gm .piles>.pile.pile.pile{background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:auto!important;min-height:0!important;padding:0 7px!important;font-size:11px!important;color:#d6c4a4!important;filter:none!important;clip-path:none!important;position:relative;transform:none!important}
 :root .gm .piles>.pile.pile.pile::before{display:none!important}
-:root .gm .piles>.pile.pile.pile b{font-size:12px!important;color:#d9c7a2!important;margin-left:2px}
+:root .gm .piles>.pile.pile.pile b{font-size:12px!important;color:#fbe9c2!important;margin-left:2px}
 :root .gm .piles>.pile.pile.pile+.pile::after{content:"";position:absolute;left:0;top:25%;height:50%;width:1px;background:#6a5638}
 :root .gm .piles>button.pile.pile.pile{text-decoration:underline dotted #8a7450;text-underline-offset:3px}
 :root .gm .piles>button.pile.pile.pile:hover{color:#e8d6b0!important}
@@ -1637,7 +1637,7 @@ html.deco.d-fin .gm .prn.on{box-shadow:inset 0 8px 14px rgba(0,0,0,.85),inset 0 
 html.deco.d-fin .gm .prn .pt{color:#a8957a;text-shadow:0 1px 0 #000}
 html.deco.d-fin .gm .prn .pp{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c1) 85%,#fff 15%),var(--c1) 60%,color-mix(in srgb,var(--c1) 60%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.8);text-shadow:0 1px 0 rgba(0,0,0,.7)}
 /* 空いた札の枠（伏せ札）：点線をやめ、石に彫りくぼめた枠にする */
-html.deco.d-fin .gm .rev .ph{border:none;border-radius:5px;color:#6e5e50;text-shadow:0 1px 0 rgba(255,220,170,.06);
+html.deco.d-fin .gm .rev .ph{border:none;border-radius:5px;color:#b3a08a;text-shadow:0 1px 0 rgba(255,220,170,.06);
   background:var(--rs-pit,linear-gradient(transparent,transparent)) 0 0/80px,linear-gradient(160deg,rgba(20,15,12,.85),rgba(8,6,5,.9));box-shadow:inset 0 3px 8px rgba(0,0,0,.9),inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,220,170,.07)}
 /* スクロールバー：灰色をやめ、細い古い青銅の棒にする */
 html.deco.d-fin .gm *{scrollbar-width:thin;scrollbar-color:#6a4e30 rgba(0,0,0,.35)}
