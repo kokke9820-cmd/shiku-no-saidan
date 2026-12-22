@@ -3702,7 +3702,7 @@ function outlook(){if(!G||G.over||!OPT.olk)return'';const tp=total(G,'p'),tc=tot
   const special=G.manifest&&(G.aspect==='duelist'||G.aspect==='scorn');
   const d=tp-tc,stake=Math.max(0,tp+tc)+(G.pot||0),amt=G.manifest&&G.aspect==='wrath'?stake*2:stake,rem=G.steps-G.step;
   const who=special?'<span>相で判定が変わる</span>':d>0?`<b class="up">優勢 +${d}</b>`:d<0?`<b class="dn">劣勢 −${-d}</b>`:'<b>同点</b>';
-  let tip='';if(!special&&rem>0&&d<0&&-d>7*rem)tip='<small>大差。弱い札で損を抑える手も</small>';else if(!special&&rem>0&&d>0&&d>7*rem)tip='<small>ほぼ勝ち。強い札は温存できる</small>';
+  let tip='';if(!special&&rem>0&&d<0&&-d>7*rem)tip='<small>大差。弱い札で損を抑える手も</small>';else if(!special&&rem>0&&d>0&&d>7*rem)tip=G.manifest?'<small>ほぼ勝利</small>':'<small>ほぼ勝ち。強い札は温存できる</small>';
   const vs=special?'':`<span class="ovs"><span class="sd-c">相手</span><b class="${tc>tp?'hi':''}">${tc}</b><span class="sd-p">自分</span><b class="${tp>tc?'hi':''}">${tp}</b></span>`;
   return`<div class="olk"><span class="t">見通し</span>${who}${vs}<span>動く寵愛 <b>${amt}</b></span>${tip}</div>`}
 function previews(){const key=[G.round,G.step,G.S.p.hand.map(x=>x.uid+':'+eff(x)).join(','),G.S.p.altar.map(x=>x.uid+':'+eff(x)).join(','),G.S.c.altar.map(x=>x.uid+':'+eff(x)).join(','),G.F.p.passion].join('|');
