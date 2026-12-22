@@ -1178,6 +1178,11 @@ html.deco.d-pow .gm .tflt{font-size:17px;top:-18px;text-shadow:0 0 4px #000,0 0 
 .tab:not(.on):hover,.tagb:not(.on):hover,.tch:not(.on):hover,.pile:hover,.qty button:hover{background:linear-gradient(#2e211e,#181110)}
 .tagb.cc{border-color:color-mix(in srgb,var(--fc) 55%,#7a5a3e)}
 .tch.on{box-shadow:none}
+/* 選んだテーマ：金色に灯して印を付け、選んでいないテーマは沈める */
+html body .tgrid .tch.tch.on{background:linear-gradient(#f6dc9a,#c8984a)!important;border:2px solid #fff0c4!important;color:#1a0d06!important;text-shadow:none!important;font-weight:800;clip-path:none!important;border-radius:4px;box-shadow:0 0 14px #f0c46acc!important}
+html body .tgrid .tch.tch.on::before{content:"✓ ";font-weight:900}
+html body .tgrid .tch.tch.on em{background:#6e150c;color:#fff0c4;font-size:12px;font-weight:700;text-shadow:none;border:1px solid #fff0c4}
+.tgrid:has(.tch.on) .tch:not(.on){opacity:.55}
 .pile{color:var(--mute)}.pile b{color:#f2e4cc}
 .pvt{color:#f2d48a;border-color:#8a6a3a}
 .dx{width:38px;height:38px;font-family:var(--font-body)}
