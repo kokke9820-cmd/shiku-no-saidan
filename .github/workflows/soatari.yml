@@ -31,10 +31,11 @@ jobs:
           node-version: 26.15.0
       - env:
           N: ${{ fromJSON(needs.plan.outputs.plan).n }}
+          FROM: ${{ fromJSON(needs.plan.outputs.plan).from }}
           PICK: ${{ fromJSON(needs.plan.outputs.plan).pick }}
           COUNT: ${{ fromJSON(needs.plan.outputs.plan).count }}
           SHARD: ${{ matrix.shard }}
-        run: node rr.js --n "$N" --pick "$PICK" --shard "$SHARD/$COUNT" --jobs 4 --out "out-$SHARD.jsonl"
+        run: node rr.js --n "$N" --from "$FROM" --pick "$PICK" --shard "$SHARD/$COUNT" --jobs 4 --out "out-$SHARD.jsonl"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

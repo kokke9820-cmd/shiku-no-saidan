@@ -22,7 +22,7 @@ if(!isMainThread){const {load,mul}=require('./lib.js');console.error=()=>{};cons
  try{os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL)}catch(e){}
  const N=+arg('n',10),J=+arg('jobs',4),OUT=path.join(__dirname,arg('out','rr.jsonl')),lim=+arg('limit',0);
  const done=new Set();if(fs.existsSync(OUT))for(const l of fs.readFileSync(OUT,'utf8').split('\n'))try{const r=JSON.parse(l);if(r.t==='game')done.add(r.pi+'_'+r.i)}catch(e){}
- let todo=[];for(let i=0;i<N;i++)for(let q=0;q<66;q++){const pi=q*29%66;if(!done.has(pi+'_'+i))todo.push({pi,i})}const pick=arg('pick','');if(pick){const s=new Set(pick.split(','));todo=todo.filter(t=>s.has(t.pi+'_'+t.i))}
+ let todo=[];for(let i=+arg('from',0);i<N;i++)for(let q=0;q<66;q++){const pi=q*29%66;if(!done.has(pi+'_'+i))todo.push({pi,i})}const pick=arg('pick','');if(pick){const s=new Set(pick.split(','));todo=todo.filter(t=>s.has(t.pi+'_'+t.i))}
  const [sk,sn]=arg('shard','0/1').split('/').map(Number);todo=todo.filter((t,q)=>q%sn===sk);if(lim)todo.length=Math.min(lim,todo.length);if(!todo.length){console.log('この組の試合はない');process.exit(0)}
  const tot=todo.length,t0=Date.now();let n=0,err=0;console.log(`残り${tot}戦（済み${done.size}）`);
  for(let j=0;j<J;j++){const w=new Worker(__filename,{argv:process.argv.slice(2)}),next=()=>{const t=todo.shift();t?w.postMessage(t):w.terminate()};
