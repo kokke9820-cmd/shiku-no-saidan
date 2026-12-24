@@ -2516,7 +2516,7 @@ C('byo','zoku','crawlworm','這い出す蟯虫',3,'回虫','相手の祭壇で�
 C('byo','gou','rash','罹患者の行進',2,'','相手の手札の症状1枚につき＋2。');
 C('byo','zoku','well','汚れた井戸',1,'','相手の山札に症状を2枚混ぜる。');
 // 死
-C('shi','kin','funeral','葬送の大船団',1,'消滅','両者の祭壇のカードをすべて破壊する（代償なし）。','【顕現】破壊したカードの支配力の合計（0未満は0）の半分（切り捨て、最低1）をこのカードの支配力にして、手札に戻る。');
+C('shi','kin','funeral','葬送の廻船',1,'消滅','両者の祭壇のカードをすべて破壊する（代償なし）。','【顕現】破壊したカードの支配力の合計（0未満は0）の半分（切り捨て、最低1）をこのカードの支配力にして、手札に戻る。');
 C('shi','kin','lord','死の支配者',6,'','この儀式で相手のトラッシュへ行ったカード（捨てたもの・破壊されたもの・山札から落ちたもの）を、すべて自分の祭壇に出す（効果は発動しない）。','【顕現】出したカードすべてに＋3。');
 C('shi','kin','ultimate','究極の解決',4,'','相手の祭壇で最も強いカードを除外する。','【顕現】相手の祭壇のカードをすべて除外する。');
 C('shi','gou','erase','略式処刑人',1,'消滅','相手の祭壇で最も強いカードを破壊する。代償あり。');
@@ -2537,7 +2537,7 @@ C('shi','zoku','knell','弔鐘番',2,'','この儀式で破壊された両者の
 C('shi','zoku','socket','虚ろな眼窩',4,'','相手が同時に出したカードの支配力が3以下なら破壊する。代償あり。');
 C('shi','zoku','okuribi','迎え火',1,'消滅','山札から死のカードを1枚手札に加える。');
 C('shi','zoku','void','虚無への供物',0,'消滅','自分の手札で最も弱いカードを除外し、天秤を自分側へ5傾ける。');
-C('shi','zoku','crow','頭骨を毟る棘烏',2,'','相手のトラッシュから最も強いカードを1枚除外する。トラッシュが空でも＋3。');
+C('shi','zoku','crow','舞踊の棘刺烏',2,'','相手のトラッシュから最も強いカードを1枚除外する。トラッシュが空でも＋3。');
 C('shi','zoku','sandcurse','砂紋の呪詛',3,'','相手の祭壇で最も弱いカードを破壊する。代償あり。');
 C('shi','zoku','sleep','葬送曲の弾き手',3,'','相手の祭壇で最も強いカードの支配力を、この儀式の間0にする。');
 // 死：屍兵
@@ -2554,7 +2554,7 @@ C('shi','zoku','hauler','屍運送屋',0,'消滅','山札から、屍兵を起�
 C('shi','zoku','burial','巧妙な埋葬',2,'','相手の山札の上から2枚をトラッシュへ落とし、強い方を屍兵として起こす。');
 // 死：魂喰らい
 C('shi','kin','soulking','魂を啜る冥王',2,'魂喰','【魂喰】で、1枚から3ずつ奪う。','【顕現】相手の祭壇のすべてのカードから3ずつ奪う。');
-C('shi','kin','ghoul','古跡の魂喰鬼',5,'魂喰','この儀式で自分が魂喰を使うのが2回目以降なら、1枚から2ずつ奪う。','【顕現】1回目から、1枚から3ずつ奪う。');
+C('shi','kin','ghoul','古跡の魂喰鬼',5,'魂喰','この儀式で自分が魂喰を使うのが2回目以降なら、1枚から2ずつ奪う。さらに、魂の蓄え5につき＋1（いま奪った分も数える）。','【顕現】1回目から、1枚から3ずつ奪う。');
 C('shi','gou','jaw','魂喰らいの大顎',3,'魂喰','【魂喰】で、1枚から2ずつ奪う。');
 C('shi','gou','procession','抜け殻の葬列',1,'','相手の祭壇の支配力0以下のカード1枚につき＋2。');
 C('shi','gou','deathbug','死食い蟲',2,'','相手の祭壇の支配力0以下のカードをすべて破壊する。代償あり。');
@@ -2565,12 +2565,12 @@ C('shi','zoku','ogreworship','鬼の崇拝者',1,'','山札から【魂喰】の
 C('shi','zoku','panic','恐慌',3,'','この儀式で自分が奪った支配力の合計と同じ枚数だけ、両者は山札の上からカードを捨てる。');
 C('shi','zoku','shard','魂片を拾う者',1,'','この儀式で自分が奪った支配力と同じだけ加える。');
 // 死：奔走する葬送者（追加）
-C('shi','gou','dancepriestess','葬送の舞踏巫女',2,'','この儀式で自分が代償を払うたびに＋4（すでに払った分も数える）。');
+C('shi','gou','dancepriestess','死臭に塗れる忌巫女',2,'','この儀式で自分が代償を払うたびに＋4（すでに払った分も数える）。');
 C('shi','zoku','martyr','殉ずる従者',1,'','代償になったら、相手の祭壇で最も強いカードを破壊する。');
 // 加護の業（各テーマ1枚）
 C('sei','gou','daitokage','歓血の大蜥蜴',3,'','【加護】。激情＋2。この儀式で激情が5以上になったら、このカードに＋5（1回だけ）。');
 C('sei','gou','nikushoku','肉食教主',3,'共喰い','【加護】。4回まで食い合う。加護があれば、負けても破壊されずに食い合いを続ける。');
-C('sei','gou','kofutou','不倒の古闘士',5,'血闘','【加護】。血闘に負けたら、血闘の相手に−4。');
+C('sei','gou','kofutou','不撓の戦鬼',5,'血闘','【加護】。血闘に負けたら、血闘の相手に−4。');
 C('rou','gou','shinju','神樹の残骸',2,'年輪','【加護】。儀式を越えるたびに、自分の祭壇で最も強いほかの【年輪】のカードに＋1（年輪の＋と同じく、祭壇にある間残る）。');
 C('rou','gou','yoroisasori','長命の錆蠍',8,'','【加護】。出したとき、山札から【怨】のカードを1枚、自分の祭壇に伏せる。祭壇にある間、自分の【怨】のカードも【加護】を得る。自分の怨が噴き出すたびに、このカードに栄華＋2。');
 C('rou','gou','sanba','祝呪の惨婆',2,'呪根','【残留】【加護】。出したとき、両者の祭壇のカードすべてに＋2を施す。');
@@ -2665,7 +2665,7 @@ const THEMES=[
   {f:'byo',id:'worms',name:'飢えた蟲',d:'回虫を相手の強いカードに取り付かせ、次の儀式で宿主ごと引きずってくる。',m:{'castle':1,'dragon':1,'host':1,'swap':3,'saisei':1,'wormdoc':1,'thinworm':3,'nematode':3,'bleed':2,'chuukaichu':1,'swarm':1,'wormbeggar':2,'claw':1,'gutbreak':3,'crawlworm':2,'fatworm':1,'kaijinmushi':1,'feverish':3,'mushiyaku':2,'fever':2,'tumor':2,'yugo':1,'nest':1,'shrine':1}},
   {f:'shi',id:'death',name:'奔走する葬送者',d:'破壊と代償で相手の祭壇を刈り取り、除外が増えるほど強まる。自分の死のカードが4枚除外されるごとに、そのあと出すこのテーマのカードに＋1（葬列の蓄え）。',m:{'funeral':1,'lord':1,'ultimate':1,'erase':2,'sasou':3,'scythe':2,'coffin':1,'void':3,'inshou':2,'sleep':1,'corpse':1,'sentoku':2,'makeup':1,'princess':2,'keeper':2,'dance':2,'zouo':3,'executioner':1,'gaki':1,'tsuri':1,'knell':2,'socket':1,'martyr':1,'dancepriestess':1,'sever':1,'crow':1}},
   {f:'shi',id:'corpse',name:'群屍の復讐',d:'相手のトラッシュから屍兵を起こして並べ、相手のデッキを痩せさせる。',m:{'legion':1,'forgotten':1,'lord':1,'necro':2,'stitch':2,'hatate':2,'guide':1,'zouo':1,'fighter':2,'sleep':1,'scav':3,'scythe':2,'bonesetter':2,'sever':1,'crow':1,'howl':1,'hauler':2,'princess':2,'mound':1,'socket':2,'tsuri':1,'corpse':2,'sandcurse':3,'kokuhai':1,'gaki':1,'sasou':1}},
-  {f:'shi',id:'soul',name:'魂喰鬼の行軍',d:'相手の祭壇から魂を少しずつ喰らい、抜け殻になったカードを葬る。',m:{'soulking':1,'kokuhai':2,'lord':1,'jaw':2,'sleep':1,'socket':3,'procession':1,'inshou':1,'imp':2,'deathbug':2,'keeper':2,'oogui':2,'corpse':1,'panic':2,'starved':1,'crow':1,'candle':3,'ogreworship':1,'sever':1,'mound':2,'gaki':2,'scythe':2,'princess':2,'okuribi':1,'coffin':1}},
+  {f:'shi',id:'soul',name:'魂喰鬼の行軍',d:'相手の祭壇から魂を少しずつ喰らい、抜け殻になったカードを葬る。',m:{'soulking':1,'kokuhai':2,'lord':1,'jaw':2,'sleep':1,'socket':3,'procession':1,'inshou':1,'imp':2,'deathbug':2,'keeper':2,'oogui':2,'corpse':1,'panic':2,'starved':1,'ghoul':1,'candle':3,'ogreworship':1,'sever':1,'mound':2,'gaki':2,'scythe':2,'princess':2,'okuribi':1,'coffin':1}},
   {f:'sei',id:'cannibal',name:'相食む謝肉祭',d:'自分のカード同士を食い合わせて育て、破壊されたカードを狂宴で呼び戻す。',m:{'headsman':1,'fury':2,'horde':1,'burst':1,'feast':1,'brink':1,'nikushoku':2,'dancer':3,'clown':2,'sob':3,'wail':1,'bloodsea':1,'bones':1,'hitsubo':1,'mirror':2,'pecking':2,'kuroketsu':2,'eagle':2,'gesu':1,'envy':2,'welcome':1,'sweat':2,'swell':1,'lump':1,'blade':1,'grief':1,'grimace':1}},
   {f:'rou',id:'roots',name:'呪根の園',d:'相手の祭壇に＋が生じるたび、根が同じだけ吸い上げる。施しで相手を太らせ、それ以上を奪い取る。',m:{'mansion':1,'worship':2,'throne':1,'curser':1,'oldtree':1,'sanba':2,'zangen':2,'usurper':1,'alms':2,'evileye':1,'furune':1,'rat':1,'rootsower':1,'crawler':1,'erode':2,'witherbranch':3,'furukizu':2,'ihin':1,'mutter':3,'yamanba':1,'rotbaba':2,'mirrorOld':3,'tooth':2,'sage':1,'skin':1,'fog':1}},
   {f:'sei',id:'duel',name:'神前の血闘者',d:'闘士を次々と祭壇に送り、血闘で相手のカードを斃していく。',m:{'greed':1,'gesu':3,'bloodmiko':1,'blade':3,'giant':2,'whet':1,'sob':1,'chidamari':2,'poison':2,'sweat':2,'kuroketsu':2,'kaijin':1,'scorch':1,'wail':2,'young':2,'kofutou':2,'keidai':1,'gaudy':3,'swell':3,'burst':1,'tuner':1,'lump':1,'envy':2}}
@@ -2699,7 +2699,7 @@ const nm=c=>c.hid&&c.side==='c'?`${SN[c.side]}の伏せ札`:`${SN[c.side]}の「
 let UID=0;
 let CUR=null,ACT=null;
 let HG=null,ROOTING=false;
-const PASSIVE_PLUS=new Set(['神樹','年輪','肉腫','昂り','腫れ','調律','舞踏','処刑長','魂の蓄え','葬列の蓄え','闘いの蓄え']);
+const PASSIVE_PLUS=new Set(['神樹','年輪','肉腫','昂り','腫れ','調律','舞踏','死臭','処刑長','魂の蓄え','葬列の蓄え','闘いの蓄え']);
 function addFx(c,t,n,src){if(!n)return;n=deityFx(c,n);if(n>0&&HG&&!ROOTING&&!PASSIVE_PLUS.has(t))rootHook(HG,c,n);c.fx.push({t,n,src:src===undefined?CUR:src});if(c.fx.length>14)c.fx.shift()}
 function setSrc(G,s,k,id){const S=G.F[s].src;(S[k]=S[k]||[]).push(id===undefined?CUR:id)}
 const mk=(id,owner)=>({tn:TN[id]||0,pl:{},att:false,ret:false,hosts:[],hostOf:0,hid:false,age:0,setAt:0,sprung:0,fx:[],borrowed:false,uid:++UID,id,base:D[id].pow,mod:0,tmp:0,decay:0,owner,side:owner,by:owner,stay:0,carried:false,sealed:false,sealedBy:0,bleed:false,done:false});
@@ -2797,7 +2797,7 @@ function destroy(G,c,L,quiet){
   return true;
 }
 function exileOne(G,x,L){const s=x.side,a=altar(G,s),i=a.indexOf(x);if(i<0||x.hid)return false;if(wd(G,x)){L(`${nm(x)}は加護に守られ、除外されない`);return false}a.splice(i,1);harm(G,s);leaveHook(G,s,x,L);L(`${nm(x)}は除外された`);toExile(G,x);return true}
-function toll(G,m,c,L){G.F[m].tolls=(G.F[m].tolls||0)+1;for(const x of altar(G,m))if(x.id==='sentoku'&&!x.hid&&!x.corpse){const u=low(G,other(m));if(u){L('断頭宣告人が刑を告げる');weaken(G,u,4,L)}}if(G.P[m].f==='shi'){G.P[m].pow+=3;L('代償を捧げ、処刑長が猛る（＋3）')}for(const x of altar(G,m))if(x.id==='dancepriestess'&&x!==c){x.mod+=3;addFx(x,'舞踏',3,'dancepriestess')}
+function toll(G,m,c,L){G.F[m].tolls=(G.F[m].tolls||0)+1;for(const x of altar(G,m))if(x.id==='sentoku'&&!x.hid&&!x.corpse){const u=low(G,other(m));if(u){L('断頭宣告人が刑を告げる');weaken(G,u,4,L)}}if(G.P[m].f==='shi'){G.P[m].pow+=3;L('代償を捧げ、処刑長が猛る（＋3）')}for(const x of altar(G,m))if(x.id==='dancepriestess'&&x!==c){x.mod+=4;addFx(x,'死臭',4,'dancepriestess')}
   if(G.P[m].f==='sei_shi'){const h=G.S[m].hand,ix=h.reduce((k,x,i)=>D[x.id].f==='sei'&&(k<0||x.base-x.decay<h[k].base-h[k].decay)?i:k,-1);if(ix>=0){const x=h.splice(ix,1)[0];L(`代償として手札の「${D[x.id].name}」が捧げられた`);toTrash(G,x);G.P[m].pow+=2;G.F[m].passion++;L('葬火が燃え上がる（司祭＋2・激情＋1）');return}}
   let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&!isCorpse(x)&&!wd(G,x)&&(!t||eff(x)<eff(t)))t=x;if(t){L(`代償として${nm(t)}が捧げられた`);destroy(G,t,()=>{},true);if(t.id==='martyr'){const u=top(G,other(m));if(u){L('殉ずる従者が道連れにする');destroy(G,u,L)}}return}
   const h=G.S[m].hand;if(!h.length)return;const x=h.splice(lowHand(h),1)[0];L(`代償として${SN[m]}の手札から「${D[x.id].name}」が捨てられた`);toTrash(G,x)}
@@ -2898,7 +2898,7 @@ const FX={
   howl:(G,m,o,c,oc,L)=>boost(c,G.S.p.exile.length+G.S.c.exile.length,L,'遠吠え'),
   hauler:(G,m,o,c,oc,L)=>{const d=G.S[m].deck,ok=x=>/屍兵として起こす/.test(D[x.id].text),rank=x=>(D[x.id].g==='kin'?100:D[x.id].g==='gou'?50:0)+x.base;let k=-1;d.forEach((x,i)=>{if(ok(x)&&(k<0||rank(x)>rank(d[k])))k=i});if(k<0)return;const x=d.splice(k,1)[0];G.S[m].hand.push(x);L(`${SN[m]}は屍を運ぶ手筈を整えた`)},
   soulking:(G,m,o,c,oc,L)=>drain(G,m,c,3,L,null,G.manifest?99:3),
-  ghoul:(G,m,o,c,oc,L)=>drain(G,m,c,G.manifest?3:G.F[m].soulUses>=1?2:1,L),
+  ghoul:(G,m,o,c,oc,L)=>{drain(G,m,c,G.manifest?3:G.F[m].soulUses>=1?2:1,L);if(altar(G,m).includes(c))boost(c,Math.floor((G.F[m].bank||0)/5),L,'古跡')},
   jaw:(G,m,o,c,oc,L)=>drain(G,m,c,2,L),
   keidai:(G,m,o,c,oc,L)=>{const n=2+(G.F[m].lost>0?3:0);G.F[m].passion+=n;L(`${SN[m]}の激情＋${n}`)},
   kuroketsu:(G,m,o,c,oc,L)=>{const h=G.S[m].hand;if(h.length){const x=h.splice(lowHand(h),1)[0];L(`杯に「${D[x.id].name}」が注がれた`);toTrash(G,x)}G.F[m].passion+=3;L(`${SN[m]}の激情＋3`)},
@@ -2954,7 +2954,7 @@ const FX={
   carver:(G,m,o,c,oc,L)=>{if(G.P[m].f==='sei_rou')G.F[m].passion++;let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&isRing(x)&&(!t||eff(x)>eff(t)))t=x;if(t){t.mod+=2;addFx(t,'年輪',2,'carver');t.rings=(t.rings||0)+1;L(`${nm(t)}に年輪が刻まれた`);mossStatue(t,L)}},
   rash:(G,m,o,c,oc,L)=>boost(c,2*G.S[o].hand.filter(x=>x.id==='symptom').length,L,'発疹'),
   well:(G,m,o,c,oc,L)=>{byoShi(G,m);const d=G.S[o].deck;for(let i=0;i<2;i++)d.splice(Math.floor(Math.random()*(d.length+1)),0,mk('symptom',o));L(`${SN[o]}の山札に症状が混ぜ込まれた`)},
-  dancepriestess:(G,m,o,c,oc,L)=>{const n=G.F[m].tolls||0;if(n)boost(c,4*n,L,'舞踏')},
+  dancepriestess:(G,m,o,c,oc,L)=>{const n=G.F[m].tolls||0;if(n)boost(c,4*n,L,'死臭')},
   tuner:(G,m,o,c,oc,L)=>{G.F[m].duelBuff+=4;setSrc(G,m,'duelBuff');L(`${SN[m]}がこの後に出す血闘カードは＋${G.F[m].duelBuff}`)},
   whet:(G,m,o,c,oc,L)=>{let t=null;for(const x of altar(G,m))if(D[x.id].kw==='血闘'&&(!t||eff(x)>eff(t)))t=x;if(t)boost(t,4,L,'研ぎ');else{const u=top(G,m);if(u)boost(u,2,L,'研ぎ')}},
   daitokage:(G,m,o,c,oc,L)=>{G.F[m].passion+=2;L(`${SN[m]}の激情＋2`)},
@@ -3009,7 +3009,7 @@ const FX={
   damp:(G,m,o,c,oc,L)=>{G.F[o].limit=6;setSrc(G,o,'limit');L(`${SN[o]}は次の儀式、手札6枚まで`)},
   feverish:(G,m,o,c,oc,L)=>{const t=top(G,m,c);if(t&&eff(t)>eff(c))boost(c,eff(t)-eff(c),L,'熱狂');search(G,m,'byo',L)},
   // 死
-  funeral:(G,m,o,c,oc,L)=>{L('葬送の大船団――祭壇のすべてが葬られる');let sum=0;for(const s of ['p','c'])for(const x of [...altar(G,s)])if(x!==c){const v=eff(x);if(destroy(G,x,L,true))sum+=Math.max(0,v)}if(G.manifest){c.fback=Math.max(1,Math.floor(sum/2));L(`葬送の大船団は${c.fback}の重みを積んで手札へ戻る`)}},
+  funeral:(G,m,o,c,oc,L)=>{L('葬送の廻船――祭壇のすべてが葬られる');let sum=0;for(const s of ['p','c'])for(const x of [...altar(G,s)])if(x!==c){const v=eff(x);if(destroy(G,x,L,true))sum+=Math.max(0,v)}if(G.manifest){c.fback=Math.max(1,Math.floor(sum/2));L(`葬送の廻船は${c.fback}の重みを積んで手札へ戻る`)}},
   lord:(G,m,o,c,oc,L)=>{const ids=new Set(((G.TR||{})[o])||[]),T=G.S[o].trash;let k=0;for(const x of [...T])if(ids.has(x.uid)){T.splice(T.indexOf(x),1);x.side=m;x.by=m;placeOn(G,m,x);if(G.manifest)boost(x,3,L,'死の支配');k++}if(k)L(`死の支配者が、${SN[o]}の捨てた${k}枚を従えた`)},
   ultimate:(G,m,o,c,oc,L)=>{if(G.manifest)return;const t=top(G,o);if(t)exileOne(G,t,L)},
   erase:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t&&destroy(G,t,L))toll(G,m,c,L)},
@@ -3028,7 +3028,7 @@ const FX={
   socket:(G,m,o,c,oc,L)=>{if(oc&&oc.side===o&&altar(G,o).includes(oc)&&eff(oc)<=3&&destroy(G,oc,L))toll(G,m,c,L)},
   okuribi:(G,m,o,c,oc,L)=>search(G,m,'shi',L),
   void:(G,m,o,c,oc,L)=>{const h=G.S[m].hand;if(h.length){const x=h.splice(lowHand(h),1)[0];toExile(G,x);L(`「${D[x.id].name}」は虚無に捧げられた`)}G.bal+=m==='p'?5:-5;L(`寵愛が5、${SN[m]}へ傾いた`)},
-  crow:(G,m,o,c,oc,L)=>{const t=G.S[o].trash;if(t.length){let k=0;t.forEach((x,i)=>{if(x.base>t[k].base)k=i});const x=t.splice(k,1)[0];G.S[o].exile.push(x);L(`棘烏が「${D[x.id].name}」を毟り取った`)}boost(c,3,L,'棘烏')},
+  crow:(G,m,o,c,oc,L)=>{const t=G.S[o].trash;if(t.length){let k=0;t.forEach((x,i)=>{if(x.base>t[k].base)k=i});const x=t.splice(k,1)[0];G.S[o].exile.push(x);L(`棘刺烏が「${D[x.id].name}」を毟り取った`)}boost(c,3,L,'棘刺烏')},
   sandcurse:(G,m,o,c,oc,L)=>{const t=low(G,o);if(t&&destroy(G,t,L))toll(G,m,c,L)},
   sleep:(G,m,o,c,oc,L)=>{const t=top(G,o);if(t&&eff(t)>0&&!wd(G,t)){addFx(t,'眠り',-eff(t));t.tmp-=eff(t);L(`${nm(t)}は永い眠りについた`)}}
 };
@@ -3337,18 +3337,29 @@ const facOrder=['sei','rou','byo','shi'];
 const ART={
   headsman:['art/カード/生/相食む謝肉祭/業/争乱の断頭者.jpg','50% 40%','l'],
   giant:['art/カード/生/神前の血闘者/業/巨躯の闘士.jpg','50% 40%','l'],
-  clamp:['art/カード/老/凝怨の枯れ手/俗/群がる皺指.jpg','50% 40%'],
+  sabite:['art/カード/老/共通/俗/錆手の徘徊者.jpg','50% 40%'],
   sage:['art/カード/老/共通/俗/呆けた賢者.jpg','50% 45%'],
-  root:['art/カード/病/神秘の肉腫/業/根を張る肉腫.jpg','50% 55%'],
+  tumor:['art/カード/病/共通/業/肉腫の苗床.jpg','50% 55%'],
   forgotten:['art/カード/死/群屍の復讐/禁忌/空虚な忘王.jpg','50% 40%'],
-  guide:['art/カード/死/群屍の復讐/業/冥府の導き手.jpg','50% 45%','l'],
-  funeral:['art/カード/死/奔走する葬送者/禁忌/葬送の大船団.jpg','50% 45%'],
+  legion:['art/カード/死/群屍の復讐/禁忌/屍の軍長.jpg','50% 45%','l'],
+  funeral:['art/カード/死/奔走する葬送者/禁忌/葬送の廻船.jpg','50% 45%'],
   erase:['art/カード/死/奔走する葬送者/業/略式処刑人.jpg','55% 40%'],
-  dancepriestess:['art/カード/死/奔走する葬送者/業/葬送の舞踏巫女.jpg','60% 40%','l'],
-  crow:['art/カード/死/共通/俗/頭骨を毟る棘烏.jpg','50% 40%','l'],
+  dancepriestess:['art/カード/死/奔走する葬送者/業/死臭に塗れる忌巫女.jpg','60% 40%','l'],
+  crow:['art/カード/死/共通/俗/舞踊の棘刺烏.jpg','50% 40%','l'],
   princess:['art/カード/死/共通/業/皮骨の将姫.jpg','50% 30%','l'],
   warylord:['art/カード/老/共通/俗/死期に伏す領主.jpg','62% 25%'],
-  young:['art/カード/生/神前の血闘者/俗/若き闘士.jpg','58% 35%','l']
+  young:['art/カード/生/神前の血闘者/俗/若き闘士.jpg','58% 35%','l'],
+  sentoku:['art/カード/死/奔走する葬送者/業/断頭宣告人.jpg','55% 20%','l'],
+  kofutou:['art/カード/生/神前の血闘者/業/不撓の戦鬼.jpg','50% 20%'],
+  ambush:['art/カード/老/凝怨の枯れ手/業/雪辱の古兵.jpg','45% 20%'],
+  oogui:['art/カード/死/魂喰鬼の行軍/業/揺るがぬ大食鬼.jpg','50% 35%'],
+  carnival:['art/カード/生/激情の祝祭/禁忌/狂乱の祝祭.jpg','60% 30%'],
+  carrier:['art/カード/病/蔓延する症状/俗/咳き込む伝道師.jpg','60% 45%'],
+  bigtumor:['art/カード/病/蔓延する症状/禁忌/暴発する腫瘍.jpg','50% 50%'],
+  ghoul:['art/カード/死/魂喰鬼の行軍/禁忌/古跡の魂喰鬼.jpg','50% 12%'],
+  clown:['art/カード/生/相食む謝肉祭/業/肉斬り道化師.jpg','55% 20%','l'],
+  mound:['art/カード/死/共通/業/死の山.jpg','45% 15%'],
+  mother:['art/カード/病/蔓延する症状/禁忌/万病の母.jpg','70% 15%','l']
 };
 // 仮の絵：絵がまだない札に、勢力ごとの絵を出す（設定の「仮の絵」で切り替え）
 const TMP_ART={sei:['art/tmp-sei.jpg','32% 30%','l'],rou:['art/tmp-rou.jpg','30% 28%'],byo:['art/tmp-byo.jpg','50% 55%'],shi:['art/tmp-shi.jpg','50% 40%']};
@@ -3479,8 +3490,8 @@ function cardList(){
 const YOMI={burst:'はぜるげきじょう',carnival:'きょうらんのしゅくさい',desire:'つうせつなよくぼう',fury:'けつるいのとうぎしゃ',wail:'どうこくするいつつめ',pervert:'とうさくのほうよう',impulse:'おさえきれぬしょうどう',lust:'とまらないじょうよく',mirror:'じこあいのかがみたて',envy:'しっとのまなこ',joy:'かんこするぐんしゅう',pleasure:'きょうせい',sob:'すすりなくこ',lump:'しゅうあくなにくかい',roar:'ばせいのせんどうしゃ',sweat:'あせにぬれたけんど',grief:'そうしつへのいかり',teeth:'かみしめるは',ecstasy:'こうこつ',swell:'みじめなりゅうき',blade:'ぞうおのかりて',heart:'もだえるしんぞう',brink:'やけただれたまいひめ',grimace:'ひきつったそうぼう',greed:'ごうよくなけんのおうじゃ',giant:'きょくのとうし',overlord:'きょうほんのはしゃ',tuner:'いさかいのちょうりつし',whet:'いびつなとぎし',young:'わかきとうし',poison:'どくじんのとうし',scorch:'こげつくほうようしゃ',rage:'いかれるにくかい',gaudy:'かびなとうし',bloodmiko:'ちのみのみこ',headsman:'そうらんのだんとうしゃ',horde:'きょうらんのだいぐんしゅう',feast:'そうらんのきょうえん',twinblade:'にりんのとうげいしゃ',clown:'にくきりどうけし',dancer:'おどるこじき',bones:'くいのこしのほね',pecking:'むれのじょれつ',bloodsea:'けっかいのぐんしゅう',welcome:'とびいりかんげい',eagle:'にしのわし',drummer:'ぜつねつのえんそうしゃ',cauldron:'にえたつりゅうさ',
 throne:'ふきゅうのぎょくざ',senility:'おわりなきろうすい',mumyo:'むみょうのろうきょう',evileye:'ろうれんのじゃし',omen:'すいぼうのよかん',hand:'しなびはてたかぎし',worship:'けがれたすうはいしゃ',serpent:'おいたへび',fog:'ぼうきゃくのきり',years:'つもるさいげつ',relic:'ぶざまないぶつ',sage:'ほうけたけんじゃ',ego:'くずれるじが',spine:'やすまぬにあげにん',cradle:'さびたゆりかご',tooth:'ぬけおちるは',cloudy:'はくだくがんのよげんしゃ',memory:'とおざかるきおく',limbs:'かれたてあし',mutter:'おいのくりごと',watcher:'みとるもの',skin:'たれさがるひふ',erode:'むしばむじかん',abyss:'えんさのおおうず',scribe:'りょくしょうのおおくぎ',ambush:'せつじょくのこへい',rejoin:'えんこんのぞうしょ',needle:'ねめつけるじゅじゃ',clamp:'むらがるしわゆび',pit:'さいこつのおとしあな',leaf:'こうかつなにまいじた',warylord:'しきにふすりょうしゅ',apprentice:'るいだいのえんこんか',inventor:'えんさのだいこうじょう',mansion:'ばんりのね',usurper:'さんだつのたいろう',curser:'ねぶかきのろいし',oldtree:'すいあげるこぼく',gardener:'せむしのにわし',crawler:'はいよるね',witherbranch:'かれえだののろい',rat:'ほねばったおおねずみ',alms:'もうまいなほどこし',rootsower:'じゅこんのはしゅおう',rotbaba:'ねぐさればば',carver:'ねんりんをきざむほりし',statue:'ぼうこのせきぞう',
 shrine:'やめるみこ',bigtumor:'ぼうはつするしゅよう',mother:'まんびょうのはは',dose:'げきやくせりょう',tumor:'にくしゅのなえどこ',twist:'ねじれるぞうもつ',blood:'とけつ',keidai:'けいだいのすいぶ',kuroketsu:'こっけつのさかずき',chidamari:'ちだまりのがくたい',hitsubo:'ひつぼ',kaijin:'かいじんのけんとうし',gesu:'げれつなしゅう',furukizu:'ふるきず',ihin:'のろわれたいひん',yamanba:'しつようなやまんば',zangen:'ざんげん',sabite:'さびてのはいかいしゃ',furune:'めいわくなふるね',shubako:'おじょくのしゅばこ',saisei:'さいせいするとげにくが',mushiyaku:'むしやくしのじゅんかい',bouquet:'うんだはなたば',kaijinmushi:'かいじんちゅう',yugo:'ゆうごうきんしょう',tsuri:'つりなわまむし',sasou:'さそうほねおどり',gaki:'こえふとったたまくいがき',kokuhai:'こくはいのかかげて',zouo:'ぞうおのそうれつ',inshou:'ふきつないんしょう',host:'えきびょうのしゅくしゅ',dope:'こうようするひけんしゃ',meta:'あくせいのてんい',carrier:'せきこむでんどうし',feverish:'ねつにうかされたしんじゃ',itch:'かゆみのむれ',fever:'のうほうをまとうとうし',ache:'うずくきずぐち',scab:'うむかさぶた',nausea:'おうき',bleed:'とまらぬしゅっけつ',swap:'いれかえしゅじゅつ',claw:'かきむしるつめ',chain:'かんせんのれんさ',swollen:'はれあがるにく',nest:'びょうそうにすくうこじき',damp:'ふかいなしめりけ',crown:'にくしゅのたいかんしゃ',miko:'えらばれたにくのみこ',root:'ねをはるにくしゅ',surgeon:'にくしゅをぬうせじゅつし',splat:'とびちるにくへん',sprout:'はいかいするにくが',believer:'ふくれたしんじゃ',cultivator:'こぶのばいようしゃ',sower:'にくしゅのなえをまくもの',ruin:'にくしゅのざんがい',cricket:'にくしゅをすするかまどうま',castle:'じょうかくのだいかいちゅう',dragon:'りゅうちゅう',pinworm:'もぐりこむぎょうちゅう',swarm:'むれなすかいちゅう',wormdoc:'むしかいくすし',thinworm:'ほそいかいちゅう',gutbreak:'はらわたやぶり',nematode:'おせんされたせんちゅう',fatworm:'こえふとるわーむ',wormbeggar:'かいちゅうこじき',crawlworm:'はいだすぎょうちゅう',rash:'りかんしゃのこうしん',well:'けがれたいど',symptom:'しょうじょう',
-funeral:'そうそうのだいせんだん',lord:'しのしはいしゃ',ultimate:'きゅうきょくのかいけつ',erase:'りゃくしきしょけいにん',mound:'しのやま',dance:'おどるしにく',corpse:'つめたいむくろ',reaper:'たましいがりのりょうへい',sever:'ほねはみはさみがに',hades:'めいふのちょうぜいにん',scythe:'ぜつめいのかま',coffin:'くろいひつぎ',makeup:'しにげしょう',keeper:'はかもり',gravedig:'はかあなのかいじょにん',executioner:'かけあしのしゅきゅうがり',princess:'ひこつのしょうき',knell:'ちょうしょうばん',socket:'うつろながんか',okuribi:'むかえび',void:'きょむへのくもつ',crow:'ずこつをむしるとげがらす',sandcurse:'さもんのじゅそ',sleep:'そうそうきょくのひきて',legion:'しかばねのぐんちょう',forgotten:'くうきょなぼうおう',necro:'しりょうのかくしゃ',stitch:'しかばねをぬうもの',guide:'めいふのみちびきて',scav:'しかばねあさり',bonesetter:'ほねつぎのげいじゅつか',fighter:'ふにくのぶげいしゃ',howl:'ほえるしりょう',hauler:'しかばねうんそうや',burial:'こうみょうなまいそう',soulking:'たましいをすするめいおう',ghoul:'こせきのたまくいおに',jaw:'たまくらいのおおあご',procession:'ぬけがらのそうれつ',deathbug:'しくいむし',imp:'たまくいのこおに',starved:'うえたもうじゃ',candle:'たましいのしょくだい',ogreworship:'おにのすうはいしゃ',panic:'きょうこう',shard:'こんぺんをひろうもの',dancepriestess:'そうそうのぶとうみこ',martyr:'じゅんずるじゅうしゃ',
-daitokage:'かんけつのおおとかげ',nikushoku:'にくしょくきょうしゅ',kofutou:'ふとうのことうし',shinju:'しんじゅのざんがい',yoroisasori:'ちょうめいのさびさそり',sanba:'しゅくじゅのさんば',kurogane:'くろがねのかさぶた',shinseiyou:'しんせいよう',chuukaichu:'ちゅうかいちゅう',sentoku:'だんとうせんこくにん',hatate:'しかばねのはたて',oogui:'ゆるがぬおおぐいき'};
+funeral:'そうそうのかいせん',lord:'しのしはいしゃ',ultimate:'きゅうきょくのかいけつ',erase:'りゃくしきしょけいにん',mound:'しのやま',dance:'おどるしにく',corpse:'つめたいむくろ',reaper:'たましいがりのりょうへい',sever:'ほねはみはさみがに',hades:'めいふのちょうぜいにん',scythe:'ぜつめいのかま',coffin:'くろいひつぎ',makeup:'しにげしょう',keeper:'はかもり',gravedig:'はかあなのかいじょにん',executioner:'かけあしのしゅきゅうがり',princess:'ひこつのしょうき',knell:'ちょうしょうばん',socket:'うつろながんか',okuribi:'むかえび',void:'きょむへのくもつ',crow:'ぶようのとげさしがらす',sandcurse:'さもんのじゅそ',sleep:'そうそうきょくのひきて',legion:'しかばねのぐんちょう',forgotten:'くうきょなぼうおう',necro:'しりょうのかくしゃ',stitch:'しかばねをぬうもの',guide:'めいふのみちびきて',scav:'しかばねあさり',bonesetter:'ほねつぎのげいじゅつか',fighter:'ふにくのぶげいしゃ',howl:'ほえるしりょう',hauler:'しかばねうんそうや',burial:'こうみょうなまいそう',soulking:'たましいをすするめいおう',ghoul:'こせきのたまくいおに',jaw:'たまくらいのおおあご',procession:'ぬけがらのそうれつ',deathbug:'しくいむし',imp:'たまくいのこおに',starved:'うえたもうじゃ',candle:'たましいのしょくだい',ogreworship:'おにのすうはいしゃ',panic:'きょうこう',shard:'こんぺんをひろうもの',dancepriestess:'ししゅうにまみれるいみみこ',martyr:'じゅんずるじゅうしゃ',
+daitokage:'かんけつのおおとかげ',nikushoku:'にくしょくきょうしゅ',kofutou:'ふとうのせんき',shinju:'しんじゅのざんがい',yoroisasori:'ちょうめいのさびさそり',sanba:'しゅくじゅのさんば',kurogane:'くろがねのかさぶた',shinseiyou:'しんせいよう',chuukaichu:'ちゅうかいちゅう',sentoku:'だんとうせんこくにん',hatate:'しかばねのはたて',oogui:'ゆるがぬおおぐいき'};
 const G_ORD={kin:0,gou:1,zoku:2},jaCmp=(()=>{try{return new Intl.Collator('ja').compare}catch(e){return(a,b)=>a<b?-1:a>b?1:0}})();
 const yomiOf=id=>YOMI[id]||(D[id]&&D[id].name)||id;
 const sortHand=h=>h.slice().sort((a,b)=>{const da=D[a.id]||{},db=D[b.id]||{};return((G_ORD[da.g]??3)-(G_ORD[db.g]??3))||jaCmp(yomiOf(a.id),yomiOf(b.id))||String(a.uid).localeCompare(String(b.uid))});
