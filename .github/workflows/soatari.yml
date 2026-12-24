@@ -32,10 +32,12 @@ jobs:
       - env:
           N: ${{ fromJSON(needs.plan.outputs.plan).n }}
           FROM: ${{ fromJSON(needs.plan.outputs.plan).from }}
+          V: ${{ fromJSON(needs.plan.outputs.plan).v }}
+          PAIRS: ${{ fromJSON(needs.plan.outputs.plan).pairs }}
           PICK: ${{ fromJSON(needs.plan.outputs.plan).pick }}
           COUNT: ${{ fromJSON(needs.plan.outputs.plan).count }}
           SHARD: ${{ matrix.shard }}
-        run: node rr.js --n "$N" --from "$FROM" --pick "$PICK" --shard "$SHARD/$COUNT" --jobs 4 --out "out-$SHARD.jsonl"
+        run: node rr.js --v "$V" --pairs "$PAIRS" --n "$N" --from "$FROM" --pick "$PICK" --shard "$SHARD/$COUNT" --jobs 4 --out "out-$SHARD.jsonl"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
