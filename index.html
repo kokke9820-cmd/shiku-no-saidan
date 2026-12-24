@@ -2797,7 +2797,7 @@ function destroy(G,c,L,quiet){
   return true;
 }
 function exileOne(G,x,L){const s=x.side,a=altar(G,s),i=a.indexOf(x);if(i<0||x.hid)return false;if(wd(G,x)){L(`${nm(x)}は加護に守られ、除外されない`);return false}a.splice(i,1);harm(G,s);leaveHook(G,s,x,L);L(`${nm(x)}は除外された`);toExile(G,x);return true}
-function toll(G,m,c,L){G.F[m].tolls=(G.F[m].tolls||0)+1;for(const x of altar(G,m))if(x.id==='sentoku'&&!x.hid&&!x.corpse){const u=low(G,other(m));if(u){L('断頭宣告人が刑を告げる');weaken(G,u,4,L)}}if(G.P[m].f==='shi'){G.P[m].pow+=3;L('代償を捧げ、処刑長が猛る（＋3）')}for(const x of altar(G,m))if(x.id==='dancepriestess'&&x!==c){x.mod+=3;addFx(x,'死臭',3,'dancepriestess')}
+function toll(G,m,c,L){G.F[m].tolls=(G.F[m].tolls||0)+1;for(const x of altar(G,m))if(x.id==='sentoku'&&!x.hid&&!x.corpse){const u=low(G,other(m));if(u){L('断頭宣告人が刑を告げる');weaken(G,u,4,L)}}if(G.P[m].f==='shi'){G.P[m].pow+=3;L('代償を捧げ、処刑長が猛る（＋3）')}for(const x of altar(G,m))if(x.id==='dancepriestess'&&x!==c){x.mod+=4;addFx(x,'死臭',4,'dancepriestess')}
   if(G.P[m].f==='sei_shi'){const h=G.S[m].hand,ix=h.reduce((k,x,i)=>D[x.id].f==='sei'&&(k<0||x.base-x.decay<h[k].base-h[k].decay)?i:k,-1);if(ix>=0){const x=h.splice(ix,1)[0];L(`代償として手札の「${D[x.id].name}」が捧げられた`);toTrash(G,x);G.P[m].pow+=2;G.F[m].passion++;L('葬火が燃え上がる（司祭＋2・激情＋1）');return}}
   let t=null;for(const x of altar(G,m))if(x!==c&&!x.hid&&!isCorpse(x)&&!wd(G,x)&&(!t||eff(x)<eff(t)))t=x;if(t){L(`代償として${nm(t)}が捧げられた`);destroy(G,t,()=>{},true);if(t.id==='martyr'){const u=top(G,other(m));if(u){L('殉ずる従者が道連れにする');destroy(G,u,L)}}return}
   const h=G.S[m].hand;if(!h.length)return;const x=h.splice(lowHand(h),1)[0];L(`代償として${SN[m]}の手札から「${D[x.id].name}」が捨てられた`);toTrash(G,x)}
