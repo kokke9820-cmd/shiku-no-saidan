@@ -421,7 +421,7 @@ html.deco.d-book .pan-rules .rfi b{filter:brightness(.6)}
   .gm .card .cn{font-size:11px}.gm .pw{min-width:22px;height:22px;font-size:14px}
 }
 /* 敵に蓄えの小札が2つ並ぶと、見出しが3段に折り返して祭壇が押しつぶされていた。小札は縦に積み、そのときだけ手札の裏の絵（枚数は「手札」にある）を省く */
-.gm .sh .chips{flex-wrap:wrap;justify-content:flex-end;max-width:190px;row-gap:3px}
+.gm .sh .chips{flex-wrap:wrap;justify-content:flex-end;max-width:190px;row-gap:3px}@media (min-width:900px){.gm .sh .chips{max-width:232px}}
 .gm .sh:has(.chips .chip+.chip) .ohand{display:none}
 /* スマホの幅：真ん中の欄（儀式の印・見通し・出た札）が入りきらず、下の自分の側に重なっていたので詰める。
    儀式の名前と献納の数は上の見出しにもあるので隠し、見通しの「今のまま判定すると」も省く。はみ出す分は欄の中で切る */
@@ -2311,7 +2311,7 @@ const SFX=(()=>{
 const BELLY=200,DECK=40,KIN_TOTAL=3,FAC_MAX=2;
 const BM=G=>G&&G.bellyMax||BELLY,MR=G=>Math.round(10*BM(G)/100);
 const FAC={
-  sei:{k:'生',ord:3,d:'激情を溜めて、一気に爆発させる。自分のカードが弱体・衰え・破壊・奪取・除外などを受けるほど激情が溜まる。'},
+  sei:{k:'生',ord:3,d:'激情を溜めて、一気に爆発させる。自分のカードが弱体・衰え・破壊・奪取・除外などを受けるほど激情が溜まる。残した激情は「狂熱」になり、あとの儀式の力になる。'},
   rou:{k:'老',ord:0,d:'祭壇に残り続け、年輪で育つ。相手を永久に衰えさせ、呪い、呆けさせる。'},
   byo:{k:'病',ord:2,d:'症状を相手の手札に送り込み、病を並べて増殖し、劇薬で膨れ上がる。'},
   shi:{k:'死',ord:1,d:'一瞬で破壊し、奪う。使ったカードは無に帰り、除外が増えるほど強まる。'}
@@ -2328,10 +2328,10 @@ const KW={
   '肉腫':'破壊されるまで祭壇に残る。祭壇にある間、肉腫の数値を自分のほかのカードに均等に分け与えて植え付ける（割り切れない分は元の支配力が高いカードから1ずつ。カードが増えると配り直す。複数の肉腫は重ねがけできる）。儀式を越えるたびに数値が1増える。儀式の途中で肉腫が祭壇を離れると、その＋を持っていたカードは引きちぎられ、＋が消えて2倍の−が残る。',
   '回虫':'出すと、決まった相手のカードに取り付き、相手の祭壇に置かれる（前の儀式から祭壇に残っているカードには取り付けない。腸破りだけは例外）。取り付いている間、回虫自身は0として数え、宿主に回虫の支配力を足す。儀式が終わると回虫と宿主は自分の祭壇へ移り、次の儀式では両方を数える（宿主は祭壇にある間の効果だけ働く）。その儀式が終わると宿主は持ち主のトラッシュへ。回虫が祭壇を離れると宿主も持ち主のトラッシュへ。取り付く相手がいなければ、自分の祭壇にふつうに置かれる。',
   '屍兵':'屍兵を指定した効果以外は受けない（弱体・破壊・奪取・強化などが効かない）。儀式が終わると除外される。屍兵として起こされたカードは、元の支配力だけを持ち、効果やキーワードは働かず、儀式の終わりに起こした側の除外に加わる。',
-  '魂喰':'出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。さらに奪った分は「魂の蓄え」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出すカードすべてに＋1。伏せ札・屍兵・取り付いた回虫からは奪えない。',
+  '魂喰':'出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。さらに奪った分は「遺魂」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出すカードすべてに＋1。伏せ札・屍兵・取り付いた回虫からは奪えない。',
   '共喰い':'出すと同時に山札の一番上をめくって祭壇に出し（効果は発動しない）、2枚の支配力を比べる。強い方が残って負けた方の支配力を足し、負けた方は破壊される。同じなら両方とも破壊される。何回も食い合うカードは、勝ち残っているかぎり次の1枚をめくり続ける。',
   '呪根':'自分の祭壇にある間、相手の祭壇のカードがカードの効果で＋を受けるたびに、その半分（切り上げ）を自分に足す（年輪・肉腫・昂りなど、祭壇に残ることや続く効果による＋は吸わない）。吸い上げるのは置いたあとの＋だけ。残留も持つ呪根は祭壇に残り、年輪で育ちながら吸い続ける。',
-  '血闘':'その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される。同じなら相打ち：両方とも破壊されるが、それぞれの支配力はその儀式の合計に残る。相手が見送ったときは何も起きない。血闘を4回するごとに（勝ち負けは問わない）、そのあと自分が出す血闘カードに＋1（闘いの蓄え）。血闘に勝ったカードが判定まで祭壇に残っていれば、儀式のあと自分の手札に戻る（戻ったカードは手札の上限に数えない）。負けたカードや、勝っていない血闘カードは、ふつうのカードと同じくトラッシュへ送られる。'
+  '血闘':'その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される。同じなら相打ち：両方とも破壊されるが、それぞれの支配力はその儀式の合計に残る。相手が見送ったときは何も起きない。血闘を4回するごとに（勝ち負けは問わない）、そのあと自分が出す血闘カードに＋1（血の誉れ）。血闘に勝ったカードが判定まで祭壇に残っていれば、儀式のあと自分の手札に戻る（戻ったカードは手札の上限に数えない）。負けたカードや、勝っていない血闘カードは、ふつうのカードと同じくトラッシュへ送られる。'
 };
 const CARDS=[];
 const C=(f,g,id,name,pow,kw,text,man)=>CARDS.push({f,g,id,name,pow,kw,text,man});
@@ -2554,7 +2554,7 @@ C('shi','zoku','hauler','屍運送屋',0,'消滅','山札から、屍兵を起�
 C('shi','zoku','burial','巧妙な埋葬',2,'','相手の山札の上から2枚をトラッシュへ落とし、強い方を屍兵として起こす。');
 // 死：魂喰らい
 C('shi','kin','soulking','魂を啜る冥王',2,'魂喰','【魂喰】で、1枚から3ずつ奪う。','【顕現】相手の祭壇のすべてのカードから3ずつ奪う。');
-C('shi','kin','ghoul','古跡の魂喰鬼',5,'魂喰','この儀式で自分が魂喰を使うのが2回目以降なら、1枚から2ずつ奪う。さらに、魂の蓄え5につき＋1（いま奪った分も数える）。','【顕現】1回目から、1枚から3ずつ奪う。');
+C('shi','kin','ghoul','古跡の魂喰鬼',5,'魂喰','この儀式で自分が魂喰を使うのが2回目以降なら、1枚から2ずつ奪う。さらに、遺魂5につき＋1（いま奪った分も数える）。','【顕現】1回目から、1枚から3ずつ奪う。');
 C('shi','gou','jaw','魂喰らいの大顎',3,'魂喰','【魂喰】で、1枚から2ずつ奪う。');
 C('shi','gou','procession','抜け殻の葬列',1,'','相手の祭壇の支配力0以下のカード1枚につき＋2。');
 C('shi','gou','deathbug','死食い蟲',2,'','相手の祭壇の支配力0以下のカードをすべて破壊する。代償あり。');
@@ -2657,13 +2657,13 @@ function deckIssues(ids){const m=countDeck(ids),out=[];if(ids.length!==DECK)out.
   if(kin>KIN_TOTAL)out.push(`禁忌は合計${KIN_TOTAL}枚まで`);if(new Set(ids.map(id=>D[id].f)).size>FAC_MAX)out.push(`勢力は${FAC_MAX}つまで`);return out}
 // テーマごとのおすすめデッキ（勢力にテーマが増えたらここに足す）
 const THEMES=[
-  {f:'sei',id:'carnival',name:'激情の祝祭',d:'激情を溜めに溜め、爆ぜる激情や狂乱の祝祭で一気に解き放つ。',m:{'burst':1,'carnival':1,'desire':1,'drummer':2,'fury':1,'joy':2,'ecstasy':2,'gesu':1,'pleasure':1,'daitokage':2,'grimace':2,'wail':1,'sweat':3,'pervert':1,'sob':2,'lump':3,'keidai':1,'brink':1,'mirror':1,'roar':2,'heart':1,'swell':2,'lust':2,'kuroketsu':1,'teeth':1,'cauldron':1,'chidamari':1}},
+  {f:'sei',id:'carnival',name:'激情の祝祭',d:'激情を溜めに溜め、爆ぜる激情や狂乱の祝祭で一気に解き放つ。使い残した激情は「狂熱」として貯まり、10ごとに、そのあと出す生のカードすべてに＋1。',m:{'burst':1,'carnival':1,'desire':1,'drummer':2,'fury':1,'joy':2,'ecstasy':2,'gesu':1,'pleasure':1,'daitokage':2,'grimace':2,'wail':1,'sweat':3,'pervert':1,'sob':2,'lump':3,'keidai':1,'brink':1,'mirror':1,'roar':2,'heart':1,'swell':2,'lust':2,'kuroketsu':1,'teeth':1,'cauldron':1,'chidamari':1}},
   {f:'rou',id:'rings',name:'朽ちぬ年輪',d:'残留のカードを祭壇に残し、年輪で育てながら相手を衰えさせる。',m:{'throne':1,'shinju':2,'ego':1,'furukizu':2,'evileye':1,'years':1,'relic':2,'fog':1,'statue':2,'zangen':2,'skin':1,'mutter':2,'cloudy':1,'mirrorOld':2,'spine':3,'yamanba':2,'hand':2,'cradle':3,'worship':2,'limbs':3,'ihin':2,'carver':1,'senility':1}},
   {f:'rou',id:'trap',name:'凝怨の枯れ手',d:'怨を伏せて相手の献納を待ち、積もった怨念を噴き出させて、奪い、蝕む。',m:{'throne':1,'inventor':1,'scribe':2,'needle':3,'ambush':2,'abyss':1,'yoroisasori':2,'apprentice':2,'clamp':3,'pit':3,'leaf':2,'rejoin':2,'omen':2,'furukizu':1,'zangen':1,'watcher':2,'evileye':2,'erode':1,'worship':2,'sage':1,'ihin':1,'cloudy':1,'mirrorOld':1,'skin':1}},
   {f:'byo',id:'plague',name:'蔓延する症状',d:'症状を相手の手札に送り込み、病を並べて増殖させる。',m:{'shrine':1,'carrier':2,'claw':2,'fever':1,'itch':1,'kurogane':2,'mother':1,'scab':3,'bleed':1,'saisei':2,'tumor':2,'feverish':1,'bigtumor':1,'nausea':1,'bouquet':2,'well':3,'shubako':2,'host':2,'kaijinmushi':2,'yugo':1,'blood':1,'damp':1,'rash':1,'chain':2,'dope':1,'dose':1}},
   {f:'byo',id:'tumors',name:'神秘の肉腫',d:'肉腫を祭壇に根付かせ、すべてのカードを膨れ上がらせる。肉腫を失えば、引きちぎられる。',m:{'crown':1,'miko':1,'shrine':1,'root':2,'shinseiyou':2,'saisei':1,'surgeon':1,'claw':2,'sprout':2,'damp':1,'tumor':2,'kaijinmushi':2,'splat':1,'nest':1,'believer':2,'ruin':1,'sower':3,'shubako':2,'ache':2,'feverish':3,'yugo':2,'dose':1,'swollen':2,'cricket':1,'host':1}},
   {f:'byo',id:'worms',name:'飢えた蟲',d:'回虫を相手の強いカードに取り付かせ、次の儀式で宿主ごと引きずってくる。',m:{'castle':1,'dragon':1,'host':1,'swap':3,'saisei':1,'wormdoc':1,'thinworm':3,'nematode':3,'bleed':2,'chuukaichu':1,'swarm':1,'wormbeggar':2,'claw':1,'gutbreak':3,'crawlworm':2,'fatworm':1,'kaijinmushi':1,'feverish':3,'mushiyaku':2,'fever':2,'tumor':2,'yugo':1,'nest':1,'shrine':1}},
-  {f:'shi',id:'death',name:'奔走する葬送者',d:'破壊と代償で相手の祭壇を刈り取り、除外が増えるほど強まる。自分の死のカードが4枚除外されるごとに、そのあと出すこのテーマのカードに＋1（葬列の蓄え）。',m:{'funeral':1,'lord':1,'ultimate':1,'erase':2,'sasou':3,'scythe':2,'coffin':1,'void':3,'inshou':2,'sleep':1,'corpse':1,'sentoku':2,'makeup':1,'princess':2,'keeper':2,'dance':2,'zouo':3,'executioner':1,'gaki':1,'tsuri':1,'knell':2,'socket':1,'martyr':1,'dancepriestess':1,'sever':1,'crow':1}},
+  {f:'shi',id:'death',name:'奔走する葬送者',d:'破壊と代償で相手の祭壇を刈り取り、除外が増えるほど強まる。自分の死のカードが4枚除外されるごとに、そのあと出すこのテーマのカードに＋1（骨塚）。',m:{'funeral':1,'lord':1,'ultimate':1,'erase':2,'sasou':3,'scythe':2,'coffin':1,'void':3,'inshou':2,'sleep':1,'corpse':1,'sentoku':2,'makeup':1,'princess':2,'keeper':2,'dance':2,'zouo':3,'executioner':1,'gaki':1,'tsuri':1,'knell':2,'socket':1,'martyr':1,'dancepriestess':1,'sever':1,'crow':1}},
   {f:'shi',id:'corpse',name:'群屍の復讐',d:'相手のトラッシュから屍兵を起こして並べ、相手のデッキを痩せさせる。',m:{'legion':1,'forgotten':1,'lord':1,'necro':2,'stitch':2,'hatate':2,'guide':1,'zouo':1,'fighter':2,'sleep':1,'scav':3,'scythe':2,'bonesetter':2,'sever':1,'crow':1,'howl':1,'hauler':2,'princess':2,'mound':1,'socket':2,'tsuri':1,'corpse':2,'sandcurse':3,'kokuhai':1,'gaki':1,'sasou':1}},
   {f:'shi',id:'soul',name:'魂喰鬼の行軍',d:'相手の祭壇から魂を少しずつ喰らい、抜け殻になったカードを葬る。',m:{'soulking':1,'kokuhai':2,'lord':1,'jaw':2,'sleep':1,'socket':3,'procession':1,'inshou':1,'imp':2,'deathbug':2,'keeper':2,'oogui':2,'corpse':1,'panic':2,'starved':1,'ghoul':1,'candle':3,'ogreworship':1,'sever':1,'mound':2,'gaki':2,'scythe':2,'princess':2,'okuribi':1,'coffin':1}},
   {f:'sei',id:'cannibal',name:'相食む謝肉祭',d:'自分のカード同士を食い合わせて育て、破壊されたカードを狂宴で呼び戻す。',m:{'headsman':1,'fury':2,'horde':1,'burst':1,'feast':1,'brink':1,'nikushoku':2,'dancer':3,'clown':2,'sob':3,'wail':1,'bloodsea':1,'bones':1,'hitsubo':1,'mirror':2,'pecking':2,'kuroketsu':2,'eagle':2,'gesu':1,'envy':2,'welcome':1,'sweat':2,'swell':1,'lump':1,'blade':1,'grief':1,'grimace':1}},
@@ -2699,7 +2699,7 @@ const nm=c=>c.hid&&c.side==='c'?`${SN[c.side]}の伏せ札`:`${SN[c.side]}の「
 let UID=0;
 let CUR=null,ACT=null;
 let HG=null,ROOTING=false;
-const PASSIVE_PLUS=new Set(['神樹','年輪','肉腫','昂り','腫れ','調律','舞踏','死臭','処刑長','魂の蓄え','葬列の蓄え','闘いの蓄え']);
+const PASSIVE_PLUS=new Set(['神樹','年輪','肉腫','昂り','腫れ','調律','舞踏','死臭','処刑長','遺魂','骨塚','血の誉れ','狂熱']);
 function addFx(c,t,n,src){if(!n)return;n=deityFx(c,n);if(n>0&&HG&&!ROOTING&&!PASSIVE_PLUS.has(t))rootHook(HG,c,n);c.fx.push({t,n,src:src===undefined?CUR:src});if(c.fx.length>14)c.fx.shift()}
 function setSrc(G,s,k,id){const S=G.F[s].src;(S[k]=S[k]||[]).push(id===undefined?CUR:id)}
 const mk=(id,owner)=>({tn:TN[id]||0,pl:{},att:false,ret:false,hosts:[],hostOf:0,hid:false,age:0,setAt:0,sprung:0,fx:[],borrowed:false,uid:++UID,id,base:D[id].pow,mod:0,tmp:0,decay:0,owner,side:owner,by:owner,stay:0,carried:false,sealed:false,sealedBy:0,bleed:false,done:false});
@@ -2753,7 +2753,7 @@ function corpseBoost(G,m,n,L,why,ex){for(const x of altar(G,m))if(isCorpse(x)&&x
 // ===== 魂喰 =====
 function drain(G,m,c,per,L,to,cap){const o=other(m);G.F[m].soulUses++;if(G.F[o].immune){L(`${SN[o]}の祭壇は皮膚に守られ、魂を奪えなかった`);return 0}
   let t=0;for(const x of altar(G,o).filter(x=>!x.hid&&!x.att&&!isCorpse(x)&&!wd(G,x)).sort((a,b)=>eff(b)-eff(a)).slice(0,cap||3)){x.tmp-=per;addFx(x,'魂喰',-per);t+=per}
-  if(t){if(G.P[m].f==='shi')t+=1;harm(G,o);G.F[m].drained+=t;L(`${nm(c)}が${SN[o]}の祭壇から魂を ${t} 喰らった`);{const b0=G.F[m].bank||0;G.F[m].bank=b0+t;const n1=Math.floor(G.F[m].bank/10);if(n1>Math.floor(b0/10))L(`魂の蓄え ${G.F[m].bank}――${SN[m]}がこれから出すカードは＋${n1}`)}const tg=to||c;tg.tmp+=t;addFx(tg,'魂',t,c.id)}
+  if(t){if(G.P[m].f==='shi')t+=1;harm(G,o);G.F[m].drained+=t;L(`${nm(c)}が${SN[o]}の祭壇から魂を ${t} 喰らった`);{const b0=G.F[m].bank||0;G.F[m].bank=b0+t;const n1=Math.floor(G.F[m].bank/10);if(n1>Math.floor(b0/10))L(`遺魂 ${G.F[m].bank}――${SN[m]}がこれから出すカードは＋${n1}`)}const tg=to||c;tg.tmp+=t;addFx(tg,'魂',t,c.id)}
   return t}
 // ===== 共喰い =====
 function cannibal(G,m,c,max,L){const S=G.S[m];let wins=0,cur=c;
@@ -3064,7 +3064,7 @@ function placeOn(G,s,c){
   c.side=s;c.by=s;c.stay=isStay(c)?1:0;
   {const gs=giftOn(G,s,'gesu');if(gs&&D[c.id].f!=='sei'&&c.id!=='symptom'&&!GW(G,s,c)){c.tmp-=gs;addFx(c,'下劣',-gs,'gesu')}const yg=giftOn(G,s,'yugo');if(yg&&c.id==='symptom'){const t=top(G,s);if(t&&!wd(G,t)){t.tmp-=2*yg;addFx(t,'融合菌床',-2*yg,'yugo')}}
    const bd=G.F[s].bandBuff||0;if(bd&&(D[c.id].kw==='血闘'||D[c.id].kw==='共喰い')){c.mod+=bd;addFx(c,'樂隊',bd,'chidamari')}}
-  const F=G.F[s];if(!isCorpse(c)){const cu=GW(G,s,c)?0:F.curse;c.mod+=F.buff-cu;addFx(c,'昂り',F.buff,(F.src.buff||[])[0]||null);addFx(c,'呪い',-cu,(F.src.curse||[])[0]||null);const sb=Math.floor((F.bank||0)/10);if(sb&&c.id!=='symptom'){c.mod+=sb;addFx(c,'魂の蓄え',sb,null)}const eb=CAT[c.id]==='death'?Math.floor((F.exiled||0)/4):0;if(eb){c.mod+=eb;addFx(c,'葬列の蓄え',eb,null)}const db=D[c.id].kw==='血闘'?Math.floor((F.duels||0)/4):0;if(db){c.mod+=db;addFx(c,'闘いの蓄え',db,null)}}
+  const F=G.F[s];if(!isCorpse(c)){const cu=GW(G,s,c)?0:F.curse;c.mod+=F.buff-cu;addFx(c,'昂り',F.buff,(F.src.buff||[])[0]||null);addFx(c,'呪い',-cu,(F.src.curse||[])[0]||null);const sb=Math.floor((F.bank||0)/10);if(sb&&c.id!=='symptom'){c.mod+=sb;addFx(c,'遺魂',sb,null)}const eb=CAT[c.id]==='death'?Math.floor((F.exiled||0)/4):0;if(eb){c.mod+=eb;addFx(c,'骨塚',eb,null)}const db=D[c.id].kw==='血闘'?Math.floor((F.duels||0)/4):0;if(db){c.mod+=db;addFx(c,'血の誉れ',db,null)}const rg=D[c.id].f==='sei'?Math.floor((F.rage||0)/10):0;if(rg){c.mod+=rg;addFx(c,'狂熱',rg,null)}}
   const th=DY(G,s)==='rou'?0:altar(G,other(s)).filter(x=>x.id==='throne'&&!x.corpse).length;if(th&&!isCorpse(c)&&!GW(G,s,c)){c.mod-=th;addFx(c,'玉座',-th,'throne')}
   if(D[c.id].kw==='血闘'&&G.P[s].f==='sei'){c.mod+=1;addFx(c,'舞踏',1,null)}
   if(F.duelBuff&&D[c.id].kw==='血闘'){c.mod+=F.duelBuff;addFx(c,'調律',F.duelBuff,'tuner')}
@@ -3182,7 +3182,7 @@ function judge(G,L){HG=G;
     else if(isRet(c)&&!c.retDone){reset(c);c.retDone=true;c.rx=true;G.S[c.owner].hand.push(c)}
     else if(kw==='餞別'&&!c.gifted){const to=other(c.by);reset(c);G.gifts=G.gifts||{p:[],c:[]};G.gifts[to].push(c)}
     else toTrash(G,c)}
-    G.S[s].altar=keep.concat(mig[s]);for(const x of keep)if(x.id==='shinju'&&!x.hid&&!x.corpse){let t=null;for(const y of keep)if(y!==x&&!y.hid&&isRing(y)&&(!t||eff(y)>eff(t)))t=y;if(t){t.mod+=1;addFx(t,'神樹',1,'shinju');L(`神樹の残骸が${nm(t)}に年輪を分ける（＋1）`)}}Object.assign(G.F[s],{bandBuff:0,tolls:0,splat:false,drained:0,soulUses:0,placed:0,lostSei:0,lostUids:[],harmed:false,buff:0,passion:0,curse:0,pen:0,seiCount:0,byoCount:0,lost:0,immune:false,doomed:false,sealNext:false,echo:0,duelBuff:0});const o=G.F[s].src;G.F[s].src={nextPen:o.nextPen,nextCurse:o.nextCurse,nextPassion:o.nextPassion,limit:o.limit}}
+    G.S[s].altar=keep.concat(mig[s]);for(const x of keep)if(x.id==='shinju'&&!x.hid&&!x.corpse){let t=null;for(const y of keep)if(y!==x&&!y.hid&&isRing(y)&&(!t||eff(y)>eff(t)))t=y;if(t){t.mod+=1;addFx(t,'神樹',1,'shinju');L(`神樹の残骸が${nm(t)}に年輪を分ける（＋1）`)}}{const F=G.F[s],r0=F.rage||0;F.rage=r0+F.passion;const n1=Math.floor(F.rage/10);if(n1>Math.floor(r0/10))L(`狂熱 ${F.rage}――${SN[s]}がこれから出す生のカードは＋${n1}`)}Object.assign(G.F[s],{bandBuff:0,tolls:0,splat:false,drained:0,soulUses:0,placed:0,lostSei:0,lostUids:[],harmed:false,buff:0,passion:0,curse:0,pen:0,seiCount:0,byoCount:0,lost:0,immune:false,doomed:false,sealNext:false,echo:0,duelBuff:0});const o=G.F[s].src;G.F[s].src={nextPen:o.nextPen,nextCurse:o.nextCurse,nextPassion:o.nextPassion,limit:o.limit}}
   for(const s of ['p','c']){if(G.D[s].k)L(`${DEITIES[G.D[s].k].n}は去った`);G.D[s].k=null;G.D[s].pow=0}for(const s of ['p','c'])for(const z of [G.S[s].altar,G.S[s].trash,G.S[s].exile,G.S[s].hand,G.S[s].deck])for(const x of z)x.unbreak=false;
   return{pt,ct,win,amount,offered};
 }
@@ -3415,12 +3415,12 @@ const TERMS=[
  ['キーワード','kw_vanish','消滅','効果を使ったらすぐ祭壇を離れる。支配力は数えない。','消滅',['exile']],
  ['キーワード','kw_cannibal','共喰い','出すと同時に山札の一番上をめくって祭壇に出し（効果は発動しない）、2枚の支配力を比べる。強い方が残って負けた方の支配力を足し、負けた方は破壊される（激情が溜まる）。同じなら両方とも破壊される。何回も食い合うカードは、勝ち残っているかぎり次の1枚をめくり続ける。','共喰い',['destroy','passion']],
  ['キーワード','kw_root','呪根','自分の祭壇にある間、相手の祭壇のカードがカードの効果で＋を受けるたびに、その半分（切り上げ）を自分に足す。年輪・肉腫・昂りなど、祭壇に残ることや続く効果による＋は吸わない（吸い上げた＋がさらに吸い上げられることはない）。残留も持つ呪根は祭壇に残り、年輪で育ちながら吸い続ける。','呪根',['boost','rings']],
- ['キーワード','kw_soul','魂喰','出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。さらに奪った分は「魂の蓄え」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出すカードすべてに＋1。伏せ札・屍兵・取り付いた回虫からは奪えない。垂れ下がる皮膚の守りは魂喰も防ぐ。','魂喰',['decay']],
+ ['キーワード','kw_soul','魂喰','出した瞬間、相手の祭壇で強いカード3枚までから支配力を奪う（ふつうは1枚につき1）。奪われた分はその儀式の間だけ下がり、0以下のカードもさらに下がる。奪った合計はその儀式の間だけこのカードに加わる。さらに奪った分は「遺魂」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出すカードすべてに＋1。伏せ札・屍兵・取り付いた回虫からは奪えない。垂れ下がる皮膚の守りは魂喰も防ぐ。','魂喰',['decay']],
  ['キーワード','kw_corpse','屍兵','屍兵は、屍兵を指定した効果以外は受けない（弱体・破壊・奪取・強化などが効かない）。儀式が終わると除外される。トラッシュから屍兵として起こされたカードは、元の支配力だけを持ち、効果やキーワードは働かず、儀式の終わりに起こした側の除外に加わる（死の司祭の除外にも数える）。','屍兵',['exile','trash']],
  ['キーワード','kw_tumor','肉腫','破壊されるまで祭壇に残り、肉腫の数値を自分のほかのカードに均等に分け与えて植え付ける（割り切れない分は元の支配力が高いカードから。複数の肉腫は重ねがけできる）。儀式を越えるたびに数値が1増える。植えられた＋は儀式の終わりにリセット。儀式の途中で肉腫が祭壇を離れると、その＋を持っていたカードは引きちぎられ、＋が消えて2倍の−が残る。','肉腫',['rip']],
  ['キーワード','kw_worm','回虫','相手のカード（宿主）に取り付いて相手の祭壇に置かれ、宿主に回虫の支配力を足す（回虫自身は0）。儀式が終わると回虫と宿主は自分の祭壇へ移り、次の儀式では両方を数える。宿主は祭壇にある間の効果だけ働き、その儀式の終わりに持ち主のトラッシュへ。回虫が祭壇を離れると宿主も持ち主のトラッシュへ。','回虫',['steal']],
  ['キーワード','kw_trap','怨','手札から出すと祭壇に伏せて置かれ、相手には「怨」としか見えない。伏せた時点で積怨1を持ち、伏せたまま儀式を越えるたびに積怨が1増える。伏せている間は積怨×2を支配力として数え、どのカードの効果の対象にもならない。次の献納から、相手が条件に合うカードを出した瞬間に噴き出して表になり、効果を発揮して＋3を得る（条件に合う怨が複数あれば古い1つだけ）。噴き出すまでは儀式を越えても残り、積怨が深いほど効果が強まる。噴き出した怨はその儀式の終わりにトラッシュへ行く。','怨',['hidden','rings']],
- ['キーワード','kw_duel','血闘','その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される（破壊なので激情＋1）。相手が見送ったときは何も起きない。両方が血闘カードなら闘いは1回だけ。血闘を4回するごとに（勝ち負けは問わない）、そのあと自分が出す血闘カードに＋1（闘いの蓄え）。血闘に勝ったカードが判定まで祭壇に残っていれば、儀式のあと自分の手札に戻る（戻ったカードは手札の上限に数えない）。負けたカードや、勝っていない血闘カードは、ふつうのカードと同じくトラッシュへ送られる。','血闘',['echo','destroy','passion','simul']],
+ ['キーワード','kw_duel','血闘','その献納の効果がすべて終わったあと、同時に出した相手のカードと支配力を比べる。勝てば相手の支配力を自分に加えて相手を破壊し、激情＋2。負ければ自分の支配力を相手に与えて自分が破壊される（破壊なので激情＋1）。相手が見送ったときは何も起きない。両方が血闘カードなら闘いは1回だけ。血闘を4回するごとに（勝ち負けは問わない）、そのあと自分が出す血闘カードに＋1（血の誉れ）。血闘に勝ったカードが判定まで祭壇に残っていれば、儀式のあと自分の手札に戻る（戻ったカードは手札の上限に数えない）。負けたカードや、勝っていない血闘カードは、ふつうのカードと同じくトラッシュへ送られる。','血闘',['echo','destroy','passion','simul']],
  ['キーワード','kw_man','【顕現】','カードに書かれた【顕現】の効果。最後の儀式「顕現の儀」でだけ、通常の効果に加えて、または代わりに働く。','顕現',['manifest']],
  ['状態','weaken','弱体','その儀式の間だけ支配力を下げる。残留したカードも、次の儀式では元に戻る。','弱体',['decay']],
  ['状態','decay','衰え','永久に支配力を下げる。トラッシュや山札に戻っても消えない。老の得意技。','衰え',['weaken']],
@@ -3441,7 +3441,7 @@ const TERMS=[
  ['状態','rip','引きちぎれ','肉腫が儀式の途中で祭壇を離れたとき、その肉腫の＋を持っていたカードに起きる。＋が消え、その2倍の−が残る。',null,['kw_tumor']],
  ['状態','hidden','伏せ札','伏せられた怨。中身は分からず、積怨×2を支配力として数える。弱体・衰え・破壊・奪取など、どのカードの効果の対象にもならない。',null,['kw_trap']],
  ['状態','echo','相打ち','血闘で支配力が同じだったとき。両方とも破壊されるが、それぞれの支配力はその儀式の合計に残る。',null,['kw_duel']],
- ['勢力の仕組み','passion','激情','生の力の源。自分のカードが弱体・衰え・破壊・奪取・除外を受けるたびに1溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない（生の司祭がいるときは、儀式の始めに＋3、生のカードを祭壇に置くたびに＋1）。爆ぜる激情などが使う。判定のたびに0に戻る。','激情',[]],
+ ['勢力の仕組み','passion','激情','生の力の源。自分のカードが弱体・衰え・破壊・奪取・除外を受けるたびに1溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない（生の司祭がいるときは、儀式の始めに＋3、生のカードを祭壇に置くたびに＋1）。爆ぜる激情などが使う。儀式が終わったときに残っていた激情は「狂熱」として試合の終わりまで貯まり、10貯まるごとに、そのあと自分が出す生のカードすべてに＋1。判定のたびに0に戻る。','激情',[]],
  ['勢力の仕組み','symptom','症状','支配力−3のカード。病の効果で「送る」と、まず自分の祭壇に潜伏する。儀式の終わりまで残っていれば、次の儀式の始めに相手の手札へ移り、手札の1枚として数えられて手札を汚す。潜伏中に破壊・奪取されると、相手には移らずに消える。相手が手札から祭壇に出すと支配力を下げ、その儀式の終わりに消える。','症状',['incub']],
  ['勢力の仕組み','incub','潜伏','送り込まれた症状が、まず送った側の祭壇に置かれている状態。支配力−3として数える。儀式の終わりまで残れば、次の儀式で相手の手札へ移る。','症状',['symptom']],
  ['勢力の仕組み','search','サーチ','山札から特定のカードを探して手札に加える。同じ勢力のカードだけを探せる（禁忌も探せる）。','サーチ',['draw']],
@@ -3830,7 +3830,7 @@ const NAMEMAP={};Object.values(D).forEach(d=>NAMEMAP[d.name]=d.id);
 const EFX={
   priest:{n:'司祭',t:'単色の司祭：1回の儀式の中で、同じ勢力のカードを5枚続けて出すと現れる。ほかの色のカード（相手から送られた症状も含む）を出した瞬間に去る。2色の司祭：1回の儀式の中で、2つの勢力のカードだけを5枚続けて出し、両方が2枚以上ずつ入っていると現れる。1回の儀式で1色だけしか出さなかったら、その儀式の終わりに去る。'},
   streak:{n:'司祭への連続',t:'この儀式で同じ勢力を続けて出した数。5枚に届くと、その勢力の司祭になる。症状や見送り、別の勢力で途切れる。'},
-  passion:{n:'激情',t:'自分のカードが弱体・衰え・破壊を受けるたびに1溜まる。カードの効果でも溜まる。生の司祭がいるときは、生のカードを出すたびに＋1。爆ぜる激情や噛み締める歯などが使う。判定のたびに0に戻る。'},
+  passion:{n:'激情',t:'自分のカードが弱体・衰え・破壊を受けるたびに1溜まる。カードの効果でも溜まる。生の司祭がいるときは、生のカードを出すたびに＋1。爆ぜる激情や噛み締める歯などが使う。判定のたびに0に戻り、残っていた分は「狂熱」に貯まる。'},
   curse:{n:'呪い',t:'この儀式、このあと出すカードの支配力が下がる。'},
   throne:{n:'玉座の呪い',t:'相手の祭壇に腐朽の玉座がある間、出すカードはすべて−1。'},
   buff:{n:'昂り',t:'この儀式、このあと出すカードの支配力が上がる。'},
@@ -3844,9 +3844,10 @@ const EFX={
   nextPassion:{n:'持ち越す激情',t:'次の儀式の最初に、この数の激情を持って始まる。'},
   aspect:{n:'悪神の相',t:'顕現の儀に加わる特殊なルール。'},
   duelBuff:{n:'諍いの調律',t:'この儀式、このあと出す血闘カードの支配力が上がる。'},
-  bank:{n:'魂の蓄え',t:'魂喰で奪った支配力の合計。試合の終わりまで貯まり、10ごとに、このあと出すカードすべてに＋1。'},
-  exiled:{n:'葬列の蓄え',t:'除外された自分の死のカードの枚数。試合の終わりまで貯まり、4枚ごとに、このあと出す「奔走する葬送者」のカードに＋1。'},
-  duels:{n:'闘いの蓄え',t:'血闘をした回数（勝ち負けは問わない）。試合の終わりまで貯まり、4回ごとに、このあと出す血闘カードに＋1。'},
+  bank:{n:'遺魂',t:'魂喰で奪った支配力の合計。試合の終わりまで貯まり、10ごとに、このあと出すカードすべてに＋1。'},
+  exiled:{n:'骨塚',t:'除外された自分の死のカードの枚数。試合の終わりまで貯まり、4枚ごとに、このあと出す「奔走する葬送者」のカードに＋1。'},
+  rage:{n:'狂熱',t:'儀式が終わったときに残っていた激情の合計。試合の終わりまで貯まり、10ごとに、このあと出す生のカードすべてに＋1。'},
+  duels:{n:'血の誉れ',t:'血闘をした回数（勝ち負けは問わない）。試合の終わりまで貯まり、4回ごとに、このあと出す血闘カードに＋1。'},
   echo:{n:'相打ちの残響',t:'血闘の相打ちで破壊されたカードの数値。この儀式の合計に残る。'},
   pot:{n:'持ち越しの供物',t:'同点で決着が見送られた供物。次に判定に勝った側がまとめて得る。'}
 };
@@ -3855,7 +3856,7 @@ const linkify=t=>esc(t).replace(/「([^」]+)」/g,(m,n)=>NAMEMAP[n]?lk(NAMEMAP[
 function chips(s){const F=G.F[s],P=G.P[s],a=[];const NX={nextPen:1,limit:1,nextCurse:1,nextPassion:1,priest:1};const c=(k,l)=>a.push(`<button class="chip ${NX[k]?'nx':''}" data-a="efx" data-s="${s}" data-k="${k}">${l}</button>`);
   if(F.passion)c('passion',`激情 ${F.passion}`);if(F.curse)c('curse',`呪い −${F.curse}`);
   const th=altar(G,other(s)).filter(x=>x.id==='throne').length;if(th)c('throne',`玉座 −${th}`);
-  if(F.buff)c('buff',`昂り ＋${F.buff}`);if(F.duelBuff)c('duelBuff',`血闘 ＋${F.duelBuff}`);{const own=f=>['deck','hand','trash','exile','altar'].some(k=>(G.S[s][k]||[]).some(f)),st=(v,n)=>`${v}・${Math.floor(v/n)?'＋'+Math.floor(v/n):'あと'+(n-v%n)}`;if(F.bank)c('bank',`魂 ${st(F.bank,10)}`);if(F.exiled&&own(x=>CAT[x.id]==='death'))c('exiled',`葬列 ${st(F.exiled,4)}`);if(F.duels&&own(x=>D[x.id].kw==='血闘'))c('duels',`闘い ${st(F.duels,4)}`)}if(F.echo)c('echo',`残響 ${F.echo>0?'＋':'−'}${Math.abs(F.echo)}`);if(F.pen)c('pen',`衰亡 −${F.pen}`);if(F.nextPen)c('nextPen',`次 −${F.nextPen}`);
+  if(F.buff)c('buff',`昂り ＋${F.buff}`);if(F.duelBuff)c('duelBuff',`血闘 ＋${F.duelBuff}`);{const own=f=>['deck','hand','trash','exile','altar'].some(k=>(G.S[s][k]||[]).some(f)),st=(v,n)=>`${v}・${Math.floor(v/n)?'＋'+Math.floor(v/n):'あと'+(n-v%n)}`;if(F.bank)c('bank',`遺魂 ${st(F.bank,10)}`);if(F.exiled&&own(x=>CAT[x.id]==='death'))c('exiled',`骨塚 ${st(F.exiled,4)}`);if(F.duels&&own(x=>D[x.id].kw==='血闘'))c('duels',`血の誉れ ${st(F.duels,4)}`);if(F.rage&&own(x=>D[x.id].f==='sei'))c('rage',`狂熱 ${st(F.rage,10)}`)}if(F.echo)c('echo',`残響 ${F.echo>0?'＋':'−'}${Math.abs(F.echo)}`);if(F.pen)c('pen',`衰亡 −${F.pen}`);if(F.nextPen)c('nextPen',`次 −${F.nextPen}`);
   if(F.immune)c('immune','皮膚');if(F.sealNext)c('sealNext','次札呆け');if(F.doomed)c('doomed','冥府送り');
   if(F.limit<7)c('limit',`次は手札${F.limit}枚`);if(F.nextCurse)c('nextCurse',`次の儀式 出す札−${F.nextCurse}`);if(F.nextPassion)c('nextPassion',`次の儀式 激情＋${F.nextPassion}`);
   return a.length?`<span class="chips">${a.join('')}</span>`:''}
@@ -4046,7 +4047,7 @@ const RULES=`<div class="rules"><h2>遊び方</h2>
 <details class="rmore"><summary>この世界</summary><p>勝った司祭は、両者が捧げたすべてを己の供物として悪神に差し出せる。供物が差し出されるたびに、悪神の寵愛の天秤はその司祭の側へ傾き、悪神の腹は満ちていく。</p><p>悪神の腹が満ちたとき、最後の儀式「顕現」が始まる。悪神は祭壇の上に姿を現し、この儀式でだけ働く【顕現】の効果が目を覚ます。顕現の儀が終わったとき、天秤が傾いている側の司祭が寵愛を得て、もう一方は最後の供物として喰われる。</p></details>
 <details class="rmore"><summary>同時の発動（くわしく）</summary><p>同時に出したカードの効果は、勢力に関係なくすべて同時に発動する。一方が相手の効果で破壊・奪取されても、両方の効果が働く。効果が重なるときは、支配力の高いカードの効果が優先される（同じなら元の支配力の高い方、それも同じなら献納ごとに交互）。忘却の霧の無効化だけは、同時に出したカードに届く。</p></details>
 <details class="rmore"><summary>勢力（くわしく）</summary>
-<h4>生：激情</h4><p>自分のカードが弱体・衰え・破壊・奪取・除外を受けるたびに激情が1つ溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない。判定のたびに0に戻る。</p>
+<h4>生：激情</h4><p>自分のカードが弱体・衰え・破壊・奪取・除外を受けるたびに激情が1つ溜まる。歓呼する群衆などカードの効果でも溜まる。生のカードを出すだけでは溜まらない。判定のたびに0に戻る。</p><p>判定で0に戻る前に残っていた激情は「狂熱」として試合の終わりまで貯まる。10貯まるごとに、そのあと自分が出す生のカードすべてに＋1。</p>
 <h4>生：共喰い・血闘</h4><p>【共喰い】${KW['共喰い']}</p><p>【血闘】${KW['血闘']}</p>
 <h4>老：年輪・残留と衰え</h4><p>【残留】${KW['残留']}</p><p>【年輪】${KW['年輪']}</p><p>「衰え」で下がった支配力は永久に戻らない（トラッシュや山札に戻っても消えない）。</p>
 <h4>老：怨・呪根</h4><p>【怨】${KW['怨']}</p><p>【呪根】${KW['呪根']}</p>
