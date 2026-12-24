@@ -1,7 +1,7 @@
 // レベル4どうしの総当たり。途中で止めても、同じ命令で続きから再開できる。
 const fs=require('fs'),os=require('os'),path=require('path'),{Worker,isMainThread,parentPort}=require('worker_threads');
 const arg=(k,d)=>{const i=process.argv.indexOf('--'+k);return i>0?process.argv[i+1]:d};
-const pairs=[];for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)pairs.push([a,b]);
+const SEI=[0,9,11],pairs=[];for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)pairs.push([a,b]);
 const SCHED={1:[40],2:[40,40],3:[27,40,40],4:[4,7,12,17]};
 if(!isMainThread){const {load,mul}=require('./lib.js');console.error=()=>{};const E=load(),setV=require('./variants.js')(E);globalThis.__iter=SCHED;
  const [T,ids,ng,sr,rd,rs,jd,aj,sp,eff]=['THEMES','themeIds','newGame','startRound','roundDone','resolveStep','judge','afterJudge','strongPick','eff'].map(E),nop=()=>{};
@@ -22,7 +22,7 @@ if(!isMainThread){const {load,mul}=require('./lib.js');console.error=()=>{};cons
  try{os.setPriority(os.constants.priority.PRIORITY_BELOW_NORMAL)}catch(e){}
  const N=+arg('n',10),J=+arg('jobs',4),OUT=path.join(__dirname,arg('out','rr.jsonl')),lim=+arg('limit',0);
  const done=new Set();if(fs.existsSync(OUT))for(const l of fs.readFileSync(OUT,'utf8').split('\n'))try{const r=JSON.parse(l);if(r.t==='game')done.add(r.v+'_'+r.pi+'_'+r.i)}catch(e){}
- let todo=[];const VS=arg('v','base').split(','),PM=+arg('pairs',66);for(const v of VS)for(let i=v==='base'?+arg('from',0):0;i<N;i++)for(let q=0;q<66;q++){const pi=q*29%66;if(pi<PM&&!done.has(v+'_'+pi+'_'+i))todo.push({v,pi,i})}const pick=arg('pick','');if(pick){const s=new Set(pick.split(','));todo=todo.filter(t=>s.has(t.pi+'_'+t.i))}
+ let todo=[];const VS=arg('v','base').split(','),PM=+arg('pairs',66);for(const v of VS)for(let i=v==='base'?+arg('from',0):0;i<N;i++)for(let q=0;q<66;q++){const pi=q*29%66;if((PM<0?pairs[pi].some(x=>SEI.includes(x)):pi<PM)&&!done.has(v+'_'+pi+'_'+i))todo.push({v,pi,i})}const pick=arg('pick','');if(pick){const s=new Set(pick.split(','));todo=todo.filter(t=>s.has(t.pi+'_'+t.i))}
  const [sk,sn]=arg('shard','0/1').split('/').map(Number);todo=todo.filter((t,q)=>q%sn===sk);if(lim)todo.length=Math.min(lim,todo.length);if(!todo.length){console.log('この組の試合はない');process.exit(0)}
  const tot=todo.length,t0=Date.now();let n=0,err=0;console.log(`残り${tot}戦（済み${done.size}）`);
  for(let j=0;j<J;j++){const w=new Worker(__filename,{argv:process.argv.slice(2)}),next=()=>{const t=todo.shift();t?w.postMessage(t):w.terminate()};
