@@ -1,0 +1,67 @@
+name: 総当たり戦
+on:
+  push:
+    branches: [soatari]
+permissions:
+  contents: read
+concurrency:
+  group: soatari
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      plan: ${{ steps.p.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "plan=$(jq -c . plan.json)" >> "$GITHUB_OUTPUT"
+  play:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.plan).shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.0
+      - env:
+          N: ${{ fromJSON(needs.plan.outputs.plan).n }}
+          PICK: ${{ fromJSON(needs.plan.outputs.plan).pick }}
+          COUNT: ${{ fromJSON(needs.plan.outputs.plan).count }}
+          SHARD: ${{ matrix.shard }}
+        run: node rr.js --n "$N" --pick "$PICK" --shard "$SHARD/$COUNT" --jobs 4 --out "out-$SHARD.jsonl"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.shard }}
+          path: out-*.jsonl
+          if-no-files-found: ignore
+  collect:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
+          merge-multiple: true
+      - run: |
+          mkdir kekka
+          cat in/*.jsonl > kekka/rr.jsonl
+          node ana.js kekka/rr.jsonl | tee kekka/kekka.txt
+          echo "${{ github.sha }}" > kekka/from.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan kekka-tmp
+          git rm -rfq --cached .
+          git add -f kekka
+          git commit -qm "総当たり戦の結果"
+          git push -f origin HEAD:soatari-kekka
